@@ -1,1 +1,22 @@
 /* You can add global styles to this file, and also import other style files */
+
+body {
+  background-color: #E6F4F1; /* soft grey */
+  /*background-color: #c1b6b2; !* soft grey *!*/
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn.outline {
+  border: 2.5px solid #FFB347;
+  /*color: #2A9D8F;*/
+  color: #2A9D8F;
+  background: white;
+}
+
+.btn.outline:hover {
+  background-color: #FFB347;
+  color: white;
+  transform: translateY(-1px);
+}
+

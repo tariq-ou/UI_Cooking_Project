@@ -1,13 +1,35 @@
+<!--<header class="header">-->
+<!--  <div class="logo" routerLink="/">-->
+<!--    <img [src]="imageLogoLoc" alt="Site Logo" />-->
+<!--  </div>-->
+
+<!--  <button (click)="exportRecipes()">Export</button>-->
+<!--  <button (click)="importRecipes()">Import</button>-->
+<!--  <nav class="nav-links">-->
+<!--   &lt;!&ndash; <a routerLink="/" routerLinkActive="active">Home</a>&ndash;&gt;-->
+<!--    <a routerLink="/recipes" routerLinkActive="active">Recipes</a>-->
+<!--    &lt;!&ndash; <a routerLink="/about" routerLinkActive="active">About</a> &ndash;&gt;-->
+<!--  </nav>-->
+<!--</header>-->
+
 <header class="header">
   <div class="logo" routerLink="/">
     <img [src]="imageLogoLoc" alt="Site Logo" />
   </div>
 
-  <button (click)="exportRecipes()">Export</button>
-  <button (click)="importRecipes()">Import</button>
-  <nav class="nav-links">
-   <!-- <a routerLink="/" routerLinkActive="active">Home</a>-->
-    <a routerLink="/recipes" routerLinkActive="active">Recipes</a>
-    <!-- <a routerLink="/about" routerLinkActive="active">About</a> -->
-  </nav>
+
+<!--  <nav class="nav-links">-->
+<!--    <a routerLink="/recipes" routerLinkActive="active">Recipes</a>-->
+<!--  </nav>-->
+
+  <div class="header-actions">
+    <button class="btn header-btn outline" routerLink="/recipes" routerLinkActive="active">Recipes</button>
+    <button class="btn header-btn outline" (click)="exportRecipes()">Export</button>
+    <button class="btn header-btn outline" (click)="importRecipes()">Import</button>
+  </div>
+
+<!--  <nav class="nav-links">-->
+<!--    <a routerLink="/recipes" routerLinkActive="active">Recipes</a>-->
+<!--  </nav>-->
+
 </header>

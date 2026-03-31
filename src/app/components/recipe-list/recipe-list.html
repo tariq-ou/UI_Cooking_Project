@@ -1,14 +1,26 @@
-<p>recipe-list works!</p>
+<!--<section class="recipe-list">-->
+<!--  <h1 class="title">My Recipes</h1>-->
+<!--  <div class="cards">-->
+<!--    <div class="card" *ngFor="let recipe of recipes$  | async">-->
+<!--      <img [src]="buildImageUrl(recipe.imagePath)" alt="{{ recipe.name }}" />-->
+<!--      <h2>{{ recipe.name }}</h2>-->
+<!--      <a [routerLink]="['/recipes', recipe.id]">View Recipe</a>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</section>-->
 
-<pre>{{ recipes$ | json }}</pre>
 <section class="recipe-list">
   <h1 class="title">My Recipes</h1>
+
   <div class="cards">
-    <div class="card" *ngFor="let recipe of recipes$  | async">
+    <div class="card" *ngFor="let recipe of recipes$ | async">
       <img [src]="buildImageUrl(recipe.imagePath)" alt="{{ recipe.name }}" />
+
       <h2>{{ recipe.name }}</h2>
-      <a [routerLink]="['/recipes', recipe.id]">View Recipe</a>
+
+      <a [routerLink]="['/recipes', recipe.id]">
+        View Recipe →
+      </a>
     </div>
   </div>
 </section>
-

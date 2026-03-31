@@ -1,13 +1,51 @@
+/*.header {*/
+/*  background-color: #FFB347; !* yellow-orange *!*/
+/*  padding: 1rem 2rem;*/
+/*  border-radius: 0 0 20px 20px; !* curved bottom edges *!*/
+/*  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); !* subtle shadow *!*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  justify-content: space-between;*/
+/*}*/
+
+/*.logo {*/
+/*  display: flex;*/
+/*  align-items: center;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.logo img {*/
+/*  height: 80px;*/
+/*  width: auto; !* maintains aspect ratio *!*/
+/*  margin-right: 10px;*/
+/*}*/
+
+/*.nav a {*/
+/*  text-decoration: none;*/
+/*  color: white;*/
+/*  margin-left: 20px;*/
+/*  font-weight: bold;*/
+/*  transition: color 0.3s ease;*/
+/*}*/
+
+/*.nav a:hover {*/
+/*  color: #fff8dc; !* light cream hover *!*/
+/*}*/
+
+
 .header {
-  background-color: #FFB347; /* yellow-orange */
+  /*background-color: #669f99;*/
+  background-color: #ffddae;
   padding: 1rem 2rem;
-  border-radius: 0 0 20px 20px; /* curved bottom edges */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* subtle shadow */
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+/* Logo */
 .logo {
   display: flex;
   align-items: center;
@@ -15,19 +53,67 @@
 }
 
 .logo img {
-  height: 80px;
-  width: auto; /* maintains aspect ratio */
-  margin-right: 10px;
+  height: 70px;
+  width: auto;
 }
 
-.nav a {
+/* Center buttons */
+.header-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+/* Buttons inside header */
+.header-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: none;
+  background-color: transparent;
+  color: #FFB347;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-btn:hover {
+  transform: translateY(-1px);
+  background-color: #fff7e6;
+}
+
+/* Outline variant */
+.header-btn.outline {
+  font-size: 0.8rem;
+  background: transparent;
+  border: 2.5px solid white;
+  color: white;
+}
+
+.header-btn.outline:hover {
+  background: transparent;
+  color: white;
+}
+
+/* Nav links */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.nav-links a {
   text-decoration: none;
   color: white;
-  margin-left: 20px;
-  font-weight: bold;
-  transition: color 0.3s ease;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
-.nav a:hover {
-  color: #fff8dc; /* light cream hover */
+/* Hover */
+.nav-links a:hover {
+  opacity: 0.85;
+}
+
+/* Active route */
+.nav-links a.active {
+  border-bottom: 2px solid white;
+  padding-bottom: 2px;
 }

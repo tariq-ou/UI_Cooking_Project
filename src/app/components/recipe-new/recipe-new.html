@@ -16,6 +16,9 @@
 
 <!--  <button type="submit">Save</button>-->
 <!--</form>-->
+<h2 class="form-title">
+  {{ editingId ? 'Edit Recipe' : 'Create Recipe' }}
+</h2>
 
 <form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form">
   <div class="form-group">

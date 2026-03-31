@@ -1,56 +1,168 @@
 .home-container {
   text-align: center;
-  padding: 4rem 2rem;
+  padding: 5rem 2rem;
   max-width: 800px;
   margin: 0 auto;
 }
 
-h1 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+/* Title */
+.home-container h1 {
+  font-size: 2.8rem;
+  font-weight: 600;
+  /*color: #1F2933;*/
+  color: #FFB347;
+margin-bottom: 0.5rem;
 }
 
-p {
-  font-size: 1.2rem;
-  color: #555;
-  margin-bottom: 2rem;
+/* Subtitle */
+.home-container p {
+  font-size: 1.1rem;
+  /*color: #6B7280;*/
+  color: #2A9D8F;
+  margin-bottom: 2.5rem;
 }
 
+/* Image card feel */
 .hero-image {
   width: auto;
-  height: 300px;
-  max-width: 600px;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  margin-bottom: 2rem;
+  height: 260px;
+  max-width: 420px;
+  border-radius: 16px;
+  background: white;
+  padding: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2.5rem;
+  transition: transform 0.2s ease;
 }
 
+.hero-image:hover {
+  transform: translateY(-3px);
+}
+
+/* Button layout */
 .button-group {
   display: flex;
   justify-content: center;
   gap: 1rem;
+  margin-top: 1rem;
 }
 
+/* Base button */
 .btn {
-  padding: 0.75rem 1.5rem;
-  background-color: #28a745;
-  color: white;
+  padding: 0.75rem 1.6rem;
+  border-radius: 10px;
+  font-weight: 500;
   text-decoration: none;
-  border-radius: 8px;
-  transition: background 0.3s;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn:hover {
-  background-color: #218838;
-}
 
+/* Outline */
 .btn.outline {
-  background: none;
-  border: 2px solid #28a745;
-  color: #28a745;
+  border: 2.5px solid #FFB347;
+  /*color: #2A9D8F;*/
+  color: #2A9D8F;
+  background: white;
 }
 
 .btn.outline:hover {
-  background-color: #28a745;
+  background-color: #FFB347;
   color: white;
+  transform: translateY(-1px);
 }
+
+.btn:focus,
+.btn:active {
+  outline: none;
+  box-shadow: none;
+}
+
+/*.home-container {*/
+/*  text-align: center;*/
+/*  padding: 5rem 2rem;*/
+/*  max-width: 800px;*/
+/*  margin: 0 auto;*/
+/*  position: relative;*/
+/*}*/
+
+/*!* Title *!*/
+/*.home-container h1 {*/
+/*  font-size: 2.8rem;*/
+/*  font-weight: 600;*/
+/*  color: #1F2933;*/
+/*  margin-bottom: 0.5rem;*/
+/*  letter-spacing: -0.5px;*/
+/*}*/
+
+/*!* Subtitle *!*/
+/*.home-container p {*/
+/*  font-size: 1.1rem;*/
+/*  color: #6B7280;*/
+/*  margin-bottom: 2.5rem;*/
+/*}*/
+
+/*!* Image *!*/
+/*.hero-image {*/
+/*  height: 260px;*/
+/*  max-width: 420px;*/
+/*  border-radius: 16px;*/
+/*  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);*/
+/*  margin-bottom: 2.5rem;*/
+/*  transition: transform 0.2s ease;*/
+/*}*/
+
+/*.hero-image:hover {*/
+/*  transform: translateY(-3px);*/
+/*}*/
+
+/*!* Button layout *!*/
+/*.button-group {*/
+/*  display: flex;*/
+/*  justify-content: center;*/
+/*  gap: 1rem;*/
+/*  margin-top: 1rem;*/
+/*}*/
+
+/*!* Base button *!*/
+/*.btn {*/
+/*  padding: 0.75rem 1.6rem;*/
+/*  border-radius: 10px;*/
+/*  font-weight: 500;*/
+/*  text-decoration: none;*/
+/*  cursor: pointer;*/
+/*  transition: all 0.2s ease;*/
+/*  display: inline-block;*/
+/*}*/
+
+/*!* Primary button (main action) *!*/
+/*.btn.primary {*/
+/*  background-color: #FFB347;*/
+/*  color: white;*/
+/*  border: none;*/
+/*}*/
+
+/*.btn.primary:hover {*/
+/*  background-color: #f59e0b;*/
+/*  transform: translateY(-1px);*/
+/*}*/
+
+/*!* Outline button (secondary) *!*/
+/*.btn.outline {*/
+/*  border: 1.5px solid #2A9D8F;*/
+/*  color: #2A9D8F;*/
+/*  background: transparent;*/
+/*}*/
+
+/*.btn.outline:hover {*/
+/*  background-color: #2A9D8F;*/
+/*  color: white;*/
+/*  transform: translateY(-1px);*/
+/*}*/
+
+/*!* Remove default focus/active weirdness *!*/
+/*.btn:focus,*/
+/*.btn:active {*/
+/*  outline: none;*/
+/*  box-shadow: none;*/
+/*}*/
