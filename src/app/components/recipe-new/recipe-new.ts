@@ -44,6 +44,9 @@ export class RecipeNew implements OnInit {
   /** Set when Save found text still in a paste box, and moved it into the list to be checked first. */
   checkFirst = signal(false);
 
+  /** When Save last paused, so that a double-click doesn't also press the second Save. */
+  private pausedAt = -Infinity;
+
   private ingredientForm = viewChild.required(IngredientForm);
   private stepsForm = viewChild.required(StepsForm);
 
@@ -153,11 +156,14 @@ export class RecipeNew implements OnInit {
   }
 
   onSubmit() {
-    if (this.saving() || this.hasInvalidAmount()) return;
+    if (this.saving() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
     const addedIngredients = this.ingredientForm().addPasted();
     const addedSteps = this.stepsForm().addPasted();
     this.checkFirst.set(addedIngredients || addedSteps);
-    if (this.checkFirst()) return;
+    if (this.checkFirst()) {
+      this.pausedAt = Date.now();
+      return;
+    }
 
     this.saving.set(true);
     this.saveError.set(null);

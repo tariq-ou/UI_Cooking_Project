@@ -83,11 +83,14 @@ describe('RecipeNew', () => {
       await type('#paste-ingredients', 'a glug of oil');
       await type('#paste-steps', 'For the sauce:\n1. Heat it');
       const http = TestBed.inject(HttpTestingController);
+      const now = vi.spyOn(Date, 'now').mockReturnValue(10_000);
       saveButton().click();
+      saveButton().click(); // a double-click
       await fixture.whenStable();
       http.expectNone(() => true);
       expect(page().querySelector('.check-first')?.textContent).toContain('Not saved yet');
 
+      now.mockReturnValue(12_000);
       saveButton().click();
       await fixture.whenStable();
       const request = http.expectOne(r => r.url.endsWith('/addrecipe'));
