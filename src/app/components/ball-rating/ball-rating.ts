@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { buildImageUrl } from '../../utils/tools';
 
 const BALLS = [1, 2, 3, 4, 5];
@@ -22,9 +22,17 @@ export class BallRating {
   protected preview = signal<number | null>(null);
   protected lit = computed(() => this.preview() ?? this.rating() ?? 0);
 
+  private choices = viewChild<ElementRef<HTMLElement>>('choices');
+
   protected choose(rating: number | null) {
     this.preview.set(null);
     this.rated.emit(rating);
+  }
+
+  protected clear() {
+    // The Clear button is about to disappear, so keep keyboard users at the balls.
+    this.choices()?.nativeElement.querySelector('input')?.focus();
+    this.choose(null);
   }
 
   protected imageUrl(ball: number): string {

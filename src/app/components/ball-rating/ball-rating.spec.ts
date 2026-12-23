@@ -67,6 +67,21 @@ describe('BallRating', () => {
     expect(chosen).toEqual([null]);
   });
 
+  it('should move the keyboard back to the balls when Clear disappears', async () => {
+    await show(4, true);
+    document.body.appendChild(page());
+    const clear = page().querySelector<HTMLButtonElement>('.clear')!;
+    clear.focus();
+
+    clear.click();
+    fixture.componentRef.setInput('rating', null);
+    await fixture.whenStable();
+
+    expect(page().querySelector('.clear')).toBeNull();
+    expect(document.activeElement).toBe(choices()[0]);
+    expect(choices().some(choice => choice.checked)).toBe(false);
+  });
+
   it('should light the balls up to the mouse, then go back', async () => {
     await show(1, true);
 

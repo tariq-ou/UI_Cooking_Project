@@ -1,6 +1,6 @@
 @if (editable()) {
   <div class="editor">
-    <fieldset class="choices" (mouseleave)="preview.set(null)">
+    <fieldset #choices class="choices" (mouseleave)="preview.set(null)">
       <legend class="hidden">Rating</legend>
       @for (ball of balls; track ball) {
         <label (mouseenter)="preview.set(ball)">
@@ -18,7 +18,7 @@
     </fieldset>
     <span class="value">{{ rating() ? rating() + ' out of 5' : 'Not rated' }}</span>
     @if (rating()) {
-      <button type="button" class="clear" aria-label="Clear rating" (click)="choose(null)">Clear</button>
+      <button type="button" class="clear" aria-label="Clear rating" (click)="clear()">Clear</button>
     }
   </div>
 } @else if (rating()) {
