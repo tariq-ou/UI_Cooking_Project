@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IngredientForm } from '../form/ingredient-form/ingredient-form';
 import { StepsForm } from '../form/step-form/step-form';
 import {CreateRecipe, Recipe} from '../../models/recipe.models';
@@ -24,6 +24,7 @@ export class RecipeNew implements OnInit {
 
 
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef
@@ -210,10 +211,13 @@ export class RecipeNew implements OnInit {
 
       this.recipeService
         .createRecipe(this.recipeAdd, this.selectedFile ?? undefined)
-        .pipe(finalize(() => this.saving.set(false)))
         .subscribe({
-          next: () => alert('Created'),
-          error: err => this.showSaveError(err)
+          // Save stays off while the page changes, so the recipe can't be added twice.
+          next: created => this.router.navigate(created?.id ? ['/recipes', created.id] : ['/recipes']),
+          error: err => {
+            this.saving.set(false);
+            this.showSaveError(err);
+          }
         });
 
     } else {

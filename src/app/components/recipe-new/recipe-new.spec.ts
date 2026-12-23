@@ -1,7 +1,8 @@
+import { MockInstance } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { RecipeNew } from './recipe-new';
 
@@ -43,6 +44,7 @@ describe('RecipeNew', () => {
 
   describe('saving an amount', () => {
     const page = () => fixture.nativeElement as HTMLElement;
+    let navigate: MockInstance;
     const saveButton = () => page().querySelector<HTMLButtonElement>('.submit-btn')!;
 
     async function type(selector: string, text: string) {
@@ -53,8 +55,8 @@ describe('RecipeNew', () => {
     }
 
     beforeEach(async () => {
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
       vi.spyOn(console, 'error').mockImplementation(() => {});
+      navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       await type('#name', 'Soup');
       [...page().querySelectorAll('button')].find(b => b.textContent === 'Add Ingredient')!.click();
       await fixture.whenStable();
@@ -109,10 +111,25 @@ describe('RecipeNew', () => {
       expect(saveButton().disabled).toBe(true);
       expect(saveButton().textContent?.trim()).toBe('Saving…');
 
-      request.flush({});
+      request.flush({ id: 7 });
       await fixture.whenStable();
-      expect(saveButton().disabled).toBe(false);
-      expect(saveButton().textContent?.trim()).toBe('Save Recipe');
+      expect(saveButton().disabled).toBe(true);
+      saveButton().click();
+      http.expectNone(() => true);
+    });
+
+    it('should open the new recipe once it is saved', () => {
+      saveButton().click();
+      TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')).flush({ id: 7 });
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/recipes', 7]);
+    });
+
+    it('should open the recipe list when the server does not say which recipe is new', () => {
+      saveButton().click();
+      TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')).flush(null);
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/recipes']);
     });
 
     describe('when the save fails', () => {
@@ -132,7 +149,7 @@ describe('RecipeNew', () => {
 
         expect(message()).toBe('Your recipe was not saved. The Steps field is required.');
         expect(page().querySelector<HTMLInputElement>('#name')!.value).toBe('Soup');
-        expect(window.alert).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
       });
 
       it('should say which ingredient was refused', async () => {
@@ -162,7 +179,7 @@ describe('RecipeNew', () => {
         await failSave(request => request.flush({}));
 
         expect(message()).toBeUndefined();
-        expect(window.alert).toHaveBeenCalledWith('Created');
+        expect(navigate).toHaveBeenCalledOnce();
       });
     });
   });

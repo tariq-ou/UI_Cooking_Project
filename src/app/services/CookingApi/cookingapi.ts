@@ -22,7 +22,8 @@ export class CookingApi implements IRecipeService {
     return this.http.get<Recipe>(`${this.apiUrl}/${id}/recipeid`);
   }
 
-  createRecipe(recipe: CreateRecipe, imageFile?: File): Observable<Recipe> {
+  /** Answers with the new recipe's id, or null from an older server. */
+  createRecipe(recipe: CreateRecipe, imageFile?: File): Observable<{ id: number } | null> {
 
     const formData = new FormData();
 
@@ -43,7 +44,7 @@ export class CookingApi implements IRecipeService {
       formData.append('imageFile', imageFile);
     }
 
-    return this.http.post<Recipe>(
+    return this.http.post<{ id: number } | null>(
       `${this.apiUrl}/addrecipe`,
       formData
     );
