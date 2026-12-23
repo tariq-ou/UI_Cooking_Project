@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { StepForm } from './step-form';
+import { StepsForm } from './step-form';
 
-describe('StepForm', () => {
-  let component: StepForm;
-  let fixture: ComponentFixture<StepForm>;
+describe('StepsForm', () => {
+  let component: StepsForm;
+  let fixture: ComponentFixture<StepsForm>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StepForm]
+      imports: [StepsForm]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(StepForm);
+    fixture = TestBed.createComponent(StepsForm);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
