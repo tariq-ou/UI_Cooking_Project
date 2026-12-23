@@ -31,6 +31,11 @@
     <input id="servings" [(ngModel)]="recipeAdd.servings" name="servings" type="number" required />
   </div>
 
+  <div class="form-group">
+    <p class="field-label" aria-hidden="true">Rating</p>
+    <app-ball-rating [rating]="recipeAdd.rating" [editable]="true" (rated)="recipeAdd.rating = $event" />
+  </div>
+
   <app-ingredient-form
     [ingredients]="recipeAdd.ingredients"
     (ingredientsChange)="recipeAdd.ingredients = $event">

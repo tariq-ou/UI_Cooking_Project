@@ -59,8 +59,10 @@
 }
 
 /* Labels */
-label {
+label,
+.field-label {
   display: block;
+  margin-top: 0;
   margin-bottom: 0.4rem;
   font-weight: 600;
   font-size: 0.95rem;

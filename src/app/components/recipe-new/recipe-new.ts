@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IngredientForm } from '../form/ingredient-form/ingredient-form';
 import { StepsForm } from '../form/step-form/step-form';
+import { BallRating } from '../ball-rating/ball-rating';
 import {CreateRecipe, Recipe} from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi'; // your implementation
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
@@ -16,7 +17,7 @@ import {saveErrorMessage} from '../../utils/save-error';
 @Component({
   standalone: true,
   selector: 'app-recipe-new',
-  imports: [FormsModule, IngredientForm, StepsForm, CommonModule],
+  imports: [FormsModule, IngredientForm, StepsForm, BallRating, CommonModule],
   templateUrl: './recipe-new.html',
   styleUrl: './recipe-new.css',
 })
@@ -35,7 +36,8 @@ export class RecipeNew implements OnInit {
     servings: 1,
     ingredients: [],
     steps: [],
-    imagePath: ''
+    imagePath: '',
+    rating: null
   };
 
   editingId: number | null = null;
@@ -67,6 +69,7 @@ export class RecipeNew implements OnInit {
         this.recipeAdd.ingredients = recipe.ingredients ?? [];
         this.recipeAdd.steps = recipe.steps ?? [];
         this.recipeAdd.imagePath = recipe.imagePath ?? '';
+        this.recipeAdd.rating = recipe.rating ?? null;
 
         // if (recipe.imagePath) {
         //   this.previewUrl = buildImageUrl(recipe.imagePath);

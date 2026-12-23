@@ -2,7 +2,7 @@ import { MockInstance } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 
 import { RecipeNew } from './recipe-new';
 
@@ -40,6 +40,41 @@ describe('RecipeNew', () => {
     const message = (fixture.nativeElement as HTMLElement).querySelector('.save-error');
     expect(message?.textContent?.trim()).toBe('Your recipe was not saved. This recipe no longer exists.');
     vi.restoreAllMocks();
+  });
+
+  describe('editing a rated recipe', () => {
+    let http: HttpTestingController;
+    const page = () => fixture.nativeElement as HTMLElement;
+
+    beforeEach(async () => {
+      vi.spyOn(window, 'alert').mockImplementation(() => {});
+      vi.spyOn(TestBed.inject(ActivatedRoute).snapshot.paramMap, 'get').mockReturnValue('7');
+      http = TestBed.inject(HttpTestingController);
+      component.ngOnInit();
+      http.expectOne(r => r.url.endsWith('/7/recipeid'))
+        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3 });
+      await fixture.whenStable();
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    function savedRating() {
+      page().querySelector<HTMLButtonElement>('.submit-btn')!.click();
+      const request = http.expectOne(r => r.url.endsWith('/7/updaterecipe'));
+      request.flush(null);
+      return request.request.body.get('Rating');
+    }
+
+    it('should keep the rating when something else is edited', () => {
+      expect(page().querySelector('app-ball-rating .value')?.textContent).toBe('3 out of 5');
+      expect(savedRating()).toBe('3');
+    });
+
+    it('should be able to clear the rating', async () => {
+      page().querySelector<HTMLButtonElement>('app-ball-rating .clear')!.click();
+      await fixture.whenStable();
+      expect(savedRating()).toBeNull();
+    });
   });
 
   describe('saving an amount', () => {
@@ -130,6 +165,25 @@ describe('RecipeNew', () => {
       TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')).flush(null);
 
       expect(navigate).toHaveBeenCalledExactlyOnceWith(['/recipes']);
+    });
+
+    it('should save the chosen rating with the recipe', async () => {
+      page().querySelectorAll<HTMLInputElement>('input[name="rating"]')[3].click();
+      await fixture.whenStable();
+      expect(page().querySelector('app-ball-rating .value')?.textContent).toBe('4 out of 5');
+      saveButton().click();
+
+      const request = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe'));
+      expect(request.request.body.get('Rating')).toBe('4');
+      request.flush({ id: 7 });
+    });
+
+    it('should send no rating for a recipe that is not rated', () => {
+      saveButton().click();
+
+      const request = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe'));
+      expect(request.request.body.has('Rating')).toBe(false);
+      request.flush({ id: 7 });
     });
 
     describe('when the save fails', () => {
