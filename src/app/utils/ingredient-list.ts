@@ -1,5 +1,6 @@
 import { Ingredient } from '../models/recipe.models';
 import { formatAmount } from './amounts';
+import { capitalise } from './tools';
 
 export interface IngredientLine {
   amount: string;
@@ -77,8 +78,4 @@ function readUnit(text: string): { unit: string; note: string } {
 
 function withNote(text: string, note: string): string {
   return note ? `${text} (${note})` : text;
-}
-
-function capitalise(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

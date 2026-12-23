@@ -27,7 +27,8 @@ describe('RecipeDetail', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(request => request.url.endsWith('/7/recipeid'))
       .flush({
-        id: 7, name: 'Soup', servings: 2, steps: [],
+        id: 7, name: 'Soup', servings: 2,
+        steps: ['heat oil', 'Make the dressing----', 'Mix:', '•\thoney'],
         ingredients: [
           { name: 'salt', amount: 1, unit: 'toTaste' },
           { name: 'onion', amount: 0.5, unit: 'count (small)' },
@@ -44,8 +45,17 @@ describe('RecipeDetail', () => {
 
   it('should show amounts first, then what goes in to taste, under each section', () => {
     const page = fixture.nativeElement as HTMLElement;
-    const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .ingredient-section')]
+    const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .section-title')]
       .map(element => element.textContent?.replace(/\s+/g, ' ').trim());
-    expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey']);
+    expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey', 'Make the dressing']);
+  });
+
+  it('should number the steps under each heading, with bullets under their step', () => {
+    const lists = [...(fixture.nativeElement as HTMLElement).querySelectorAll('ol')];
+    expect(lists.map(list => [...list.children].map(step => step.textContent?.trim()))).toEqual([
+      ['Heat oil'],
+      [expect.stringMatching(/^Mix:/)],
+    ]);
+    expect(lists[1].querySelector('.step-details li')?.textContent).toBe('Honey');
   });
 });

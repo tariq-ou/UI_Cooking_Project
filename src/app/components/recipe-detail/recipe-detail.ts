@@ -5,6 +5,7 @@ import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
 import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
+import {StepSection, toStepSections} from '../../utils/step-list';
 import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
@@ -19,6 +20,7 @@ export class RecipeDetail implements OnInit {
   route = inject(ActivatedRoute);
   recipe: Recipe | null = null;
   ingredientSections: IngredientSection[] = [];
+  stepSections: StepSection[] = [];
   loading = true;
   idNotNull: number = -1;
 
@@ -65,6 +67,7 @@ export class RecipeDetail implements OnInit {
           console.log("Recipe returned:", recipe);
           this.recipe = recipe;
           this.ingredientSections = toIngredientSections(recipe.ingredients);
+          this.stepSections = toStepSections(recipe.steps);
           this.loading = false;
           this.cdr.detectChanges();
         },

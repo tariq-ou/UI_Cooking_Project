@@ -28,7 +28,7 @@
       <div class="recipe-section">
         <h3>🧂 Ingredients</h3>
         <ng-container *ngFor="let section of ingredientSections">
-          <h4 *ngIf="section.title" class="ingredient-section">{{ section.title }}</h4>
+          <h4 *ngIf="section.title" class="section-title">{{ section.title }}</h4>
           <ul *ngIf="section.lines.length" class="ingredient-list">
             <li *ngFor="let line of section.lines">
               <span class="ingredient-amount">{{ line.amount }}</span>&ngsp;
@@ -47,11 +47,17 @@
 
       <div class="recipe-section">
         <h3>📋 Steps</h3>
-        <ul>
-          <li *ngFor="let step of recipe.steps">
-            {{ step }}
-          </li>
-        </ul>
+        <ng-container *ngFor="let section of stepSections">
+          <h4 *ngIf="section.title" class="section-title">{{ section.title }}</h4>
+          <ol *ngIf="section.steps.length" class="step-list">
+            <li *ngFor="let step of section.steps">
+              {{ step.text }}
+              <ul *ngIf="step.details.length" class="step-details">
+                <li *ngFor="let detail of step.details">{{ detail }}</li>
+              </ul>
+            </li>
+          </ol>
+        </ng-container>
       </div>
 
       <div class="button-section">
