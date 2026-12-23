@@ -43,7 +43,7 @@
 
   <div class="form-group">
     <label for="image">Recipe Image</label>
-    <input id="image" type="file" (change)="onImageSelected($event)" />
+    <input id="image" type="file" accept=".jpg,.jpeg,.png,.heic,.heif,.webp" (change)="onImageSelected($event)" />
   </div>
 
   <div *ngIf="recipeAdd.imagePath">
