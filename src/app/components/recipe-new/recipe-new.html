@@ -58,8 +58,8 @@
   <button
     type="submit"
     class="submit-btn"
-    [disabled]="recipeForm.invalid || hasInvalidAmount()">
-    Save Recipe
+    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving()">
+    {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
 
   <p *ngIf="saveError()" class="save-error" role="alert">{{ saveError() }}</p>

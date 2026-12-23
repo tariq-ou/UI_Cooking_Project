@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -39,6 +40,7 @@ export class RecipeNew implements OnInit {
   editingId: number | null = null;
 
   saveError = signal<string | null>(null);
+  saving = signal(false);
 
 
   ngOnInit() {
@@ -146,7 +148,8 @@ export class RecipeNew implements OnInit {
   }
 
   onSubmit() {
-    if (this.hasInvalidAmount()) return;
+    if (this.saving() || this.hasInvalidAmount()) return;
+    this.saving.set(true);
     this.saveError.set(null);
 
     // //mabye change logic to differenate better
@@ -191,6 +194,7 @@ export class RecipeNew implements OnInit {
 
       this.recipeService
         .createRecipe(this.recipeAdd, this.selectedFile ?? undefined)
+        .pipe(finalize(() => this.saving.set(false)))
         .subscribe({
           next: () => alert('Created'),
           error: err => this.showSaveError(err)
@@ -200,6 +204,7 @@ export class RecipeNew implements OnInit {
 
       this.recipeService
         .updateRecipe(this.editingId, this.recipeAdd, this.selectedFile ?? undefined)
+        .pipe(finalize(() => this.saving.set(false)))
         .subscribe({
           next: () => alert('Updated'),
           error: err => this.showSaveError(err)

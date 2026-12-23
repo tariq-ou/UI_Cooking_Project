@@ -79,6 +79,21 @@ describe('RecipeNew', () => {
       TestBed.inject(HttpTestingController).expectNone(() => true);
     });
 
+    it('should save only once when Save is double-clicked', async () => {
+      saveButton().click();
+      saveButton().click();
+      const http = TestBed.inject(HttpTestingController);
+      const request = http.expectOne(r => r.url.endsWith('/addrecipe'));
+      await fixture.whenStable();
+      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().textContent?.trim()).toBe('Saving…');
+
+      request.flush({});
+      await fixture.whenStable();
+      expect(saveButton().disabled).toBe(false);
+      expect(saveButton().textContent?.trim()).toBe('Save Recipe');
+    });
+
     describe('when the save fails', () => {
       const message = () => page().querySelector('.save-error')?.textContent?.trim();
 
@@ -118,6 +133,7 @@ describe('RecipeNew', () => {
         await failSave(request => request.flush('', { status: 500, statusText: 'Server Error' }));
 
         expect(message()).toBe('Your recipe was not saved. Something went wrong. Please try again.');
+        expect(saveButton().disabled).toBe(false);
       });
 
       it('should clear the message when the next try works', async () => {
