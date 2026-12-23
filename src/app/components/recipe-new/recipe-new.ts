@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -41,6 +41,10 @@ export class RecipeNew implements OnInit {
 
   saveError = signal<string | null>(null);
   saving = signal(false);
+  /** Set when Save found text still in a paste box, and moved it into the list to be checked first. */
+  checkFirst = signal(false);
+
+  private ingredientForm = viewChild.required(IngredientForm);
 
 
   ngOnInit() {
@@ -149,6 +153,9 @@ export class RecipeNew implements OnInit {
 
   onSubmit() {
     if (this.saving() || this.hasInvalidAmount()) return;
+    this.checkFirst.set(this.ingredientForm().addPasted());
+    if (this.checkFirst()) return;
+
     this.saving.set(true);
     this.saveError.set(null);
 

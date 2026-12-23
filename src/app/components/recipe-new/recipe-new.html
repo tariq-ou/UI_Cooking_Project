@@ -62,5 +62,8 @@
     {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
 
+  <p *ngIf="checkFirst()" class="check-first" role="status">
+    Not saved yet. The text you pasted is now in the list. Check it, then press Save again.
+  </p>
   <p *ngIf="saveError()" class="save-error" role="alert">{{ saveError() }}</p>
 </form>

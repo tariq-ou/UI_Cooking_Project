@@ -25,6 +25,42 @@
   font-size: 0.85rem;
 }
 
+.ingredient-row.unclear {
+  padding: 8px;
+  background-color: #fff4dc;
+  border-radius: 8px;
+}
+
+.ingredient-row.section-row input {
+  font-weight: 600;
+}
+
+.unclear-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: #7a4b00;
+  font-size: 0.85rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  color: #4B5563;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
 .ingredient-row button {
   background-color: #ff6666;
   color: white;
@@ -46,6 +82,10 @@ button[type="button"] {
   border: none;
   border-radius: 6px;
   cursor: pointer;
+}
+
+button.add-pasted {
+  margin-bottom: 16px;
 }
 
 button[type="button"]:hover {

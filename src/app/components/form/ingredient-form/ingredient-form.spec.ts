@@ -21,6 +21,50 @@ describe('IngredientForm', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('paste box', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const rows = () => [...page().querySelectorAll('.ingredient-row')];
+    const boxes = (row: Element) => [...row.querySelectorAll('input')].map(input => input.value);
+    const pasteBox = () => page().querySelector('textarea')!;
+
+    async function type(box: HTMLInputElement | HTMLTextAreaElement, text: string) {
+      box.value = text;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+    }
+
+    async function paste(text: string) {
+      await type(pasteBox(), text);
+      page().querySelector<HTMLButtonElement>('.add-pasted')!.click();
+      await fixture.whenStable();
+    }
+
+    it('should split the lines into rows after the existing ones, and empty the box', async () => {
+      fixture.componentRef.setInput('ingredients', [{ name: 'egg', amount: 1, unit: 'count' }]);
+      await paste('For the sauce:\n1/2 tsp salt');
+
+      expect(rows().map(boxes)).toEqual([['egg', '1', 'count'], ['For the sauce'], ['salt', '½', 'tsp']]);
+      expect(pasteBox().value).toBe('');
+      expect(page().querySelector('.unclear')).toBeNull();
+    });
+
+    it('should highlight a line it cannot read until that row is edited', async () => {
+      await paste('a good glug of oil\nsalt and pepper');
+      expect(rows().map(row => row.classList.contains('unclear'))).toEqual([true, true]);
+      expect(boxes(rows()[0])).toEqual(['a good glug of oil', '1', 'as needed']);
+
+      await type(rows()[0].querySelector('input')!, 'oil');
+      expect(rows().map(row => row.classList.contains('unclear'))).toEqual([false, true]);
+    });
+
+    it('should tell the parent form about the new rows', async () => {
+      const changed = vi.fn();
+      component.ingredientsChange.subscribe(changed);
+      await paste('1 egg');
+      expect(changed).toHaveBeenCalledWith([{ name: 'egg', amount: 1, unit: 'count' }]);
+    });
+  });
+
   describe('amount box', () => {
     let box: HTMLInputElement;
 

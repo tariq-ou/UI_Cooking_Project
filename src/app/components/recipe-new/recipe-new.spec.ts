@@ -79,6 +79,22 @@ describe('RecipeNew', () => {
       TestBed.inject(HttpTestingController).expectNone(() => true);
     });
 
+    it('should move ingredients left in the paste box into the list, and save on the next press', async () => {
+      await type('#paste-ingredients', 'a glug of oil');
+      const http = TestBed.inject(HttpTestingController);
+      saveButton().click();
+      await fixture.whenStable();
+      http.expectNone(() => true);
+      expect(page().querySelector('.check-first')?.textContent).toContain('Not saved yet');
+
+      saveButton().click();
+      await fixture.whenStable();
+      const request = http.expectOne(r => r.url.endsWith('/addrecipe'));
+      expect(request.request.body.get('Ingredients[1].Name')).toBe('a glug of oil');
+      expect(page().querySelector('.check-first')).toBeNull();
+      request.flush({});
+    });
+
     it('should save only once when Save is double-clicked', async () => {
       saveButton().click();
       saveButton().click();

@@ -1,30 +1,49 @@
 <h3>Ingredients</h3>
-<div *ngFor="let ingredient of ingredients; let i = index" class="ingredient-row">
+<label for="paste-ingredients">Type or paste them, one per line</label>
+<textarea
+  id="paste-ingredients"
+  name="pasteIngredients"
+  rows="6"
+  placeholder="2 tbsp olive oil&#10;750g beef mince&#10;salt, to taste"
+  [(ngModel)]="pasted"></textarea>
+<button type="button" class="add-pasted" (click)="addPasted()">Add to list</button>
+
+<div
+  *ngFor="let ingredient of ingredients; let i = index"
+  class="ingredient-row"
+  [class.section-row]="isSectionName(ingredient)"
+  [class.unclear]="isUnclear(ingredient)"
+  (input)="markChecked(ingredient)">
   <input
     type="text"
-    placeholder="Name"
+    [placeholder]="isSectionName(ingredient) ? 'Heading' : 'Name'"
     [(ngModel)]="ingredient.name"
     name="name{{i}}" />
 
-  <input
-    type="text"
-    placeholder="Amount"
-    appAmount
-    [attr.aria-invalid]="hasInvalidAmount(ingredient)"
-    [attr.aria-describedby]="hasInvalidAmount(ingredient) ? 'amount-error' + i : null"
-    [(ngModel)]="ingredient.amount"
-    name="amount{{i}}" />
+  <ng-container *ngIf="!isSectionName(ingredient)">
+    <input
+      type="text"
+      placeholder="Amount"
+      appAmount
+      [attr.aria-invalid]="hasInvalidAmount(ingredient)"
+      [attr.aria-describedby]="hasInvalidAmount(ingredient) ? 'amount-error' + i : null"
+      [(ngModel)]="ingredient.amount"
+      name="amount{{i}}" />
 
-  <input
-    type="text"
-    placeholder="Unit"
-    [(ngModel)]="ingredient.unit"
-    name="unit{{i}}" />
+    <input
+      type="text"
+      placeholder="Unit"
+      [(ngModel)]="ingredient.unit"
+      name="unit{{i}}" />
+  </ng-container>
 
   <button type="button" (click)="removeIngredient(i)">Remove</button>
 
   <p *ngIf="hasInvalidAmount(ingredient)" class="amount-error" id="amount-error{{i}}" role="alert">
     Enter an amount such as 2, 0.5 or 1/2
+  </p>
+  <p *ngIf="isUnclear(ingredient)" class="unclear-note">
+    Check this one, or leave it as it is.
   </p>
 </div>
 

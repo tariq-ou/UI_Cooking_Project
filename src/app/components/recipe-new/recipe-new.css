@@ -126,6 +126,11 @@ input[type="file"] {
   transform: translateY(-1px);
 }
 
+.check-first {
+  margin: 1rem 0 0;
+  color: #7a4b00;
+}
+
 .save-error {
   margin: 1rem 0 0;
   color: #c62828;

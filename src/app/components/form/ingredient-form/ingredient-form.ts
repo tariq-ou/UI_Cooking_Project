@@ -3,6 +3,9 @@ import {FormsModule } from '@angular/forms';
 import {CommonModule} from '@angular/common';
 import {Ingredient} from '../../../models/recipe.models';
 import {AmountInput} from './amount-input';
+import {isSectionName} from '../../../utils/ingredient-list';
+import {parseIngredients} from '../../../utils/ingredient-parser';
+
 @Component({
   standalone: true,
   selector: 'app-ingredient-form',
@@ -19,6 +22,34 @@ export class IngredientForm {
   @Input() ingredients: Ingredient[] = [];
   @Output() ingredientsChange = new EventEmitter<typeof this.ingredients>();
 
+  /** Text in the paste box that isn't in the list yet. */
+  pasted = '';
+
+  /** Rows whose text couldn't be fully read, until someone edits them. */
+  private unclear = new Set<Ingredient>();
+
+  /** Moves the pasted lines into the list. Returns whether there were any. */
+  addPasted(): boolean {
+    const parsed = parseIngredients(this.pasted);
+    this.pasted = '';
+    if (parsed.length === 0) return false;
+
+    for (const { ingredient, unclear } of parsed) {
+      this.ingredients.push(ingredient);
+      if (unclear) this.unclear.add(ingredient);
+    }
+    this.ingredientsChange.emit(this.ingredients);
+    return true;
+  }
+
+  isUnclear(ingredient: Ingredient): boolean {
+    return this.unclear.has(ingredient);
+  }
+
+  markChecked(ingredient: Ingredient) {
+    this.unclear.delete(ingredient);
+  }
+
   addIngredient() {
     this.ingredients.push({ name: '', amount: 0  , unit: '' });
     this.ingredientsChange.emit(this.ingredients);
@@ -32,4 +63,6 @@ export class IngredientForm {
     this.ingredients.splice(index, 1);
     this.ingredientsChange.emit(this.ingredients);
   }
+
+  protected readonly isSectionName = isSectionName;
 }

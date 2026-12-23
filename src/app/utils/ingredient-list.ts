@@ -42,7 +42,7 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
     const name = capitalise(ingredient.name.trim());
     const { unit, note } = readUnit(ingredient.unit);
 
-    if (ingredient.amount === 0 && SECTION_UNITS.includes(unit.toLowerCase())) {
+    if (isSectionName(ingredient)) {
       const title = name.replace(/[\s-]+$/, '') || name;
       sections.push({ title: withNote(title, note), lines: [], toTaste: [] });
       continue;
@@ -62,6 +62,11 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
   }
 
   return sections;
+}
+
+/** Whether a saved row is a section name, such as "Dressing", instead of an ingredient. */
+export function isSectionName(ingredient: Ingredient): boolean {
+  return ingredient.amount === 0 && SECTION_UNITS.includes(readUnit(ingredient.unit).unit.toLowerCase());
 }
 
 /** Splits "count- (1.5 also works)" into the unit and the note in brackets. */
