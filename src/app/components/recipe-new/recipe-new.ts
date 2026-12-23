@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -9,6 +10,7 @@ import { CookingApi } from '../../services/CookingApi/cookingapi'; // your imple
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
 import { ChangeDetectorRef } from '@angular/core';
 import {buildImageUrl} from '../../utils/tools';
+import {saveErrorMessage} from '../../utils/save-error';
 
 @Component({
   standalone: true,
@@ -35,6 +37,8 @@ export class RecipeNew implements OnInit {
   };
 
   editingId: number | null = null;
+
+  saveError = signal<string | null>(null);
 
 
   ngOnInit() {
@@ -143,6 +147,7 @@ export class RecipeNew implements OnInit {
 
   onSubmit() {
     if (this.hasInvalidAmount()) return;
+    this.saveError.set(null);
 
     // //mabye change logic to differenate better
     // if (this.recipe.id === undefined) {
@@ -186,16 +191,27 @@ export class RecipeNew implements OnInit {
 
       this.recipeService
         .createRecipe(this.recipeAdd, this.selectedFile ?? undefined)
-        .subscribe(() => alert('Created'));
+        .subscribe({
+          next: () => alert('Created'),
+          error: err => this.showSaveError(err)
+        });
 
     } else {
 
       this.recipeService
         .updateRecipe(this.editingId, this.recipeAdd, this.selectedFile ?? undefined)
-        .subscribe(() => alert('Updated'));
+        .subscribe({
+          next: () => alert('Updated'),
+          error: err => this.showSaveError(err)
+        });
 
     }
     }
+
+  private showSaveError(error: HttpErrorResponse) {
+    console.error('Error saving recipe:', error);
+    this.saveError.set(saveErrorMessage(error));
+  }
 
 
 

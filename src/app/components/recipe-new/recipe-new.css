@@ -126,6 +126,11 @@ input[type="file"] {
   transform: translateY(-1px);
 }
 
+.save-error {
+  margin: 1rem 0 0;
+  color: #c62828;
+}
+
 /* Disabled state (optional but nice) */
 .submit-btn:disabled {
   background-color: #fcd9a6;

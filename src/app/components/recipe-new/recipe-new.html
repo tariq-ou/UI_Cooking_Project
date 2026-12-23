@@ -61,4 +61,6 @@
     [disabled]="recipeForm.invalid || hasInvalidAmount()">
     Save Recipe
   </button>
+
+  <p *ngIf="saveError()" class="save-error" role="alert">{{ saveError() }}</p>
 </form>

@@ -1,0 +1,17 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
+/** Explains why a recipe could not be saved, using the server's own reasons when it gives any. */
+export function saveErrorMessage(error: HttpErrorResponse): string {
+  return `Your recipe was not saved. ${reason(error)}`;
+}
+
+function reason(error: HttpErrorResponse): string {
+  // The browser also reports 0 when the server crashes, so the message covers both.
+  if (error.status === 0) return 'The recipe server is not running or hit a problem. Please try again.';
+  if (error.status === 404) return 'This recipe no longer exists.';
+
+  const refusals = Object.values<string[]>(error.error?.errors ?? {}).flat();
+  if (refusals.length > 0) return refusals.join(' ');
+
+  return 'Something went wrong. Please try again.';
+}

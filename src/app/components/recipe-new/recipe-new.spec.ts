@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -25,6 +25,22 @@ describe('RecipeNew', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should say when an edited recipe no longer exists', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    component.editingId = 7;
+    component.recipeAdd = { name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'] };
+
+    component.onSubmit();
+    TestBed.inject(HttpTestingController)
+      .expectOne(r => r.url.endsWith('/7/updaterecipe'))
+      .flush('', { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    const message = (fixture.nativeElement as HTMLElement).querySelector('.save-error');
+    expect(message?.textContent?.trim()).toBe('Your recipe was not saved. This recipe no longer exists.');
+    vi.restoreAllMocks();
+  });
+
   describe('saving an amount', () => {
     const page = () => fixture.nativeElement as HTMLElement;
     const saveButton = () => page().querySelector<HTMLButtonElement>('.submit-btn')!;
@@ -38,6 +54,7 @@ describe('RecipeNew', () => {
 
     beforeEach(async () => {
       vi.spyOn(window, 'alert').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => {});
       await type('#name', 'Soup');
       [...page().querySelectorAll('button')].find(b => b.textContent === 'Add Ingredient')!.click();
       await fixture.whenStable();
@@ -60,6 +77,47 @@ describe('RecipeNew', () => {
 
       component.onSubmit();
       TestBed.inject(HttpTestingController).expectNone(() => true);
+    });
+
+    describe('when the save fails', () => {
+      const message = () => page().querySelector('.save-error')?.textContent?.trim();
+
+      async function failSave(respond: (request: TestRequest) => void) {
+        saveButton().click();
+        respond(TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')));
+        await fixture.whenStable();
+      }
+
+      it('should say what the server refused, and keep what was typed', async () => {
+        await failSave(request => request.flush(
+          { errors: { Steps: ['The Steps field is required.'] } },
+          { status: 400, statusText: 'Bad Request' }
+        ));
+
+        expect(message()).toBe('Your recipe was not saved. The Steps field is required.');
+        expect(page().querySelector<HTMLInputElement>('#name')!.value).toBe('Soup');
+        expect(window.alert).not.toHaveBeenCalled();
+      });
+
+      it('should say when the server cannot be reached', async () => {
+        await failSave(request => request.error(new ProgressEvent('error')));
+
+        expect(message()).toBe('Your recipe was not saved. The recipe server is not running or hit a problem. Please try again.');
+      });
+
+      it('should say when something else goes wrong', async () => {
+        await failSave(request => request.flush('', { status: 500, statusText: 'Server Error' }));
+
+        expect(message()).toBe('Your recipe was not saved. Something went wrong. Please try again.');
+      });
+
+      it('should clear the message when the next try works', async () => {
+        await failSave(request => request.flush('', { status: 500, statusText: 'Server Error' }));
+        await failSave(request => request.flush({}));
+
+        expect(message()).toBeUndefined();
+        expect(window.alert).toHaveBeenCalledWith('Created');
+      });
     });
   });
 });
