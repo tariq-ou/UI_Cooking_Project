@@ -14,7 +14,7 @@ export interface IngredientSection {
   toTaste: string[];
 }
 
-/** Units typed as one word, by their letters only. */
+/** Units people spell in several ways, by their lowercase text without spaces, dots or dashes. */
 const UNIT_WORDS: Record<string, string> = {
   count: '',
   handful: 'handful',
@@ -42,7 +42,8 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
     const { unit, note } = readUnit(ingredient.unit);
 
     if (ingredient.amount === 0 && SECTION_UNITS.includes(unit.toLowerCase())) {
-      sections.push({ title: name.replace(/[\s-]+$/, ''), lines: [], toTaste: [] });
+      const title = name.replace(/[\s-]+$/, '') || name;
+      sections.push({ title: withNote(title, note), lines: [], toTaste: [] });
       continue;
     }
 
@@ -52,7 +53,7 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
     // Amounts had to be filled in, so 0 and 1 are placeholders here. Any other number was meant.
     const needsNoAmount = WITHOUT_AMOUNT.includes(unit) && [0, 1].includes(ingredient.amount);
     if (needsNoAmount && unit === 'to taste') {
-      section.toTaste.push(note ? `${name} (${note})` : name);
+      section.toTaste.push(withNote(name, note));
     } else {
       const amount = needsNoAmount ? unit : `${formatAmount(ingredient.amount)} ${unit}`.trim();
       section.lines.push({ amount, name, note });
@@ -65,9 +66,17 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
 /** Splits "count- (1.5 also works)" into the unit and the note in brackets. */
 function readUnit(text: string): { unit: string; note: string } {
   const notes = [...text.matchAll(/\(([^()]*)\)/g)].map(match => match[1].trim());
-  const unit = text.replace(/\([^()]*\)/g, ' ').replace(/[\s-]+$/, '').trim();
-  const word = UNIT_WORDS[unit.toLowerCase().replace(/\s/g, '')];
+  const withoutNotes = text.replace(/\([^()]*\)/g, ' ');
+  // Brackets inside brackets can't be split cleanly, so keep the text whole.
+  if (/[()]/.test(withoutNotes)) return { unit: text.trim(), note: '' };
+
+  const unit = withoutNotes.replace(/[\s-]+$/, '').trim();
+  const word = UNIT_WORDS[unit.toLowerCase().replace(/[\s.-]/g, '')];
   return { unit: word ?? unit, note: notes.join(', ') };
+}
+
+function withNote(text: string, note: string): string {
+  return note ? `${text} (${note})` : text;
 }
 
 function capitalise(text: string): string {

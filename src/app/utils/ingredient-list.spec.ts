@@ -21,6 +21,7 @@ describe('toIngredientSections', () => {
     ['parsley', 1, 'toGarnish', 'to garnish', 'Parsley', ''],
     ['pasta', 1, 'asYouWIsh', 'as you wish', 'Pasta', ''],
     ['noodles', 1, 'as needed', 'as needed', 'Noodles', ''],
+    ['tomatoes', 200, 'grams (3 (or 4) tomatoes)', '200 grams (3 (or 4) tomatoes)', 'Tomatoes', ''],
   ])('should show %s, %s %s', (name, amount, unit, shownAmount, shownName, note) => {
     expect(lineFor(name, amount, unit)).toEqual({ amount: shownAmount, name: shownName, note });
   });
@@ -35,7 +36,7 @@ describe('toIngredientSections', () => {
   });
 
   it('should group every spelling of "to taste" after the other ingredients', () => {
-    const units = ['toTaste', 'ToTaste', 'totaste', 'to Taste', 'to taste ', 'taste'];
+    const units = ['toTaste', 'ToTaste', 'totaste', 'to Taste', 'to taste ', 'taste', 'to-taste', 'to taste.'];
     const [section, ...others] = toIngredientSections([
       ...units.map((unit, i) => ingredient(`spice ${i}`, 1, unit)),
       ingredient('salt', 0, 'toTaste (go easy)'),
@@ -44,7 +45,7 @@ describe('toIngredientSections', () => {
 
     expect(others).toEqual([]);
     expect(section.toTaste).toEqual(
-      ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Salt (go easy)']);
+      ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Spice 6', 'Spice 7', 'Salt (go easy)']);
     expect(section.lines.map(line => line.name)).toEqual(['Onion']);
   });
 
@@ -63,6 +64,13 @@ describe('toIngredientSections', () => {
       ['MeatLoaf', ['Mince'], ['Salt']],
       ['Dressing', ['Honey'], []],
     ]);
+  });
+
+  it.each([
+    ['Dressing', 'step (make first)', 'Dressing (make first)'],
+    ['-----', 'SubCategory', '-----'],
+  ])('should not lose text from the section name %s, %s', (name, unit, title) => {
+    expect(toIngredientSections([ingredient(name, 0, unit)])[0].title).toBe(title);
   });
 
   it('should show nothing for a recipe without ingredients', () => {
