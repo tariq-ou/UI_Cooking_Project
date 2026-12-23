@@ -15,7 +15,7 @@ const FRACTIONS = [
 export function parseAmount(text: string): number | null {
   let value = text.replace('⁄', '/');
   for (const { symbol, top, bottom } of FRACTIONS) {
-    value = value.replace(symbol, ` ${top}/${bottom}`);
+    value = value.replace(symbol, ` ${top}/${bottom} `);
   }
   value = value.trim();
 

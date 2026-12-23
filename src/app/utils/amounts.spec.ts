@@ -21,7 +21,7 @@ describe('parseAmount', () => {
     expect(parseAmount(text)).toBeCloseTo(expected, 10);
   });
 
-  it.each(['', ' ', '-1', 'half', '1/0', '0/0', '1/2/3', '1.2.3', '.', '2-3', '1,5', '½½', '1 cup'])(
+  it.each(['', ' ', '-1', 'half', '1/0', '0/0', '1/2/3', '1.2.3', '.', '2-3', '1,5', '½½', '½0', '1½2', '1 cup'])(
     'rejects "%s"',
     text => {
       expect(parseAmount(text)).toBeNull();
