@@ -9,6 +9,9 @@
       @if (choice.image) {
         <img [src]="choice.image" alt="" />
       }
+      @if (choice.icon) {
+        <app-category-icon [type]="choice.icon" />
+      }
       {{ choice.text ?? choice.value }}
       @if (choice.count !== undefined) {
         <small>{{ choice.count }}</small>

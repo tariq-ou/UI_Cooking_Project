@@ -44,7 +44,7 @@ export class RecipeNew implements OnInit {
     madeWith: []
   };
 
-  protected readonly typeChoices = RECIPE_TYPES.map(value => ({ value }));
+  protected readonly typeChoices = RECIPE_TYPES.map(value => ({ value, icon: value }));
   protected readonly madeWithChoices = MADE_WITH.map(value => ({ value }));
 
   protected toggleType(type: string) {

@@ -2,7 +2,7 @@
   <h1 class="title">My Recipes</h1>
 
   @if (recipes(); as all) {
-    <div class="filters">
+    <div class="page-panel">
       <input
         #search
         type="search"
@@ -15,7 +15,7 @@
 
       <button
         type="button"
-        class="filters-toggle"
+        class="btn filters-toggle"
         aria-controls="filter-groups"
         [attr.aria-expanded]="showFilters()"
         (click)="showFilters.set(!showFilters())">
@@ -41,7 +41,7 @@
 
     <div class="rows">
       @for (row of rows(); track row.heading) {
-        <app-recipe-row [heading]="row.heading" [recipes]="row.recipes" />
+        <app-recipe-row [heading]="row.heading" [type]="row.type" [recipes]="row.recipes" />
       } @empty {
         @if (isFiltered()) {
           <p class="message">No recipes match. Turn off a filter, or clear them all.</p>

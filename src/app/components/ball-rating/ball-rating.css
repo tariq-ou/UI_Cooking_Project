@@ -31,20 +31,19 @@
 }
 
 .choices input:focus-visible + img {
-  outline: 3px solid #1F7A6F;
+  outline: 3px solid var(--red);
   outline-offset: 1px;
 }
 
 .value {
-  color: #4B5563;
+  color: var(--ink-soft);
 }
 
 .clear {
   padding: 0.6rem 0.4rem;
   border: none;
   background: none;
-  color: #1F7A6F;
-  font: inherit;
+  color: var(--ink);
   text-decoration: underline;
   cursor: pointer;
 }

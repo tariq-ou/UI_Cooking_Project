@@ -1,22 +1,95 @@
-/* You can add global styles to this file, and also import other style files */
+/* The "Adventurer's guide" look. Every page takes its colours from here. */
+:root {
+  --page: #efe3c6;       /* parchment */
+  --panel: #fbf4e1;
+  --ink: #2e2417;
+  --ink-soft: #6a5637;
+  --line: #c9b27f;
+  --green: #2f4d3a;
+  --green-dark: #223a2b;
+  --brass: #b8923f;
+  --red: #a63a24;
+  --warning: #f6dfa4;
+  --heading: 'Grenze Gotisch', Georgia, serif;
+  --body: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+}
 
 body {
-  background-color: #E6F4F1; /* soft grey */
-  /*background-color: #c1b6b2; !* soft grey *!*/
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font: 500 1rem/1.55 var(--body);
 }
 
-.btn.outline {
-  border: 2.5px solid #FFB347;
-  /*color: #2A9D8F;*/
-  color: #2A9D8F;
-  background: white;
+h1, h2, h3, h4 {
+  line-height: 1.15;
 }
 
-.btn.outline:hover {
-  background-color: #FFB347;
-  color: white;
-  transform: translateY(-1px);
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
 }
 
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* A page of the guide: a thin line drawn just inside the edge */
+.page-panel {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: -6px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--green);
+}
+
+.btn.primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--panel);
+}
+
+.btn.primary:hover {
+  background: var(--green-dark);
+}
+
+.btn.danger {
+  color: var(--red);
+}
+
+.btn.danger:hover {
+  border-color: var(--red);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .page-panel {
+    padding: 1.1rem;
+  }
+}

@@ -3,6 +3,8 @@ import { RECIPE_TYPES } from './recipe-categories';
 
 export interface Row {
   heading: string;
+  /** Missing for the recipes that have not been sorted. */
+  type?: string;
   recipes: Recipe[];
 }
 
@@ -21,11 +23,13 @@ const HEADINGS: Record<string, string> = {
  */
 export function toRows(recipes: Recipe[], chosenTypes: string[]): Row[] {
   const types = chosenTypes.length ? chosenTypes : RECIPE_TYPES;
-  return [
+  const rows: Row[] = [
     ...types.map(type => ({
       heading: HEADINGS[type] ?? type,
+      type,
       recipes: recipes.filter(recipe => recipe.types?.includes(type)),
     })),
     { heading: 'Not sorted yet', recipes: recipes.filter(recipe => !recipe.types?.length) },
-  ].filter(row => row.recipes.length > 0);
+  ];
+  return rows.filter(row => row.recipes.length > 0);
 }

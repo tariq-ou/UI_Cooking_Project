@@ -1,10 +1,14 @@
 import { Component, input, output } from '@angular/core';
 
+import { CategoryIcon } from '../category-icon/category-icon';
+
 export interface Choice {
   value: string;
   /** Shown instead of the value. */
   text?: string;
   image?: string;
+  /** A recipe type, to show its drawing. */
+  icon?: string;
   /** How many recipes choosing this would show. */
   count?: number;
 }
@@ -13,6 +17,7 @@ export interface Choice {
 @Component({
   standalone: true,
   selector: 'app-choice-chips',
+  imports: [CategoryIcon],
   templateUrl: './choice-chips.html',
   styleUrl: './choice-chips.css',
 })

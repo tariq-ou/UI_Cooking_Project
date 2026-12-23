@@ -66,6 +66,13 @@ describe('RecipeListComponent', () => {
     expect(summary()).toBe('3 recipes');
   });
 
+  it('should show the drawing of each type, in its button and beside its row', async () => {
+    await open('/recipes');
+
+    expect(page().querySelectorAll('.chip app-category-icon path').length).toBeGreaterThan(0);
+    expect([...page().querySelectorAll('app-recipe-row')].map(row => row.querySelectorAll('.medal svg').length)).toEqual([1, 1, 0]);
+  });
+
   it('should keep the rows when filtering, with only the recipes that match', async () => {
     await open('/recipes');
 

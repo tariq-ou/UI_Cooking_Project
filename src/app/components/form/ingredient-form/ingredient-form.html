@@ -16,7 +16,7 @@
     </div>
   </dl>
 </div>
-<button type="button" class="add-pasted" (click)="addPasted()">Add to list</button>
+<button type="button" class="btn add-pasted" (click)="addPasted()">Add to list</button>
 
 <div
   *ngFor="let ingredient of ingredients; let i = index"
@@ -47,7 +47,7 @@
       name="unit{{i}}" />
   </ng-container>
 
-  <button type="button" (click)="removeIngredient(i)">Remove</button>
+  <button type="button" class="btn danger" (click)="removeIngredient(i)">Remove</button>
 
   <p *ngIf="hasInvalidAmount(ingredient)" class="amount-error" id="amount-error{{i}}" role="alert">
     Enter an amount such as 2, 0.5 or 1/2
@@ -57,4 +57,4 @@
   </p>
 </div>
 
-<button type="button" (click)="addIngredient()">Add Ingredient</button>
+<button type="button" class="btn" (click)="addIngredient()">Add Ingredient</button>

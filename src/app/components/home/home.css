@@ -1,168 +1,51 @@
 .home-container {
-  text-align: center;
-  padding: 5rem 2rem;
-  max-width: 800px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 2.5rem;
+  max-width: 1100px;
   margin: 0 auto;
+  padding: 3.5rem 2rem;
 }
 
-/* Title */
-.home-container h1 {
-  font-size: 2.8rem;
-  font-weight: 600;
-  /*color: #1F2933;*/
-  color: #FFB347;
-margin-bottom: 0.5rem;
+h1 {
+  margin: 0;
+  font: 600 clamp(2.6rem, 7vw, 4rem)/1 var(--heading);
 }
 
-/* Subtitle */
-.home-container p {
+p {
+  margin: 1rem 0 1.8rem;
   font-size: 1.1rem;
-  /*color: #6B7280;*/
-  color: #2A9D8F;
-  margin-bottom: 2.5rem;
+  color: var(--ink-soft);
 }
 
-/* Image card feel */
-.hero-image {
-  width: auto;
-  height: 260px;
-  max-width: 420px;
-  border-radius: 16px;
-  background: white;
-  padding: 12px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  margin-bottom: 2.5rem;
-  transition: transform 0.2s ease;
-}
-
-.hero-image:hover {
-  transform: translateY(-3px);
-}
-
-/* Button layout */
 .button-group {
   display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
+  flex-wrap: wrap;
+  gap: 0.8rem;
 }
 
-/* Base button */
-.btn {
-  padding: 0.75rem 1.6rem;
-  border-radius: 10px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
+.plate {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 10px var(--panel), inset 0 0 0 11px var(--line);
 }
 
-
-/* Outline */
-.btn.outline {
-  border: 2.5px solid #FFB347;
-  /*color: #2A9D8F;*/
-  color: #2A9D8F;
-  background: white;
+.plate img {
+  width: 78%;
 }
 
-.btn.outline:hover {
-  background-color: #FFB347;
-  color: white;
-  transform: translateY(-1px);
+@media (max-width: 700px) {
+  .home-container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2rem 1rem;
+  }
 }
-
-.btn:focus,
-.btn:active {
-  outline: none;
-  box-shadow: none;
-}
-
-/*.home-container {*/
-/*  text-align: center;*/
-/*  padding: 5rem 2rem;*/
-/*  max-width: 800px;*/
-/*  margin: 0 auto;*/
-/*  position: relative;*/
-/*}*/
-
-/*!* Title *!*/
-/*.home-container h1 {*/
-/*  font-size: 2.8rem;*/
-/*  font-weight: 600;*/
-/*  color: #1F2933;*/
-/*  margin-bottom: 0.5rem;*/
-/*  letter-spacing: -0.5px;*/
-/*}*/
-
-/*!* Subtitle *!*/
-/*.home-container p {*/
-/*  font-size: 1.1rem;*/
-/*  color: #6B7280;*/
-/*  margin-bottom: 2.5rem;*/
-/*}*/
-
-/*!* Image *!*/
-/*.hero-image {*/
-/*  height: 260px;*/
-/*  max-width: 420px;*/
-/*  border-radius: 16px;*/
-/*  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);*/
-/*  margin-bottom: 2.5rem;*/
-/*  transition: transform 0.2s ease;*/
-/*}*/
-
-/*.hero-image:hover {*/
-/*  transform: translateY(-3px);*/
-/*}*/
-
-/*!* Button layout *!*/
-/*.button-group {*/
-/*  display: flex;*/
-/*  justify-content: center;*/
-/*  gap: 1rem;*/
-/*  margin-top: 1rem;*/
-/*}*/
-
-/*!* Base button *!*/
-/*.btn {*/
-/*  padding: 0.75rem 1.6rem;*/
-/*  border-radius: 10px;*/
-/*  font-weight: 500;*/
-/*  text-decoration: none;*/
-/*  cursor: pointer;*/
-/*  transition: all 0.2s ease;*/
-/*  display: inline-block;*/
-/*}*/
-
-/*!* Primary button (main action) *!*/
-/*.btn.primary {*/
-/*  background-color: #FFB347;*/
-/*  color: white;*/
-/*  border: none;*/
-/*}*/
-
-/*.btn.primary:hover {*/
-/*  background-color: #f59e0b;*/
-/*  transform: translateY(-1px);*/
-/*}*/
-
-/*!* Outline button (secondary) *!*/
-/*.btn.outline {*/
-/*  border: 1.5px solid #2A9D8F;*/
-/*  color: #2A9D8F;*/
-/*  background: transparent;*/
-/*}*/
-
-/*.btn.outline:hover {*/
-/*  background-color: #2A9D8F;*/
-/*  color: white;*/
-/*  transform: translateY(-1px);*/
-/*}*/
-
-/*!* Remove default focus/active weirdness *!*/
-/*.btn:focus,*/
-/*.btn:active {*/
-/*  outline: none;*/
-/*  box-shadow: none;*/
-/*}*/

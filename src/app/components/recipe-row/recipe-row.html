@@ -1,5 +1,8 @@
 <section [attr.aria-label]="heading()">
   <div class="heading">
+    @if (type(); as type) {
+      <span class="medal"><app-category-icon [type]="type" /></span>
+    }
     <h2>{{ heading() }} <small>{{ recipes().length }}</small></h2>
     @if (canGoBack() || canGoOn()) {
       <div class="arrows">
@@ -9,21 +12,16 @@
     }
   </div>
 
-  <div #strip class="strip" (scroll)="scrolled()">
+  <div #strip class="strip" [class.fade-start]="canGoBack()" [class.fade-end]="canGoOn()" (scroll)="scrolled()">
     @for (recipe of recipes(); track recipe.id) {
-      <div class="card">
-        <img [src]="buildImageUrl(recipe.imagePath)" [alt]="recipe.name" />
-
+      <a #card class="card" [routerLink]="['/recipes', recipe.id]" (focus)="showWhole(card)">
+        <span class="photo"><img [src]="buildImageUrl(recipe.imagePath)" alt="" /></span>
         <h3>{{ recipe.name }}</h3>
         <app-ball-rating class="rating" [rating]="recipe.rating" />
         @if (categories(recipe)) {
           <p class="categories">{{ categories(recipe) }}</p>
         }
-
-        <a [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'View ' + recipe.name">
-          View Recipe →
-        </a>
-      </div>
+      </a>
     }
   </div>
 </section>

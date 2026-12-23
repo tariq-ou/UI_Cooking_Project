@@ -6,119 +6,165 @@
 .heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  margin: 0 0.25rem;
+  gap: 0.8rem;
+  min-height: 52px;
 }
 
-.heading h2 {
+.medal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 4px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 0 0 1.5px var(--line), 0 0 0 4px var(--page), 0 0 0 5px var(--line);
+  color: var(--red);
+}
+
+.medal app-category-icon {
+  width: 28px;
+  height: 28px;
+}
+
+h2 {
   margin: 0;
-  font-size: 1.4rem;
-  color: #1F2933;
+  font: 600 2.1rem/1 var(--heading);
 }
 
-.heading small {
+h2 small {
   margin-left: 0.3rem;
-  font-size: 1rem;
-  font-weight: 400;
-  color: #4B5563;
+  font: 500 1rem var(--body);
+  color: var(--ink-soft);
 }
 
 .arrows {
   display: flex;
   gap: 0.5rem;
+  margin-left: auto;
 }
 
 .arrows button {
   width: 44px;
   height: 44px;
-  border: 1.5px solid #1F7A6F;
+  padding: 0;
+  border: 1.5px solid var(--line);
   border-radius: 50%;
-  background: white;
-  color: #1F7A6F;
-  font-size: 1.2rem;
+  background: var(--panel);
+  font-size: 1.1rem;
   cursor: pointer;
 }
 
+.arrows button:hover {
+  border-color: var(--green);
+}
+
 .arrows button:disabled {
-  opacity: 0.35;
+  border-color: var(--line);
+  opacity: 0.4;
   cursor: default;
 }
 
-.arrows button:focus-visible,
-.card a:focus-visible {
-  outline: 3px solid #1F7A6F;
-  outline-offset: 2px;
-}
-
+/* Cards fade out at an edge that has more to show, instead of being cut off */
 .strip {
+  --start: 0px;
+  --end: 0px;
   display: flex;
   gap: 1.2rem;
+  margin: 0 -14px;
+  /* Room for the shadows and the focus outline */
+  padding: 8px 14px 22px;
   overflow-x: auto;
-  /* Room for the shadows, which would otherwise be cut off */
-  padding: 0.5rem 0.25rem 1.4rem;
-  scroll-padding: 0 0.25rem;
+  /* As wide as the fades, so a card never stops underneath one */
+  scroll-padding: 0 110px 0 60px;
   scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--start), #000 calc(100% - var(--end)), transparent);
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip.fade-start {
+  --start: 60px;
+}
+
+.strip.fade-end {
+  --end: 110px;
 }
 
 .card {
   display: flex;
   flex: 0 0 240px;
   flex-direction: column;
+  gap: 0.4rem;
   box-sizing: border-box;
-  padding: 0 0.8rem 0.8rem;
-  overflow: hidden;
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.13);
+  padding: 7px 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 5px 14px rgba(46, 36, 23, 0.14);
+  color: inherit;
+  text-decoration: none;
   scroll-snap-align: start;
 }
 
-/* The photo runs to the edges of the card */
-.card img {
-  width: calc(100% + 1.6rem);
-  height: 210px;
-  margin: 0 -0.8rem 0.7rem;
+.card:hover {
+  border-color: var(--green);
+}
+
+.photo {
+  display: block;
+  height: 205px;
+  margin-bottom: 0.3rem;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
 .card h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #1F2933;
+  margin: 0 7px;
+  font-size: 1.08rem;
+  font-weight: 700;
 }
 
-.card .rating:not(:empty) {
-  margin-bottom: 0.5rem;
+.card .rating {
+  min-height: 28px;
+  margin: 0 7px;
 }
 
 .card .categories {
-  margin: 0 0 0.8rem;
+  margin: auto 7px 0;
   font-size: 0.9rem;
-  color: #4B5563;
+  color: var(--ink-soft);
 }
 
-.card a {
-  margin-top: auto;
-  padding: 0.5rem;
-  border: 2.5px solid #FFB347;
-  border-radius: 8px;
-  background: white;
-  color: #1F7A6F;
-  font-weight: 500;
-  text-align: center;
-  text-decoration: none;
-}
-
-.card a:hover {
-  background: #FFB347;
-  color: #1F2933;
+/* Only where swiping works, as a mouse has no other way to move a row */
+@media (max-width: 640px) and (pointer: coarse) {
+  .arrows {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .arrows {
-    display: none;
+  .strip {
+    scroll-padding: 0 30px 0 24px;
+  }
+
+  .strip.fade-start {
+    --start: 24px;
+  }
+
+  .strip.fade-end {
+    --end: 30px;
   }
 
   /* The next card shows at the edge, as a hint to swipe */
@@ -130,5 +176,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .strip {
     scroll-behavior: smooth;
+  }
+
+  .photo img {
+    transition: transform 0.3s;
+  }
+
+  .card:hover .photo img {
+    transform: scale(1.04);
   }
 }

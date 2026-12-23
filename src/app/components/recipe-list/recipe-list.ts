@@ -39,7 +39,7 @@ export class RecipeListComponent implements OnInit {
   isFiltered = computed(() => this.chosenCount() > 0 || this.filter().name.trim() !== '');
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
 
-  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value }, { types: [value] })));
+  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, icon: value }, { types: [value] })));
   madeWithChoices = computed(() => MADE_WITH.map(value => this.withCount({ value }, { madeWith: [value] })));
   ratingChoices = computed(() => RATINGS.map(rating => this.withCount({
     value: String(rating),

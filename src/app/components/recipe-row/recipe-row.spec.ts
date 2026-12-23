@@ -40,7 +40,7 @@ describe('RecipeRow', () => {
     expect(cards.map(card => card.querySelector('h3')?.textContent)).toEqual(['Pizza', 'Curry']);
     expect(cards.map(card => card.querySelectorAll('app-ball-rating img').length)).toEqual([0, 4]);
     expect(cards.map(card => card.querySelector('.categories')?.textContent)).toEqual([undefined, 'Main · Chicken']);
-    expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/recipes/7');
+    expect(cards[0].getAttribute('href')).toBe('/recipes/7');
     expect(row().querySelector('input'), 'ratings are not changed here').toBeNull();
   });
 
@@ -53,18 +53,35 @@ describe('RecipeRow', () => {
   it('should only offer the arrows that lead somewhere', async () => {
     await open(1000, 400);
     expect(arrows().map(arrow => arrow.disabled)).toEqual([true, false]);
+    expect([...strip().classList].sort()).toEqual(['fade-end', 'strip']);
 
     arrows()[1].click();
     expect(strip().scrollBy).toHaveBeenCalledWith({ left: 340 });
 
     await scrollTo(340);
     expect(arrows().map(arrow => arrow.disabled)).toEqual([false, false]);
+    expect([...strip().classList].sort()).toEqual(['fade-end', 'fade-start', 'strip']);
 
     await scrollTo(600);
     expect(arrows().map(arrow => arrow.disabled)).toEqual([false, true]);
+    expect([...strip().classList].sort()).toEqual(['fade-start', 'strip']);
 
     arrows()[0].click();
     expect(strip().scrollBy).toHaveBeenLastCalledWith({ left: -340 });
+  });
+
+  it.each([
+    { by: 'the keyboard', keyboard: true, times: 1 },
+    { by: 'the mouse', keyboard: false, times: 0 },
+  ])('should bring a card into view $times times when reached with $by', async ({ keyboard, times }) => {
+    await open(1000, 400);
+    const card = row().querySelectorAll<HTMLElement>('.card')[1];
+    card.matches = selector => selector === ':focus-visible' && keyboard;
+    card.scrollIntoView = vi.fn();
+
+    card.dispatchEvent(new Event('focus'));
+
+    expect(card.scrollIntoView).toHaveBeenCalledTimes(times);
   });
 
   it('should carry on from the same place when the page is opened again', async () => {

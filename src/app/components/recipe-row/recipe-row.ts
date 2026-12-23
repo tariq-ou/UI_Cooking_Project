@@ -4,12 +4,13 @@ import { Recipe } from '../../models/recipe.models';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { buildImageUrl } from '../../utils/tools';
 import { BallRating } from '../ball-rating/ball-rating';
+import { CategoryIcon } from '../category-icon/category-icon';
 
 /** A titled row of recipe cards that scrolls sideways. */
 @Component({
   standalone: true,
   selector: 'app-recipe-row',
-  imports: [RouterLink, BallRating],
+  imports: [RouterLink, BallRating, CategoryIcon],
   templateUrl: './recipe-row.html',
   styleUrl: './recipe-row.css',
   host: { '(window:resize)': 'updateArrows()' },
@@ -18,6 +19,8 @@ export class RecipeRow {
   private address = inject(RecipeListAddress);
 
   heading = input.required<string>();
+  /** The recipe type, to show its drawing. */
+  type = input<string>();
   recipes = input.required<Recipe[]>();
 
   protected strip = viewChild.required<ElementRef<HTMLElement>>('strip');
@@ -59,6 +62,14 @@ export class RecipeRow {
   protected move(direction: -1 | 1) {
     const strip = this.strip().nativeElement;
     strip.scrollBy({ left: direction * strip.clientWidth * 0.85 });
+  }
+
+  /** Browsers leave a half-hidden card where it is when the Tab key reaches it. */
+  protected showWhole(card: HTMLElement) {
+    // Not for a mouse press, as the card would move from under the pointer.
+    if (card.matches(':focus-visible')) {
+      card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   protected categories(recipe: Recipe): string {

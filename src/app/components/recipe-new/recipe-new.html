@@ -20,7 +20,7 @@
   {{ editingId ? 'Edit Recipe' : 'Create Recipe' }}
 </h2>
 
-<form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form">
+<form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form page-panel">
   <div class="form-group">
     <label for="name">Recipe Name</label>
     <input id="name" [(ngModel)]="recipeAdd.name" name="name" required />
@@ -72,7 +72,7 @@
 
   <button
     type="submit"
-    class="submit-btn"
+    class="btn primary submit-btn"
     [disabled]="recipeForm.invalid || hasInvalidAmount() || saving()">
     {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
