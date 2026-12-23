@@ -29,7 +29,7 @@
         <h3>🧂 Ingredients</h3>
         <ul>
           <li *ngFor="let ing of recipe.ingredients">
-            {{ ing.name }} – {{ ing.amount }} {{ ing.unit }}
+            {{ ing.name }} – {{ formatAmount(ing.amount) }} {{ ing.unit }}
           </li>
         </ul>
       </div>

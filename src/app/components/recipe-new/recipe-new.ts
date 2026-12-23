@@ -137,7 +137,12 @@ export class RecipeNew implements OnInit {
     //   this.recipe.imagePath = undefined;
     // }
   }
+  hasInvalidAmount(): boolean {
+    return this.recipeAdd.ingredients.some(ingredient => Number.isNaN(ingredient.amount));
+  }
+
   onSubmit() {
+    if (this.hasInvalidAmount()) return;
 
     // //mabye change logic to differenate better
     // if (this.recipe.id === undefined) {

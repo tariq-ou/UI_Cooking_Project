@@ -4,6 +4,7 @@ import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
+import {formatAmount} from '../../utils/amounts';
 import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
@@ -93,4 +94,5 @@ export class RecipeDetail implements OnInit {
   }
 
   protected readonly buildImageUrl = buildImageUrl;
+  protected readonly formatAmount = formatAmount;
 }

@@ -9,6 +9,9 @@
   <input
     type="text"
     placeholder="Amount"
+    appAmount
+    [attr.aria-invalid]="hasInvalidAmount(ingredient)"
+    [attr.aria-describedby]="hasInvalidAmount(ingredient) ? 'amount-error' + i : null"
     [(ngModel)]="ingredient.amount"
     name="amount{{i}}" />
 
@@ -19,6 +22,10 @@
     name="unit{{i}}" />
 
   <button type="button" (click)="removeIngredient(i)">Remove</button>
+
+  <p *ngIf="hasInvalidAmount(ingredient)" class="amount-error" id="amount-error{{i}}" role="alert">
+    Enter an amount such as 2, 0.5 or 1/2
+  </p>
 </div>
 
 <button type="button" (click)="addIngredient()">Add Ingredient</button>
