@@ -10,8 +10,15 @@ function reason(error: HttpErrorResponse): string {
   if (error.status === 0) return 'The recipe server is not running or hit a problem. Please try again.';
   if (error.status === 404) return 'This recipe no longer exists.';
 
-  const refusals = Object.values<string[]>(error.error?.errors ?? {}).flat();
+  const refusals = Object.entries<string[]>(error.error?.errors ?? {})
+    .flatMap(([field, reasons]) => reasons.map(reason => ingredientLabel(field) + reason));
   if (refusals.length > 0) return refusals.join(' ');
 
   return 'Something went wrong. Please try again.';
+}
+
+/** The server names an ingredient's field "Ingredients[0].Unit"; people count from 1. */
+function ingredientLabel(field: string): string {
+  const match = /^Ingredients\[(\d+)\]/.exec(field);
+  return match ? `Ingredient ${Number(match[1]) + 1}: ` : '';
 }

@@ -99,6 +99,15 @@ describe('RecipeNew', () => {
         expect(window.alert).not.toHaveBeenCalled();
       });
 
+      it('should say which ingredient was refused', async () => {
+        await failSave(request => request.flush(
+          { errors: { 'Ingredients[1].Unit': ['The Unit field is required.'] } },
+          { status: 400, statusText: 'Bad Request' }
+        ));
+
+        expect(message()).toBe('Your recipe was not saved. Ingredient 2: The Unit field is required.');
+      });
+
       it('should say when the server cannot be reached', async () => {
         await failSave(request => request.error(new ProgressEvent('error')));
 
