@@ -52,28 +52,47 @@ describe('RecipeNew', () => {
       http = TestBed.inject(HttpTestingController);
       component.ngOnInit();
       http.expectOne(r => r.url.endsWith('/7/recipeid'))
-        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3 });
+        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3, types: ['Soup'], madeWith: ['Lamb', 'Pork'] });
       await fixture.whenStable();
     });
 
     afterEach(() => vi.restoreAllMocks());
 
-    function savedRating() {
+    function savedForm(): FormData {
       page().querySelector<HTMLButtonElement>('.submit-btn')!.click();
       const request = http.expectOne(r => r.url.endsWith('/7/updaterecipe'));
       request.flush(null);
-      return request.request.body.get('Rating');
+      return request.request.body;
     }
 
     it('should keep the rating when something else is edited', () => {
       expect(page().querySelector('app-ball-rating .value')?.textContent).toBe('3 out of 5');
-      expect(savedRating()).toBe('3');
+      expect(savedForm().get('Rating')).toBe('3');
     });
 
     it('should be able to clear the rating', async () => {
       page().querySelector<HTMLButtonElement>('app-ball-rating .clear')!.click();
       await fixture.whenStable();
-      expect(savedRating()).toBeNull();
+      expect(savedForm().get('Rating')).toBeNull();
+    });
+
+    it('should keep the categories when something else is edited', () => {
+      const saved = savedForm();
+      expect(saved.getAll('Types')).toEqual(['Soup']);
+      expect(saved.getAll('MadeWith')).toEqual(['Lamb', 'Pork']);
+    });
+
+    it('should save the categories that were switched on and off', async () => {
+      const chip = (name: string) => [...page().querySelectorAll<HTMLButtonElement>('.chip')].find(c => c.textContent?.trim() === name)!;
+      expect(chip('Soup').getAttribute('aria-pressed')).toBe('true');
+      chip('Main').click();
+      chip('Lamb').click();
+      chip('Pork').click();
+      await fixture.whenStable();
+
+      const saved = savedForm();
+      expect(saved.getAll('Types')).toEqual(['Main', 'Soup']);
+      expect(saved.getAll('MadeWith')).toEqual([]);
     });
   });
 
@@ -175,6 +194,20 @@ describe('RecipeNew', () => {
 
       const request = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe'));
       expect(request.request.body.get('Rating')).toBe('4');
+      request.flush({ id: 7 });
+    });
+
+    it('should save the chosen categories with the recipe', async () => {
+      const press = (name: string) => [...page().querySelectorAll<HTMLButtonElement>('.chip')].find(c => c.textContent?.trim() === name)!.click();
+      press('Salad');
+      press('Side');
+      press('Fish & seafood');
+      await fixture.whenStable();
+      saveButton().click();
+
+      const request = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe'));
+      expect(request.request.body.getAll('Types')).toEqual(['Side', 'Salad']);
+      expect(request.request.body.getAll('MadeWith')).toEqual(['Fish & seafood']);
       request.flush({ id: 7 });
     });
 

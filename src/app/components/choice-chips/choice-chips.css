@@ -1,0 +1,53 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border: 1.5px solid #CBD5D1;
+  border-radius: 20px;
+  background: white;
+  color: #1F2933;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: #1F7A6F;
+}
+
+.chip:focus-visible {
+  outline: 3px solid #1F7A6F;
+  outline-offset: 2px;
+}
+
+.chip img {
+  width: 22px;
+  height: 22px;
+}
+
+.chip small {
+  color: #4B5563;
+}
+
+.chip.none {
+  border-style: dashed;
+  color: #6B7280;
+}
+
+.chip[aria-pressed="true"] {
+  border: 1.5px solid #1F7A6F;
+  background: #1F7A6F;
+  color: white;
+}
+
+.chip[aria-pressed="true"] small {
+  color: white;
+}

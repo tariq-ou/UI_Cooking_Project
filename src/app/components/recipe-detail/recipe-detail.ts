@@ -25,6 +25,8 @@ export class RecipeDetail implements OnInit {
   recipe: Recipe | null = null;
   ingredientSections: IngredientSection[] = [];
   stepSections: StepSection[] = [];
+  /** What kind of dish it is, then what it's made with. */
+  categories: string[] = [];
   loading = true;
   idNotNull: number = -1;
 
@@ -110,6 +112,7 @@ export class RecipeDetail implements OnInit {
           this.rating.set(this.savedRating);
           this.ingredientSections = toIngredientSections(recipe.ingredients);
           this.stepSections = toStepSections(recipe.steps);
+          this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
           this.loading = false;
           this.cdr.detectChanges();
         },

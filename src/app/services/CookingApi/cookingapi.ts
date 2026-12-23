@@ -32,6 +32,8 @@ export class CookingApi implements IRecipeService {
     if (recipe.rating != null) {
       formData.append('Rating', recipe.rating.toString());
     }
+    recipe.types?.forEach(type => formData.append('Types', type));
+    recipe.madeWith?.forEach(food => formData.append('MadeWith', food));
 
     recipe.ingredients.forEach((ingredient, index) => {
       formData.append(`Ingredients[${index}].Name`, ingredient.name);
@@ -62,6 +64,8 @@ export class CookingApi implements IRecipeService {
     if (recipe.rating != null) {
       formData.append('Rating', recipe.rating.toString());
     }
+    recipe.types?.forEach(type => formData.append('Types', type));
+    recipe.madeWith?.forEach(food => formData.append('MadeWith', food));
     if (recipe.imagePath !== undefined) {
       formData.append('imagePath', recipe.imagePath?.toString());
     }

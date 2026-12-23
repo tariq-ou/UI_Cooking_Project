@@ -15,4 +15,6 @@ export interface CreateRecipe {
   servings: number;
   /** 1 to 5. Null or missing means not rated. */
   rating?: number | null;
+  types?: string[];
+  madeWith?: string[];
 }

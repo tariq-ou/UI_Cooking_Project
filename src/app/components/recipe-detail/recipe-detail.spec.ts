@@ -27,7 +27,7 @@ describe('RecipeDetail', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(request => request.url.endsWith('/7/recipeid'))
       .flush({
-        id: 7, name: 'Soup', servings: 2, rating: 2,
+        id: 7, name: 'Soup', servings: 2, rating: 2, types: ['Main', 'Soup'], madeWith: ['Vegetarian'],
         steps: ['heat oil', 'Make the dressing----', 'Mix:', '•\thoney'],
         ingredients: [
           { name: 'salt', amount: 1, unit: 'toTaste' },
@@ -48,6 +48,10 @@ describe('RecipeDetail', () => {
     const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .section-title')]
       .map(element => element.textContent?.replace(/\s+/g, ' ').trim());
     expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey', 'Make the dressing']);
+  });
+
+  it('should show its categories', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('.recipe-categories')?.textContent).toBe('Main · Soup · Vegetarian');
   });
 
   describe('rating', () => {

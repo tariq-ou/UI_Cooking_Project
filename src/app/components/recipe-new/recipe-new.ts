@@ -7,6 +7,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IngredientForm } from '../form/ingredient-form/ingredient-form';
 import { StepsForm } from '../form/step-form/step-form';
 import { BallRating } from '../ball-rating/ball-rating';
+import { ChoiceChips } from '../choice-chips/choice-chips';
+import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
 import {CreateRecipe, Recipe} from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi'; // your implementation
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
@@ -17,7 +19,7 @@ import {saveErrorMessage} from '../../utils/save-error';
 @Component({
   standalone: true,
   selector: 'app-recipe-new',
-  imports: [FormsModule, IngredientForm, StepsForm, BallRating, CommonModule],
+  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule],
   templateUrl: './recipe-new.html',
   styleUrl: './recipe-new.css',
 })
@@ -37,8 +39,21 @@ export class RecipeNew implements OnInit {
     ingredients: [],
     steps: [],
     imagePath: '',
-    rating: null
+    rating: null,
+    types: [],
+    madeWith: []
   };
+
+  protected readonly typeChoices = RECIPE_TYPES.map(value => ({ value }));
+  protected readonly madeWithChoices = MADE_WITH.map(value => ({ value }));
+
+  protected toggleType(type: string) {
+    this.recipeAdd.types = toggleChoice(RECIPE_TYPES, this.recipeAdd.types ?? [], type);
+  }
+
+  protected toggleMadeWith(food: string) {
+    this.recipeAdd.madeWith = toggleChoice(MADE_WITH, this.recipeAdd.madeWith ?? [], food);
+  }
 
   editingId: number | null = null;
 
@@ -70,6 +85,8 @@ export class RecipeNew implements OnInit {
         this.recipeAdd.steps = recipe.steps ?? [];
         this.recipeAdd.imagePath = recipe.imagePath ?? '';
         this.recipeAdd.rating = recipe.rating ?? null;
+        this.recipeAdd.types = recipe.types ?? [];
+        this.recipeAdd.madeWith = recipe.madeWith ?? [];
 
         // if (recipe.imagePath) {
         //   this.previewUrl = buildImageUrl(recipe.imagePath);

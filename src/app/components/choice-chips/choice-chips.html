@@ -1,0 +1,18 @@
+<div class="chips" role="group" [attr.aria-label]="label()">
+  @for (choice of choices(); track choice.value) {
+    <button
+      type="button"
+      class="chip"
+      [class.none]="choice.count === 0"
+      [attr.aria-pressed]="chosen().includes(choice.value)"
+      (click)="toggled.emit(choice.value)">
+      @if (choice.image) {
+        <img [src]="choice.image" alt="" />
+      }
+      {{ choice.text ?? choice.value }}
+      @if (choice.count !== undefined) {
+        <small>{{ choice.count }}</small>
+      }
+    </button>
+  }
+</div>
