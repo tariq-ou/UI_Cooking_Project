@@ -1,0 +1,30 @@
+@if (editable()) {
+  <div class="editor">
+    <fieldset class="choices" (mouseleave)="preview.set(null)">
+      <legend class="hidden">Rating</legend>
+      @for (ball of balls; track ball) {
+        <label (mouseenter)="preview.set(ball)">
+          <input
+            type="radio"
+            name="rating"
+            class="hidden"
+            [value]="ball"
+            [checked]="ball === rating()"
+            [attr.aria-label]="ball + ' out of 5'"
+            (change)="choose(ball)" />
+          <img [src]="imageUrl(ball)" [class.off]="ball > lit()" alt="" />
+        </label>
+      }
+    </fieldset>
+    <span class="value">{{ rating() ? rating() + ' out of 5' : 'Not rated' }}</span>
+    @if (rating()) {
+      <button type="button" class="clear" aria-label="Clear rating" (click)="choose(null)">Clear</button>
+    }
+  </div>
+} @else if (rating()) {
+  <span class="display" role="img" [attr.aria-label]="'Rated ' + rating() + ' out of 5'">
+    @for (ball of balls.slice(0, rating()!); track ball) {
+      <img [src]="imageUrl(ball)" alt="" />
+    }
+  </span>
+}

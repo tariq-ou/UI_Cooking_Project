@@ -13,4 +13,6 @@ export interface CreateRecipe {
   steps: string[];
   imagePath?: string;
   servings: number;
+  /** 1 to 5. Null or missing means not rated. */
+  rating?: number | null;
 }

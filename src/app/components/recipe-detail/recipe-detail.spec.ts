@@ -27,7 +27,7 @@ describe('RecipeDetail', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(request => request.url.endsWith('/7/recipeid'))
       .flush({
-        id: 7, name: 'Soup', servings: 2,
+        id: 7, name: 'Soup', servings: 2, rating: 2,
         steps: ['heat oil', 'Make the dressing----', 'Mix:', '•\thoney'],
         ingredients: [
           { name: 'salt', amount: 1, unit: 'toTaste' },
@@ -48,6 +48,75 @@ describe('RecipeDetail', () => {
     const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .section-title')]
       .map(element => element.textContent?.replace(/\s+/g, ' ').trim());
     expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey', 'Make the dressing']);
+  });
+
+  describe('rating', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const shown = () => page().querySelector('.value')?.textContent;
+    const click = (ball: number) => page().querySelectorAll<HTMLInputElement>('input[name="rating"]')[ball - 1].click();
+    const nextSave = () => TestBed.inject(HttpTestingController).expectOne(r => r.method === 'PUT' && r.url.endsWith('/7/rating'));
+
+    afterEach(() => {
+      TestBed.inject(HttpTestingController).verify();
+      vi.restoreAllMocks();
+    });
+
+    it('should save only the rating as soon as a ball is clicked', async () => {
+      expect(shown()).toBe('2 out of 5');
+      click(4);
+      await fixture.whenStable();
+      expect(shown()).toBe('4 out of 5');
+
+      const save = nextSave();
+      expect(save.request.body).toEqual({ rating: 4 });
+      save.flush(null);
+      await fixture.whenStable();
+      expect(shown()).toBe('4 out of 5');
+    });
+
+    it('should clear the rating', async () => {
+      page().querySelector<HTMLButtonElement>('.clear')!.click();
+
+      const save = nextSave();
+      expect(save.request.body).toEqual({ rating: null });
+      save.flush(null);
+      await fixture.whenStable();
+      expect(shown()).toBe('Not rated');
+    });
+
+    it('should go back to the saved rating and say so when a save fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      click(5);
+      await fixture.whenStable();
+      nextSave().error(new ProgressEvent('error'));
+      await fixture.whenStable();
+
+      expect(shown()).toBe('2 out of 5');
+      expect(page().querySelectorAll<HTMLInputElement>('input[name="rating"]')[1].checked).toBe(true);
+      expect(page().querySelector('.rating-error')?.textContent).toContain('Your rating was not saved.');
+
+      click(3);
+      nextSave().flush(null);
+      await fixture.whenStable();
+      expect(shown()).toBe('3 out of 5');
+      expect(page().querySelector('.rating-error')).toBeNull();
+    });
+
+    it('should save quick clicks in order, keeping the last one on screen', async () => {
+      click(3);
+      click(5);
+      const first = nextSave(); // the second waits its turn
+      expect(first.request.body).toEqual({ rating: 3 });
+      first.flush(null);
+      await fixture.whenStable();
+      expect(shown()).toBe('5 out of 5');
+
+      const second = nextSave();
+      expect(second.request.body).toEqual({ rating: 5 });
+      second.flush(null);
+      await fixture.whenStable();
+      expect(shown()).toBe('5 out of 5');
+    });
   });
 
   it('should number the steps under each heading, with bullets under their step', () => {

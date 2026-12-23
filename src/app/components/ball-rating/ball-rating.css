@@ -1,0 +1,71 @@
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.8rem;
+}
+
+.choices {
+  display: flex;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choices img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.choices img.off {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+.choices input:focus-visible + img {
+  outline: 3px solid #1F7A6F;
+  outline-offset: 1px;
+}
+
+.value {
+  color: #4B5563;
+}
+
+.clear {
+  padding: 0.6rem 0.4rem;
+  border: none;
+  background: none;
+  color: #1F7A6F;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.display {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.display img {
+  width: 28px;
+  height: 28px;
+}
+
+/* Out of sight, but still there for the keyboard and screen readers */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

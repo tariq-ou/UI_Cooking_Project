@@ -144,6 +144,11 @@
   color: #6B7280;
 }
 
+.rating-error {
+  margin: 0.4rem 0 0;
+  color: #c62828;
+}
+
 /* Sections */
 .recipe-section {
   margin-top: 2rem;

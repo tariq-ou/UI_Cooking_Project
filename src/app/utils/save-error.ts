@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/** Explains why a recipe could not be saved, using the server's own reasons when it gives any. */
-export function saveErrorMessage(error: HttpErrorResponse): string {
-  return `Your recipe was not saved. ${reason(error)}`;
+/** Explains why a recipe, or part of one, could not be saved, using the server's own reasons when it gives any. */
+export function saveErrorMessage(error: HttpErrorResponse, what = 'recipe'): string {
+  return `Your ${what} was not saved. ${reason(error)}`;
 }
 
 function reason(error: HttpErrorResponse): string {

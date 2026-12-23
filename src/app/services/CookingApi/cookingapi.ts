@@ -29,6 +29,9 @@ export class CookingApi implements IRecipeService {
 
     formData.append('Name', recipe.name);
     formData.append('Servings', recipe.servings.toString());
+    if (recipe.rating != null) {
+      formData.append('Rating', recipe.rating.toString());
+    }
 
     recipe.ingredients.forEach((ingredient, index) => {
       formData.append(`Ingredients[${index}].Name`, ingredient.name);
@@ -56,6 +59,9 @@ export class CookingApi implements IRecipeService {
 
     formData.append('Name', recipe.name);
     formData.append('Servings', recipe.servings.toString());
+    if (recipe.rating != null) {
+      formData.append('Rating', recipe.rating.toString());
+    }
     if (recipe.imagePath !== undefined) {
       formData.append('imagePath', recipe.imagePath?.toString());
     }
@@ -78,6 +84,11 @@ export class CookingApi implements IRecipeService {
       `${this.apiUrl}/${id}/updaterecipe`,
       formData
     );
+  }
+
+  /** Saves only the rating. Null clears it. */
+  rateRecipe(id: number, rating: number | null): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/rating`, { rating });
   }
 
   deleteRecipe(id: number): Observable<void> {

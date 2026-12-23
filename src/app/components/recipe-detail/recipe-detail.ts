@@ -1,9 +1,13 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, signal} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {catchError, concatMap, EMPTY, finalize, Subject, tap} from 'rxjs';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
+import {saveErrorMessage} from '../../utils/save-error';
+import {BallRating} from '../ball-rating/ball-rating';
 import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
 import {StepSection, toStepSections} from '../../utils/step-list';
 import { ChangeDetectorRef } from '@angular/core';
@@ -13,7 +17,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './recipe-detail.html',
   styleUrls: ['./recipe-detail.css'],
   standalone: true,
-  imports: [CommonModule, RouterLink]
+  imports: [CommonModule, RouterLink, BallRating]
 })
 
 export class RecipeDetail implements OnInit {
@@ -24,9 +28,44 @@ export class RecipeDetail implements OnInit {
   loading = true;
   idNotNull: number = -1;
 
+  /** The rating on screen. It changes as soon as a ball is clicked. */
+  rating = signal<number | null>(null);
+  ratingError = signal<string | null>(null);
+  /** The rating the server has, to go back to if a save fails. */
+  private savedRating: number | null = null;
+  private ratingsToSave = new Subject<number | null>();
+  private unsavedRatings = 0;
+
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef) {
     //console.log('RecipeList instance ID:', Math.random());
+
+    // One at a time, so that the last ball clicked is also the last one saved.
+    this.ratingsToSave.pipe(concatMap(rating => this.saveRating(rating))).subscribe();
+  }
+
+  rate(rating: number | null) {
+    this.rating.set(rating);
+    this.ratingError.set(null);
+    this.unsavedRatings++;
+    this.ratingsToSave.next(rating);
+  }
+
+  private saveRating(rating: number | null) {
+    return this.recipeService.rateRecipe(this.idNotNull, rating).pipe(
+      tap(() => {
+        this.savedRating = rating;
+        this.ratingError.set(null);
+      }),
+      catchError((error: HttpErrorResponse) => {
+        console.error('Error saving rating:', error);
+        this.ratingError.set(saveErrorMessage(error, 'rating'));
+        return EMPTY;
+      }),
+      finalize(() => {
+        if (--this.unsavedRatings === 0) this.rating.set(this.savedRating);
+      })
+    );
   }
 
   ngOnInit() {
@@ -66,6 +105,8 @@ export class RecipeDetail implements OnInit {
         next: recipe => {
           console.log("Recipe returned:", recipe);
           this.recipe = recipe;
+          this.savedRating = recipe.rating ?? null;
+          this.rating.set(this.savedRating);
           this.ingredientSections = toIngredientSections(recipe.ingredients);
           this.stepSections = toStepSections(recipe.steps);
           this.loading = false;
