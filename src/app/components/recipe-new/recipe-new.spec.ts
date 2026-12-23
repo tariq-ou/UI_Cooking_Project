@@ -79,8 +79,9 @@ describe('RecipeNew', () => {
       TestBed.inject(HttpTestingController).expectNone(() => true);
     });
 
-    it('should move ingredients left in the paste box into the list, and save on the next press', async () => {
+    it('should move text left in the paste boxes into the lists, and save on the next press', async () => {
       await type('#paste-ingredients', 'a glug of oil');
+      await type('#paste-steps', 'For the sauce:\n1. Heat it');
       const http = TestBed.inject(HttpTestingController);
       saveButton().click();
       await fixture.whenStable();
@@ -91,6 +92,7 @@ describe('RecipeNew', () => {
       await fixture.whenStable();
       const request = http.expectOne(r => r.url.endsWith('/addrecipe'));
       expect(request.request.body.get('Ingredients[1].Name')).toBe('a glug of oil');
+      expect([request.request.body.get('Steps[0]'), request.request.body.get('Steps[1]')]).toEqual(['For the sauce---', 'Heat it']);
       expect(page().querySelector('.check-first')).toBeNull();
       request.flush({});
     });

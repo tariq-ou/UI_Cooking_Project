@@ -1,18 +1,32 @@
 <div class="steps-section">
-  <label for="steps">Steps:</label>
-<!--  <textarea-->
-<!--    name="steps"-->
-<!--    id="steps"-->
-<!--    rows="8"-->
-<!--    [(ngModel)]="steps"-->
-<!--    (ngModelChange)="onTextareaChange($event)"-->
-<!--    placeholder="Write each step on a new line...">-->
-<!--  </textarea>-->
+  <h3>Steps</h3>
+  <label for="paste-steps">Type or paste them, one per line</label>
   <textarea
-    name="steps"
-    id="steps"
+    id="paste-steps"
+    name="pasteSteps"
     rows="8"
-    [(ngModel)]="stepsText"
-    placeholder="Write each step on a new line...">
-</textarea>
+    [(ngModel)]="pasted"></textarea>
+  <button type="button" class="add-pasted" (click)="addPasted()">Add to list</button>
+
+  <div *ngFor="let line of lines; let i = index" class="step-row" [class]="line.type">
+    <select
+      [attr.aria-label]="'Type of line ' + (i + 1)"
+      [ngModel]="line.type"
+      (ngModelChange)="changeType(line, $event)"
+      name="type{{i}}">
+      <option value="heading">Heading</option>
+      <option value="step">Step</option>
+      <option value="bullet" [disabled]="!canBeBullet(i)">Bullet</option>
+    </select>
+    <span class="marker" aria-hidden="true">{{ line.type === 'step' ? stepNumber(i) + '.' : line.type === 'bullet' ? '•' : '' }}</span>
+    <textarea
+      [attr.aria-label]="'Text of line ' + (i + 1)"
+      [rows]="rowsFor(line.text)"
+      [(ngModel)]="line.text"
+      (ngModelChange)="sendChanges()"
+      name="text{{i}}"></textarea>
+    <button type="button" class="remove" (click)="removeLine(i)">Remove</button>
+  </div>
+
+  <button type="button" (click)="addStep()">Add Step</button>
 </div>

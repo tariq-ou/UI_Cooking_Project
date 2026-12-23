@@ -45,6 +45,7 @@ export class RecipeNew implements OnInit {
   checkFirst = signal(false);
 
   private ingredientForm = viewChild.required(IngredientForm);
+  private stepsForm = viewChild.required(StepsForm);
 
 
   ngOnInit() {
@@ -153,7 +154,9 @@ export class RecipeNew implements OnInit {
 
   onSubmit() {
     if (this.saving() || this.hasInvalidAmount()) return;
-    this.checkFirst.set(this.ingredientForm().addPasted());
+    const addedIngredients = this.ingredientForm().addPasted();
+    const addedSteps = this.stepsForm().addPasted();
+    this.checkFirst.set(addedIngredients || addedSteps);
     if (this.checkFirst()) return;
 
     this.saving.set(true);
