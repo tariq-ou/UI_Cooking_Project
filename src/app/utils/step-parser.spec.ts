@@ -30,6 +30,15 @@ describe('parseSteps', () => {
     expect(read('Method', '1', 'Heat the oil.', '2.', '', 'Fry.')).toEqual(['# Method', 'Heat the oil.', 'Fry.']);
   });
 
+  it('should read "Step 1: Mix together:" above bullets as a step, but a title above bullets as a heading', () => {
+    expect(read('Step 1: Mix together:', '• salt', 'Step 2: Bake.')).toEqual(['Mix together:', '• Salt', 'Bake.']);
+    expect(read('Step 1:', '• Mix', 'Step 2: The dough', '• Knead')).toEqual(['# Step 1', 'Mix', '# Step 2: The dough', 'Knead']);
+  });
+
+  it('should drop every mark around a typed number', () => {
+    expect(read('Method', '1.) Heat', '(2) Fry', '3.)', 'Eat')).toEqual(['# Method', 'Heat', 'Fry', 'Eat']);
+  });
+
   it('should not read a line that introduces bullets, or a numbered one, as a heading', () => {
     expect(read('Mix together:', '• salt', '3. Add in order:', 'Oil')).toEqual(['Mix together:', '• Salt', 'Add in order:', 'Oil']);
   });
