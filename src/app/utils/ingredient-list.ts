@@ -1,0 +1,75 @@
+import { Ingredient } from '../models/recipe.models';
+import { formatAmount } from './amounts';
+
+export interface IngredientLine {
+  amount: string;
+  name: string;
+  note: string;
+}
+
+export interface IngredientSection {
+  /** Empty for ingredients listed before any section name. */
+  title: string;
+  lines: IngredientLine[];
+  toTaste: string[];
+}
+
+/** Units typed as one word, by their letters only. */
+const UNIT_WORDS: Record<string, string> = {
+  count: '',
+  handful: 'handful',
+  largebunch: 'large bunch',
+  taste: 'to taste',
+  totaste: 'to taste',
+  tocookwith: 'to cook with',
+  togarnish: 'to garnish',
+  asneeded: 'as needed',
+  asyouwish: 'as you wish',
+};
+
+/** Units that need no number: "to garnish", not "1 to garnish". */
+const WITHOUT_AMOUNT = ['to taste', 'to cook with', 'to garnish', 'as needed', 'as you wish'];
+
+/** Units that mark a row as a section name, such as "Dressing", when its amount is 0. */
+const SECTION_UNITS = ['subcategory', 'step'];
+
+/** Arranges saved ingredients for reading. Wording it doesn't recognise is shown as it was saved. */
+export function toIngredientSections(ingredients: Ingredient[]): IngredientSection[] {
+  const sections: IngredientSection[] = [];
+
+  for (const ingredient of ingredients) {
+    const name = capitalise(ingredient.name.trim());
+    const { unit, note } = readUnit(ingredient.unit);
+
+    if (ingredient.amount === 0 && SECTION_UNITS.includes(unit.toLowerCase())) {
+      sections.push({ title: name.replace(/[\s-]+$/, ''), lines: [], toTaste: [] });
+      continue;
+    }
+
+    if (sections.length === 0) sections.push({ title: '', lines: [], toTaste: [] });
+    const section = sections[sections.length - 1];
+
+    // Amounts had to be filled in, so 0 and 1 are placeholders here. Any other number was meant.
+    const needsNoAmount = WITHOUT_AMOUNT.includes(unit) && [0, 1].includes(ingredient.amount);
+    if (needsNoAmount && unit === 'to taste') {
+      section.toTaste.push(note ? `${name} (${note})` : name);
+    } else {
+      const amount = needsNoAmount ? unit : `${formatAmount(ingredient.amount)} ${unit}`.trim();
+      section.lines.push({ amount, name, note });
+    }
+  }
+
+  return sections;
+}
+
+/** Splits "count- (1.5 also works)" into the unit and the note in brackets. */
+function readUnit(text: string): { unit: string; note: string } {
+  const notes = [...text.matchAll(/\(([^()]*)\)/g)].map(match => match[1].trim());
+  const unit = text.replace(/\([^()]*\)/g, ' ').replace(/[\s-]+$/, '').trim();
+  const word = UNIT_WORDS[unit.toLowerCase().replace(/\s/g, '')];
+  return { unit: word ?? unit, note: notes.join(', ') };
+}
+
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

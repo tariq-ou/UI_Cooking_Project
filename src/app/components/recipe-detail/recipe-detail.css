@@ -168,6 +168,57 @@
   margin-bottom: 0.4rem;
 }
 
+/* Ingredients */
+.recipe-section .ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+
+.ingredient-list li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.ingredient-list li:last-child {
+  border-bottom: none;
+}
+
+.ingredient-amount {
+  text-align: right;
+  font-weight: 600;
+  color: #1F7A6F;
+}
+
+.ingredient-note {
+  display: block;
+  font-size: 0.85rem;
+  color: #6B7280;
+}
+
+.ingredient-section {
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.ingredient-to-taste {
+  margin: 0.8rem 0 0;
+  line-height: 1.7;
+}
+
+.ingredient-to-taste strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6B7280;
+}
+
 /* Back link */
 .back-link {
   display: inline-block;

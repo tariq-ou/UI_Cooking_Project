@@ -1,0 +1,71 @@
+import { Ingredient } from '../models/recipe.models';
+import { toIngredientSections } from './ingredient-list';
+
+const ingredient = (name: string, amount: number, unit: string): Ingredient => ({ name, amount, unit });
+
+/** The only line shown for one ingredient. */
+const lineFor = (...args: Parameters<typeof ingredient>) =>
+  toIngredientSections([ingredient(...args)])[0].lines[0];
+
+describe('toIngredientSections', () => {
+  it.each([
+    ['olive oil', 4, 'tbsp ', '4 tbsp', 'Olive oil', ''],
+    ['bulgur', 0.5, 'cup', '½ cup', 'Bulgur', ''],
+    ['Spring onions', 3, 'count', '3', 'Spring onions', ''],
+    ['onion', 0.5, 'Count', '½', 'Onion', ''],
+    ['Juice of a lemon', 2, 'count- (1.5 also works)', '2', 'Juice of a lemon', '1.5 also works'],
+    ['spring onion', 4, '(4-5) count', '4', 'Spring onion', '4-5'],
+    ['tomatos', 200, 'grams(3 or 4 tomatos)', '200 grams', 'Tomatos', '3 or 4 tomatos'],
+    ['parsley', 1, 'LargeBunch', '1 large bunch', 'Parsley', ''],
+    ['butter', 1, 'toCookWith', 'to cook with', 'Butter', ''],
+    ['parsley', 1, 'toGarnish', 'to garnish', 'Parsley', ''],
+    ['pasta', 1, 'asYouWIsh', 'as you wish', 'Pasta', ''],
+    ['noodles', 1, 'as needed', 'as needed', 'Noodles', ''],
+  ])('should show %s, %s %s', (name, amount, unit, shownAmount, shownName, note) => {
+    expect(lineFor(name, amount, unit)).toEqual({ amount: shownAmount, name: shownName, note });
+  });
+
+  it.each([
+    ['warm water', 3, '2-3 tbsp', '3 2-3 tbsp'],
+    ['mint', 0, '0.5/1 cup', '0 0.5/1 cup'],
+    ['butter', 2, 'toCookWith', '2 to cook with'],
+    ['salt', 2, 'to taste', '2 to taste'],
+  ])('should not hide the amount of %s, %s %s', (name, amount, unit, shownAmount) => {
+    expect(lineFor(name, amount, unit).amount).toBe(shownAmount);
+  });
+
+  it('should group every spelling of "to taste" after the other ingredients', () => {
+    const units = ['toTaste', 'ToTaste', 'totaste', 'to Taste', 'to taste ', 'taste'];
+    const [section, ...others] = toIngredientSections([
+      ...units.map((unit, i) => ingredient(`spice ${i}`, 1, unit)),
+      ingredient('salt', 0, 'toTaste (go easy)'),
+      ingredient('onion', 1, 'count'),
+    ]);
+
+    expect(others).toEqual([]);
+    expect(section.toTaste).toEqual(
+      ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Salt (go easy)']);
+    expect(section.lines.map(line => line.name)).toEqual(['Onion']);
+  });
+
+  it('should turn section names into headings and keep each ingredient in its section', () => {
+    const sections = toIngredientSections([
+      ingredient('oil', 1, 'tbsp'),
+      ingredient('MeatLoaf--------', 0, 'SubCategory'),
+      ingredient('mince', 750, 'grams'),
+      ingredient('salt', 0, 'toTaste'),
+      ingredient('dressing', 0, 'step'),
+      ingredient('honey', 1, 'tsp'),
+    ]);
+
+    expect(sections.map(s => [s.title, s.lines.map(line => line.name), s.toTaste])).toEqual([
+      ['', ['Oil'], []],
+      ['MeatLoaf', ['Mince'], ['Salt']],
+      ['Dressing', ['Honey'], []],
+    ]);
+  });
+
+  it('should show nothing for a recipe without ingredients', () => {
+    expect(toIngredientSections([])).toEqual([]);
+  });
+});

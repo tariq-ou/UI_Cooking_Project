@@ -28,7 +28,12 @@ describe('RecipeDetail', () => {
       .expectOne(request => request.url.endsWith('/7/recipeid'))
       .flush({
         id: 7, name: 'Soup', servings: 2, steps: [],
-        ingredients: [{ name: 'onion', amount: 0.5, unit: 'whole' }]
+        ingredients: [
+          { name: 'salt', amount: 1, unit: 'toTaste' },
+          { name: 'onion', amount: 0.5, unit: 'count (small)' },
+          { name: 'Dressing', amount: 0, unit: 'step' },
+          { name: 'honey', amount: 1, unit: 'tsp' }
+        ]
       });
     await fixture.whenStable();
   });
@@ -37,8 +42,10 @@ describe('RecipeDetail', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show half an onion as a fraction', () => {
-    const ingredient = (fixture.nativeElement as HTMLElement).querySelector('li');
-    expect(ingredient?.textContent?.trim()).toBe('onion – ½ whole');
+  it('should show amounts first, then what goes in to taste, under each section', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .ingredient-section')]
+      .map(element => element.textContent?.replace(/\s+/g, ' ').trim());
+    expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey']);
   });
 });

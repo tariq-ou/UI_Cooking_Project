@@ -4,7 +4,7 @@ import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
-import {formatAmount} from '../../utils/amounts';
+import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
 import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
@@ -18,6 +18,7 @@ import { ChangeDetectorRef } from '@angular/core';
 export class RecipeDetail implements OnInit {
   route = inject(ActivatedRoute);
   recipe: Recipe | null = null;
+  ingredientSections: IngredientSection[] = [];
   loading = true;
   idNotNull: number = -1;
 
@@ -63,6 +64,7 @@ export class RecipeDetail implements OnInit {
         next: recipe => {
           console.log("Recipe returned:", recipe);
           this.recipe = recipe;
+          this.ingredientSections = toIngredientSections(recipe.ingredients);
           this.loading = false;
           this.cdr.detectChanges();
         },
@@ -94,5 +96,4 @@ export class RecipeDetail implements OnInit {
   }
 
   protected readonly buildImageUrl = buildImageUrl;
-  protected readonly formatAmount = formatAmount;
 }
