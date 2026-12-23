@@ -49,8 +49,16 @@
   <div *ngIf="recipeAdd.imagePath">
     <p>Image Preview:</p>
 <!--    <img [src]="recipe.imagePath" alt="Preview" style="max-width: 200px;" />-->
+<!--    <img *ngIf="previewUrl" [src]="previewUrl" style="max-width: 200px;" />-->
     <img *ngIf="previewUrl" [src]="previewUrl" style="max-width: 200px;" />
   </div>
 
-  <button type="submit" class="submit-btn">Save Recipe</button>
+
+
+  <button
+    type="submit"
+    class="submit-btn"
+    [disabled]="recipeForm.invalid">
+    Save Recipe
+  </button>
 </form>

@@ -130,6 +130,7 @@ input[type="file"] {
 .submit-btn:disabled {
   background-color: #fcd9a6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .form-title {
@@ -139,3 +140,4 @@ input[type="file"] {
   color: #1F2933;
   text-align: center;
 }
+

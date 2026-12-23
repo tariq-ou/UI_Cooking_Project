@@ -28,7 +28,7 @@ export class RecipeNew implements OnInit {
 
   recipeAdd: CreateRecipe = {
     name: '',
-    servings: 0,
+    servings: 1,
     ingredients: [],
     steps: [],
     imagePath: ''
