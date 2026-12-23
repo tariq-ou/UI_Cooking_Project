@@ -23,13 +23,14 @@ const UNIT_WORDS: Record<string, string> = {
   taste: 'to taste',
   totaste: 'to taste',
   tocookwith: 'to cook with',
+  toserve: 'to serve',
   togarnish: 'to garnish',
   asneeded: 'as needed',
   asyouwish: 'as you wish',
 };
 
 /** Units that need no number: "to garnish", not "1 to garnish". */
-const WITHOUT_AMOUNT = ['to taste', 'to cook with', 'to garnish', 'as needed', 'as you wish'];
+const WITHOUT_AMOUNT = ['to taste', 'to serve', 'to cook with', 'to garnish', 'as needed', 'as you wish'];
 
 /** Units that mark a row as a section name, such as "Dressing", when its amount is 0. */
 const SECTION_UNITS = ['subcategory', 'step'];

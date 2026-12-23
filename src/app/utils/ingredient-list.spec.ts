@@ -19,6 +19,7 @@ describe('toIngredientSections', () => {
     ['parsley', 1, 'LargeBunch', '1 large bunch', 'Parsley', ''],
     ['butter', 1, 'toCookWith', 'to cook with', 'Butter', ''],
     ['parsley', 1, 'toGarnish', 'to garnish', 'Parsley', ''],
+    ['rice', 1, 'to serve', 'to serve', 'Rice', ''],
     ['pasta', 1, 'asYouWIsh', 'as you wish', 'Pasta', ''],
     ['noodles', 1, 'as needed', 'as needed', 'Noodles', ''],
     ['tomatoes', 200, 'grams (3 (or 4) tomatoes)', '200 grams (3 (or 4) tomatoes)', 'Tomatoes', ''],

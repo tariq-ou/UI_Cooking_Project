@@ -70,6 +70,13 @@ describe('parseIngredients', () => {
     ['parsley (to garnish)', '1 | to garnish | parsley'],
     ['parsley (chopped, to garnish)', '1 | to garnish | parsley (chopped)'],
     ['1 tsp salt, or to taste', '1 | tsp | salt, or to taste'],
+    ['rice, to serve', '1 | to serve | rice'],
+    ['Crusty bread to serve.', '1 | to serve | Crusty bread'],
+    ['To serve: rice, pasta or bread.', '1 | to serve | rice, pasta or bread'],
+    ['To garnish: parsley', '1 | to garnish | parsley'],
+    ['To serve: 300g rice', '300 | grams | rice, to serve'],
+    ['2 lemons, to serve', '2 | count | lemons, to serve'],
+    ['To serve:', '0 | SubCategory | To serve'],
     // Section names
     ['For the sauce:', '0 | SubCategory | For the sauce'],
     ['Dressing---', '0 | SubCategory | Dressing'],

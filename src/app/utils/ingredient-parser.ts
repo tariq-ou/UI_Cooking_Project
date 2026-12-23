@@ -42,7 +42,9 @@ const ABOUT = new RegExp(`^(about|approx\\.?|approximately|around|roughly|~)\\s*
 const UNIT = new RegExp(
   `^(${Object.keys(UNITS).sort((a, b) => b.length - a.length).join('|').replace('fl oz', 'fl\\.?\\s?oz')})\\.?(?=[\\s,(/]|$)`, 'i');
 const SIZE = /^(heaped|heaping|rounded|level|scant|generous|large|medium|small|big)\s+/i;
-const WITHOUT_AMOUNT = /^([^\d½⅓⅔¼¾⅛⅜⅝⅞].*?)[,\s–-]*\(?\b(to taste|to garnish|to cook with|as needed|as you wish)\)?$/i;
+const WITHOUT_AMOUNT = /^([^\d½⅓⅔¼¾⅛⅜⅝⅞].*?)[,\s–-]*\(?\b(to taste|to serve|to garnish|to cook with|as needed|as you wish)\)?\.?$/i;
+/** "To serve: rice or bread." */
+const PURPOSE_FIRST = /^(to serve|to garnish)\s*:\s*(.+?)\.?$/i;
 
 /** Reads one ingredient per line, such as "2 tbsp olive oil". Blank lines are skipped. */
 export function parseIngredients(text: string): ParsedIngredient[] {
@@ -56,6 +58,15 @@ export function parseIngredients(text: string): ParsedIngredient[] {
 function parseLine(line: string): ParsedIngredient {
   const section = /^(.*?)\s*(?::|-{3,})$/.exec(line);
   if (section) return clear(section[1], 0, SECTION_UNIT);
+
+  const purpose = PURPOSE_FIRST.exec(line);
+  if (purpose) {
+    const unit = purpose[1].toLowerCase();
+    const measured = parseMeasured(purpose[2]);
+    if (!measured) return clear(purpose[2], 1, unit);
+    // "To serve: 300g rice" keeps its amount.
+    return { ...measured, ingredient: { ...measured.ingredient, name: `${measured.ingredient.name}, ${unit}` } };
+  }
 
   const seasoning = WITHOUT_AMOUNT.exec(line);
   if (seasoning) {
