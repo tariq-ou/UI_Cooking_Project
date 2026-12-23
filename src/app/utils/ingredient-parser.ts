@@ -33,6 +33,9 @@ const UNITS: Record<string, string> = {
 /** Units that mean one when no number is given: "pinch of salt". */
 const ONE_OF = /^(?:an?\s+)?(?=(?:pinch|handful|bunch|knob|dash|splash|sprig)\s)/i;
 
+/** Units that are also an ingredient: "3 cloves". */
+const ALSO_NAMES = ['clove', 'cloves'];
+
 const NUMBER = String.raw`(?:\d+\s*&\s*\d+\/\d+|\d+\s+\d+\/\d+|\d+\/\d+|\d*\s?[½⅓⅔¼¾⅛⅜⅝⅞]|\d+\.\d+|\.\d+|\d+)`;
 const AMOUNT = new RegExp(`^(${NUMBER})(?:\\s*(?:[-–—]|\\bto\\b|\\bor\\b)\\s*(${NUMBER}))?(?![\\d/.,½⅓⅔¼¾⅛⅜⅝⅞])\\s*`, 'i');
 const ABOUT = new RegExp(`^(about|approx\\.?|approximately|around|roughly|~)\\s*(?=${NUMBER})`, 'i');
@@ -55,7 +58,11 @@ function parseLine(line: string): ParsedIngredient {
   if (section) return clear(section[1], 0, SECTION_UNIT);
 
   const seasoning = WITHOUT_AMOUNT.exec(line);
-  if (seasoning) return clear(seasoning[1], 1, seasoning[2].toLowerCase());
+  if (seasoning) {
+    // "parsley (chopped, to garnish)" leaves its bracket open.
+    const isOpen = seasoning[1].lastIndexOf('(') > seasoning[1].lastIndexOf(')');
+    return clear(isOpen ? `${seasoning[1]})` : seasoning[1], 1, seasoning[2].toLowerCase());
+  }
 
   return parseMeasured(line) ?? { ingredient: { name: line, amount: 1, unit: 'as needed' }, unclear: true };
 }
@@ -84,7 +91,11 @@ function parseMeasured(line: string): ParsedIngredient | null {
   if (about) notes.push(about[1] === '~' ? 'about' : about[1].toLowerCase());
 
   // "1-1/2" is one and a half, not a range.
-  rest = rest.replace(/^(\d+)-(\d+\/\d+)/, '$1 $2').replace(ONE_OF, '1 ');
+  rest = rest
+    .replace(/^(\d+)-(\d+\/\d+)/, '$1 $2')
+    .replace(/^(\d+) ?(?:and|&) ?a half\b/i, '$1 1/2')
+    .replace(/^(\d+) ?(?:and|&) ?(?=\d+\/\d|[½⅓⅔¼¾⅛⅜⅝⅞])/i, '$1 ')
+    .replace(ONE_OF, '1 ');
   const number = take(AMOUNT);
   const amount = number && parseAmount(number[1]);
   if (!number || amount === null) return null;
@@ -99,15 +110,15 @@ function parseMeasured(line: string): ParsedIngredient | null {
   const beforeUnit = rest;
   const size = take(SIZE);
   let unit = takeUnit();
+  let hasComma = false;
   if (unit === null) {
     // The size describes the ingredient: "1 large egg".
     rest = beforeUnit;
     // Letters joined to the number belong to a word, as in "5-spice" or "7up".
     if (!times && !/\s$/.test(number[0])) return null;
   } else {
-    const second = take(new RegExp(`^\\/\\s?(${NUMBER}\\s?[a-z]+)\\b`, 'i'));
-    if (/^(?:,|$)/.test(rest) && !second) {
-      // Nothing is left to be the ingredient, so the word was its name: "3 cloves".
+    const second = take(new RegExp(`^\\/\\s?(${NUMBER}\\s?(?:fl\\.?\\s?oz|[a-z]+))\\b`, 'i'));
+    if (/^(?:,|$)/.test(rest) && ALSO_NAMES.includes(unit)) {
       unit = null;
       rest = beforeUnit;
     } else {
@@ -115,6 +126,8 @@ function parseMeasured(line: string): ParsedIngredient | null {
       if (second) notes.push(second[1]);
       takeBrackets();
       take(/^of\s+/i);
+      // "300g, plain flour" is probably flour, but "2 slices, toasted" isn't "toasted".
+      hasComma = take(/^,\s*/) !== null;
     }
   }
 
@@ -128,7 +141,7 @@ function parseMeasured(line: string): ParsedIngredient | null {
   if (rest === '') return null;
   return {
     ingredient: { name: rest, amount, unit: withNotes(unit ?? 'count', notes) },
-    unclear: !/^[\p{L}(]/u.test(rest),
+    unclear: hasComma || !/^[\p{L}(]/u.test(rest) || /^and\b/i.test(rest),
   };
 }
 

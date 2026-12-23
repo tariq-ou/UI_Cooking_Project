@@ -18,6 +18,10 @@ describe('parseIngredients', () => {
     ['1⁄2 cup milk', '0.5 | cup | milk'],
     ['1.5kg beef', '1.5 | kg | beef'],
     ['.5 tsp salt', '0.5 | tsp | salt'],
+    ['1 and 1/2 cups flour', '1.5 | cups | flour'],
+    ['1 and ½ cups flour', '1.5 | cups | flour'],
+    ['1 & 1/2 cups flour', '1.5 | cups | flour'],
+    ['2 and a half cups flour', '2.5 | cups | flour'],
     // Units
     ['750g beef mince', '750 | grams | beef mince'],
     ['50 g of butter', '50 | grams | butter'],
@@ -50,6 +54,8 @@ describe('parseIngredients', () => {
     ['2 heaped tbsp sugar', '2 | tbsp (heaped) | sugar'],
     ['1 large bunch parsley', '1 | bunch (large) | parsley'],
     ['300g/10½oz flour', '300 | grams (10½oz) | flour'],
+    ['300ml/10fl oz double cream', '300 | ml (10fl oz) | double cream'],
+    ['1 cup/8 fl oz milk', '1 | cup (8 fl oz) | milk'],
     ['300g (10½oz) flour', '300 | grams (10½oz) | flour'],
     ['2 x 400g tins tomatoes', '2 | tins (400g) | tomatoes'],
     ['2x400g tins of tomatoes', '2 | tins (400g) | tomatoes'],
@@ -62,6 +68,7 @@ describe('parseIngredients', () => {
     ['salt, to taste', '1 | to taste | salt'],
     ['Salt and pepper to taste', '1 | to taste | Salt and pepper'],
     ['parsley (to garnish)', '1 | to garnish | parsley'],
+    ['parsley (chopped, to garnish)', '1 | to garnish | parsley (chopped)'],
     ['1 tsp salt, or to taste', '1 | tsp | salt, or to taste'],
     // Section names
     ['For the sauce:', '0 | SubCategory | For the sauce'],
@@ -77,8 +84,17 @@ describe('parseIngredients', () => {
   it.each([
     'a good glug of oil', 'salt and pepper', 'Burger Patties', 'juice of 1 lemon', 'Milk, 1 ounce',
     '5-spice powder', '7up', '1,000 ml water', '100g-150g flour', '2',
+    '500g', '250 ml', '2 tins', '300g/10oz',
   ])('should keep "%s" whole and ask for a check', line => {
     expect(read(line)).toBe(`? 1 | as needed | ${line}`);
+  });
+
+  it.each([
+    ['300g, plain flour', '? 300 | grams | plain flour'],
+    ['2 slices, toasted', '? 2 | slices | toasted'],
+    ['1 and a bit cups flour', '? 1 | count | and a bit cups flour'],
+  ])('should ask for a check of the split "%s"', (line, expected) => {
+    expect(read(line)).toBe(expected);
   });
 
   it('should ask for a check when something is left over after the amount', () => {
