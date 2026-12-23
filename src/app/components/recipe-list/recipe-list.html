@@ -1,27 +1,66 @@
-<!--<section class="recipe-list">-->
-<!--  <h1 class="title">My Recipes</h1>-->
-<!--  <div class="cards">-->
-<!--    <div class="card" *ngFor="let recipe of recipes$  | async">-->
-<!--      <img [src]="buildImageUrl(recipe.imagePath)" alt="{{ recipe.name }}" />-->
-<!--      <h2>{{ recipe.name }}</h2>-->
-<!--      <a [routerLink]="['/recipes', recipe.id]">View Recipe</a>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--</section>-->
-
 <section class="recipe-list">
   <h1 class="title">My Recipes</h1>
 
-  <div class="cards">
-    <div class="card" *ngFor="let recipe of recipes$ | async">
-      <img [src]="buildImageUrl(recipe.imagePath)" alt="{{ recipe.name }}" />
+  @if (recipes(); as all) {
+    <div class="filters">
+      <input
+        #search
+        type="search"
+        class="search"
+        placeholder="Search by name"
+        aria-label="Search by name"
+        [value]="filter().name"
+        (input)="searchFor(search.value)"
+        (change)="apply({ name: search.value })" />
 
-      <h2>{{ recipe.name }}</h2>
-      <app-ball-rating class="rating" [rating]="recipe.rating" />
+      <button
+        type="button"
+        class="filters-toggle"
+        aria-controls="filter-groups"
+        [attr.aria-expanded]="showFilters()"
+        (click)="showFilters.set(!showFilters())">
+        Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
+      </button>
 
-      <a [routerLink]="['/recipes', recipe.id]">
-        View Recipe →
-      </a>
+      <div id="filter-groups" class="filter-groups" [class.open]="showFilters()">
+        <span class="filter-label" aria-hidden="true">Type</span>
+        <app-choice-chips label="Type" [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
+        <span class="filter-label" aria-hidden="true">Made with</span>
+        <app-choice-chips label="Made with" [choices]="madeWithChoices()" [chosen]="filter().madeWith" (toggled)="toggleMadeWith($event)" />
+        <span class="filter-label" aria-hidden="true">Rating</span>
+        <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
+      </div>
     </div>
-  </div>
+
+    <div class="summary">
+      <span role="status">{{ isFiltered() ? shown().length + ' of ' : '' }}{{ all.length }} recipes</span>
+      @if (isFiltered()) {
+        <button type="button" class="clear" (click)="clear(); search.focus()">Clear all</button>
+      }
+    </div>
+
+    <div class="cards">
+      @for (recipe of shown(); track recipe.id) {
+        <div class="card">
+          <img [src]="buildImageUrl(recipe.imagePath)" [alt]="recipe.name" />
+
+          <h2>{{ recipe.name }}</h2>
+          <app-ball-rating class="rating" [rating]="recipe.rating" />
+          @if (categories(recipe)) {
+            <p class="categories">{{ categories(recipe) }}</p>
+          }
+
+          <a [routerLink]="['/recipes', recipe.id]">
+            View Recipe →
+          </a>
+        </div>
+      } @empty {
+        @if (isFiltered()) {
+          <p class="message">No recipes match. Turn off a filter, or clear them all.</p>
+        }
+      }
+    </div>
+  } @else if (loadFailed()) {
+    <p class="message" role="alert">Your recipes could not be loaded. Check that the recipe server is running, then refresh the page.</p>
+  }
 </section>

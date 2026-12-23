@@ -8,6 +8,7 @@ import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
+import {RecipeListAddress} from '../../services/recipe-list-address';
 import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
 import {StepSection, toStepSections} from '../../utils/step-list';
 import { ChangeDetectorRef } from '@angular/core';
@@ -22,6 +23,7 @@ import { ChangeDetectorRef } from '@angular/core';
 
 export class RecipeDetail implements OnInit {
   route = inject(ActivatedRoute);
+  protected listAddress = inject(RecipeListAddress);
   recipe: Recipe | null = null;
   ingredientSections: IngredientSection[] = [];
   stepSections: StepSection[] = [];

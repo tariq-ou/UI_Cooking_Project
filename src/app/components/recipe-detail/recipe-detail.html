@@ -6,7 +6,7 @@
 <!-- Recipe exists -->
 <div class="recipe-detail-container" *ngIf="!loading && recipe">
 
-  <a class="back-link" routerLink="/recipes">
+  <a class="back-link" routerLink="/recipes" [queryParams]="listAddress.queryParams">
     ← Back to Recipes
   </a>
 
