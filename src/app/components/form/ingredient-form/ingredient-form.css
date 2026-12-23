@@ -61,19 +61,6 @@ textarea {
   resize: vertical;
 }
 
-.ingredient-row button {
-  background-color: #ff6666;
-  color: white;
-  border: none;
-  padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.ingredient-row button:hover {
-  background-color: #ff3333;
-}
-
 button[type="button"] {
   margin-top: 10px;
   padding: 8px 12px;
@@ -88,6 +75,17 @@ button.add-pasted {
   margin-bottom: 16px;
 }
 
+.ingredient-row button[type="button"] {
+  margin-top: 0;
+  padding: 6px 10px;
+  background-color: #ff6666;
+  border-radius: 4px;
+}
+
 button[type="button"]:hover {
   background-color: #ff9900;
+}
+
+.ingredient-row button[type="button"]:hover {
+  background-color: #ff3333;
 }
