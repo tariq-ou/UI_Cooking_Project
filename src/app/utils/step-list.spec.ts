@@ -1,4 +1,4 @@
-import { toStepSections } from './step-list';
+import { readSteps, StepLine, toStepSections, writeSteps } from './step-list';
 
 /** Each section as its title, then its steps, with any details in a list after their step. */
 const shown = (...steps: string[]) =>
@@ -64,5 +64,33 @@ describe('toStepSections', () => {
 
   it('should show nothing for a recipe without steps', () => {
     expect(shown()).toEqual([]);
+  });
+});
+
+describe('writeSteps', () => {
+  it('should save headings and bullets so that they are read back the same', () => {
+    const lines: StepLine[] = [
+      { type: 'heading', text: 'For the sauce' },
+      { type: 'step', text: 'Mix:' },
+      { type: 'bullet', text: 'salt' },
+    ];
+    expect(writeSteps(lines)).toEqual(['For the sauce---', 'Mix:', '• salt']);
+    expect(readSteps(writeSteps(lines))).toEqual(lines);
+  });
+
+  it.each([
+    ['Step 3: Rest', 'Rest'],
+    ['Step 3', 'Step 3.'],
+    ['Step 3:', 'Step 3.'],
+    ['* salt', 'salt'],
+    ['Mix ---', 'Mix'],
+    ['Mix\nwell', 'Mix well'],
+  ])('should keep a step a step when its text is "%s"', (text, saved) => {
+    expect(writeSteps([{ type: 'step', text }])).toEqual([saved]);
+    expect(readSteps([saved])).toEqual([{ type: 'step', text: saved }]);
+  });
+
+  it('should leave out empty steps and bullets', () => {
+    expect(writeSteps([{ type: 'step', text: ' ' }, { type: 'bullet', text: '' }])).toEqual([]);
   });
 });

@@ -11,37 +11,70 @@ export interface StepSection {
   steps: RecipeStep[];
 }
 
+export type StepLineType = 'heading' | 'step' | 'bullet';
+
+/** One line of a recipe's steps, without the symbols that mark its type when saved. */
+export interface StepLine {
+  type: StepLineType;
+  text: string;
+}
+
 const HEADING_DASHES = /\s*-{3,}$/;
 /** "Step 1", "Step 2:" or "Step 3: Rest", but not "Step 1 is the hardest part". */
 const STEP_HEADING = /^steps?\s*\d+\s*(:.*)?$/i;
 const TYPED_BULLET = /^(•|→|\*(?=\s))\s*/;
 const TYPED_NUMBER = /^\d+\.\s+/;
 
-/** Arranges saved steps for reading, using the headings, bullets and numbers people type themselves. */
-export function toStepSections(lines: string[]): StepSection[] {
-  const sections: StepSection[] = [];
-  /** The step that typed bullets belong to. Without one, bullets are steps themselves. */
-  let parent: RecipeStep | null = null;
-
-  for (const line of lines.map(text => text.trim())) {
+/** Reads saved steps, using the headings, bullets and numbers people type themselves. */
+export function readSteps(saved: string[]): StepLine[] {
+  return withoutLooseBullets(saved.map(line => line.trim()).map((line): StepLine => {
     if (HEADING_DASHES.test(line) || STEP_HEADING.test(line)) {
-      const title = line.replace(HEADING_DASHES, '').replace(/:$/, '');
-      sections.push({ title: capitalise(title), steps: [] });
-      parent = null;
-      continue;
+      return { type: 'heading', text: line.replace(HEADING_DASHES, '').replace(/:$/, '') };
     }
+    return TYPED_BULLET.test(line)
+      ? { type: 'bullet', text: line.replace(TYPED_BULLET, '') }
+      : { type: 'step', text: line.replace(TYPED_NUMBER, '') };
+  }));
+}
 
-    const isBullet = TYPED_BULLET.test(line);
-    const text = capitalise(line.replace(isBullet ? TYPED_BULLET : TYPED_NUMBER, ''));
-    if (isBullet && parent) {
-      parent.details.push(text);
+/** Turns lines into the saved format, so that readSteps gives the same types back. Empty lines are left out. */
+export function writeSteps(lines: StepLine[]): string[] {
+  return lines.flatMap(({ type, text }) => {
+    const plain = text.replace(/\s*\n\s*/g, ' ').trim().replace(HEADING_DASHES, '');
+    if (type === 'heading') return [`${plain}---`];
+
+    const body = plain.replace(TYPED_BULLET, '');
+    if (body === '') return [];
+    if (type === 'bullet') return [`• ${body}`];
+    // "Step 3: Rest" would be read back as a heading.
+    return [STEP_HEADING.test(body) ? body.replace(/^[^:]*:\s*(?=\S)/, '').replace(/^(steps?\s*\d+)\s*:?$/i, '$1.') : body];
+  });
+}
+
+/** A bullet belongs to the step above it. Without one, directly under a heading, it is a step itself. */
+export function withoutLooseBullets(lines: StepLine[]): StepLine[] {
+  let hasStepAbove = false;
+  return lines.map(line => {
+    if (line.type !== 'bullet') hasStepAbove = line.type === 'step';
+    return line.type === 'bullet' && !hasStepAbove ? { ...line, type: 'step' } : line;
+  });
+}
+
+/** Arranges saved steps for reading. */
+export function toStepSections(saved: string[]): StepSection[] {
+  const sections: StepSection[] = [];
+
+  for (const line of readSteps(saved)) {
+    const text = capitalise(line.text);
+    if (line.type === 'heading') {
+      sections.push({ title: text, steps: [] });
       continue;
     }
 
     if (sections.length === 0) sections.push({ title: '', steps: [] });
-    const step: RecipeStep = { text, details: [] };
-    sections[sections.length - 1].steps.push(step);
-    if (!isBullet) parent = step;
+    const steps = sections[sections.length - 1].steps;
+    if (line.type === 'bullet') steps[steps.length - 1].details.push(text);
+    else steps.push({ text, details: [] });
   }
 
   return sections;
