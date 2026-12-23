@@ -39,21 +39,9 @@
       }
     </div>
 
-    <div class="cards">
-      @for (recipe of shown(); track recipe.id) {
-        <div class="card">
-          <img [src]="buildImageUrl(recipe.imagePath)" [alt]="recipe.name" />
-
-          <h2>{{ recipe.name }}</h2>
-          <app-ball-rating class="rating" [rating]="recipe.rating" />
-          @if (categories(recipe)) {
-            <p class="categories">{{ categories(recipe) }}</p>
-          }
-
-          <a [routerLink]="['/recipes', recipe.id]">
-            View Recipe →
-          </a>
-        </div>
+    <div class="rows">
+      @for (row of rows(); track row.heading) {
+        <app-recipe-row [class.wide]="row.recipes.length > 3" [heading]="row.heading" [recipes]="row.recipes" />
       } @empty {
         @if (isFiltered()) {
           <p class="message">No recipes match. Turn off a filter, or clear them all.</p>

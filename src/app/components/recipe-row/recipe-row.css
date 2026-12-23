@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0 0.25rem;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #1F2933;
+}
+
+.heading small {
+  margin-left: 0.3rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #4B5563;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.arrows button {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #1F7A6F;
+  border-radius: 50%;
+  background: white;
+  color: #1F7A6F;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arrows button:focus-visible,
+.card a:focus-visible {
+  outline: 3px solid #1F7A6F;
+  outline-offset: 2px;
+}
+
+.strip {
+  display: flex;
+  gap: 1.2rem;
+  overflow-x: auto;
+  /* Room for the shadows, which would otherwise be cut off */
+  padding: 0.5rem 0.25rem 1.4rem;
+  scroll-padding: 0 0.25rem;
+  scroll-snap-type: x proximity;
+}
+
+.card {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0.8rem;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.13);
+  scroll-snap-align: start;
+}
+
+.card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 0.6rem;
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1F2933;
+}
+
+.card .rating:not(:empty) {
+  margin-bottom: 0.5rem;
+}
+
+.card .categories {
+  margin: 0 0 0.8rem;
+  font-size: 0.9rem;
+  color: #4B5563;
+}
+
+.card a {
+  margin-top: auto;
+  padding: 0.5rem;
+  border: 2.5px solid #FFB347;
+  border-radius: 8px;
+  background: white;
+  color: #1F7A6F;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+.card a:hover {
+  background: #FFB347;
+  color: #1F2933;
+}
+
+@media (max-width: 640px) {
+  .arrows {
+    display: none;
+  }
+
+  /* The next card shows at the edge, as a hint to swipe */
+  .card {
+    flex-basis: 72%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    scroll-behavior: smooth;
+  }
+}

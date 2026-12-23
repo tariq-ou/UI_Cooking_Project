@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Recipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
@@ -9,13 +9,14 @@ import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-catego
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
-import { BallRating } from '../ball-rating/ball-rating';
+import { toRows } from '../../utils/recipe-rows';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
+import { RecipeRow } from '../recipe-row/recipe-row';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [RouterLink, BallRating, ChoiceChips],
+  imports: [ChoiceChips, RecipeRow],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -33,6 +34,7 @@ export class RecipeListComponent implements OnInit {
   showFilters = signal(false);
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
+  rows = computed(() => toRows(this.shown(), this.filter().types));
   chosenCount = computed(() => countChosen(this.filter()));
   isFiltered = computed(() => this.chosenCount() > 0 || this.filter().name.trim() !== '');
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
@@ -97,14 +99,8 @@ export class RecipeListComponent implements OnInit {
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });
   }
 
-  categories(recipe: Recipe): string {
-    return [...recipe.types ?? [], ...recipe.madeWith ?? []].join(' · ');
-  }
-
   /** Counts what the choice would show together with the filters in the other groups. */
   private withCount(choice: Choice, only: Partial<RecipeFilter>): Choice {
     return { ...choice, count: filterRecipes(this.recipes() ?? [], { ...this.filter(), ...only }).length };
   }
-
-  protected readonly buildImageUrl = buildImageUrl;
 }

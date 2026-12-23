@@ -1,0 +1,29 @@
+<section [attr.aria-label]="heading()">
+  <div class="heading">
+    <h2>{{ heading() }} <small>{{ recipes().length }}</small></h2>
+    @if (canGoBack() || canGoOn()) {
+      <div class="arrows">
+        <button type="button" [attr.aria-label]="'Scroll ' + heading() + ' back'" [disabled]="!canGoBack()" (click)="move(-1)">←</button>
+        <button type="button" [attr.aria-label]="'Scroll ' + heading() + ' along'" [disabled]="!canGoOn()" (click)="move(1)">→</button>
+      </div>
+    }
+  </div>
+
+  <div #strip class="strip" (scroll)="scrolled()">
+    @for (recipe of recipes(); track recipe.id) {
+      <div class="card">
+        <img [src]="buildImageUrl(recipe.imagePath)" [alt]="recipe.name" />
+
+        <h3>{{ recipe.name }}</h3>
+        <app-ball-rating class="rating" [rating]="recipe.rating" />
+        @if (categories(recipe)) {
+          <p class="categories">{{ categories(recipe) }}</p>
+        }
+
+        <a [routerLink]="['/recipes', recipe.id]" [attr.aria-label]="'View ' + recipe.name">
+          View Recipe →
+        </a>
+      </div>
+    }
+  </div>
+</section>

@@ -116,12 +116,6 @@
   text-align: center;
 }
 
-.card .categories {
-  margin: 0 0 0.8rem;
-  font-size: 0.9rem;
-  color: #4B5563;
-}
-
 @media (max-width: 640px) {
   .filters-toggle {
     display: block;
@@ -146,93 +140,19 @@
   }
 }
 
-/* Grid */
-.cards {
+/* Short rows sit side by side */
+.rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1.8rem;
 }
 
-/* Card */
-.card {
-  background: white;
-  border-radius: 16px;
-  padding: 1rem;
-  /*box-shadow: 0 10px 25px rgba(0,0,0,0.06);*/
-  /*  box-shadow: 0 4px 8px rgba(0,0,0,0.1);*/
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
+.rows .wide {
+  grid-column: 1 / -1;
 }
 
-/* Hover */
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(0,0,0,0.08);
-}
-
-/* Image */
-.card img {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 0.8rem;
-}
-
-/* Recipe name */
-.card h2 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #1F2933;
-  margin-bottom: 0.6rem;
-}
-
-.card .rating:not(:empty) {
-  margin-bottom: 0.6rem;
-}
-
-/* View button */
-.card a {
-  margin-top: auto;
-  text-align: center;
-  padding: 0.5rem;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.2s ease;
-
-  border: 2.5px solid #FFB347;
-  /*color: #2A9D8F;*/
-  color: #2A9D8F;
-  background: white;
-}
-
-/* Hover */
-.card a:hover {
-  background-color: #FFB347;
-  color: white;
-  transform: translateY(-1px);
-
-/*.card a {*/
-/*  margin-top: auto;*/
-/*  text-align: center;*/
-/*  padding: 0.5rem;*/
-/*  border-radius: 8px;*/
-/*  text-decoration: none;*/
-/*  font-weight: 500;*/
-/*  transition: all 0.2s ease;*/
-
-/*  background-color: transparent;*/
-/*  color: #2A9D8F;*/
-/*  border: 2.5px solid #2A9D8F;*/
-/*}*/
-
-/*!* Hover *!*/
-/*.card a:hover {*/
-/*  background-color: #2A9D8F;*/
-/*  color: white;*/
-/*  transform: translateY(-1px);*/
-
+@media (max-width: 800px) {
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

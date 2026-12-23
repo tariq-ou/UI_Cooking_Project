@@ -17,7 +17,9 @@ const RECIPES = [
 describe('RecipeListComponent', () => {
   let harness: RouterTestingHarness;
   const page = () => harness.routeNativeElement!;
-  const names = () => [...page().querySelectorAll('.card h2')].map(name => name.textContent);
+  /** The recipes on the page, once each, as one with two types is in two rows. */
+  const names = () => [...new Set([...page().querySelectorAll('.card h3')].map(name => name.textContent))];
+  const headings = () => [...page().querySelectorAll('app-recipe-row h2')].map(h => h.textContent?.trim());
   const chip = (start: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('.chip')].find(c => c.textContent?.trim().startsWith(start))!;
   const summary = () => page().querySelector('.summary [role="status"]')?.textContent;
@@ -56,27 +58,31 @@ describe('RecipeListComponent', () => {
     sessionStorage.clear();
   });
 
-  it('should show each recipe with a link to its page', async () => {
+  it('should show the recipes in a row for each type', async () => {
     await open('/recipes');
 
-    expect(names()).toEqual(['Pizza', 'Curry', 'Pasta salad']);
-    expect(page().querySelector('.card a')?.getAttribute('href')).toBe('/recipes/7');
+    expect(headings()).toEqual(['Mains 2', 'Salads 1', 'Not sorted yet 1']);
+    expect(names()).toEqual(['Curry', 'Pasta salad', 'Pizza']);
     expect(summary()).toBe('3 recipes');
   });
 
-  it('should show the balls of rated recipes only, and not let them be changed here', async () => {
-    await open('/recipes');
+  it('should give a row the full width once it has more than three recipes', async () => {
+    const mains = [1, 2, 3, 4].map(id => ({ ...RECIPES[1], id, types: id === 4 ? ['Main'] : ['Main', 'Side'] }));
+    await open('/recipes', request => request.flush(mains));
 
-    const cards = [...page().querySelectorAll('.card')];
-    expect(cards.map(card => card.querySelectorAll('app-ball-rating img').length)).toEqual([0, 4, 5]);
-    expect(cards[1].querySelector('input')).toBeNull();
+    expect(headings()).toEqual(['Mains 4', 'Sides 3']);
+    expect([...page().querySelectorAll('app-recipe-row')].map(row => row.classList.contains('wide'))).toEqual([true, false]);
   });
 
-  it('should show the categories of sorted recipes', async () => {
+  it('should keep the rows when filtering, with only the recipes that match', async () => {
     await open('/recipes');
 
-    expect([...page().querySelectorAll('.card')].map(card => card.querySelector('.categories')?.textContent))
-      .toEqual([undefined, 'Main · Chicken', 'Main · Salad · Vegetarian']);
+    await press(chip('Vegetarian'));
+    expect(headings()).toEqual(['Mains 1', 'Salads 1']);
+
+    await press(chip('Main'));
+    expect(headings()).toEqual(['Mains 1']);
+    expect(names()).toEqual(['Pasta salad']);
   });
 
   it('should filter with the buttons, update the counts and keep it all in the address', async () => {
