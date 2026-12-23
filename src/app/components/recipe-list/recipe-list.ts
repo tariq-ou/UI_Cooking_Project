@@ -5,11 +5,12 @@ import {Recipe} from '../../models/recipe.models';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {Observable} from 'rxjs';
 import { buildImageUrl } from '../../utils/tools';
+import { BallRating } from '../ball-rating/ball-rating';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, BallRating],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })

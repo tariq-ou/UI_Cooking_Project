@@ -17,6 +17,7 @@
       <img [src]="buildImageUrl(recipe.imagePath)" alt="{{ recipe.name }}" />
 
       <h2>{{ recipe.name }}</h2>
+      <app-ball-rating class="rating" [rating]="recipe.rating" />
 
       <a [routerLink]="['/recipes', recipe.id]">
         View Recipe →
