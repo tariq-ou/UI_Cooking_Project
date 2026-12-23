@@ -102,6 +102,31 @@ describe('RecipeDetail', () => {
       expect(page().querySelector('.rating-error')).toBeNull();
     });
 
+    it('should hold the Edit button until the rating is saved', async () => {
+      const edit = [...page().querySelectorAll<HTMLButtonElement>('.edit-btn')].find(b => b.textContent?.includes('Edit'))!;
+      expect(edit.disabled).toBe(false);
+
+      click(4);
+      await fixture.whenStable();
+      expect(edit.disabled).toBe(true);
+
+      nextSave().flush(null);
+      await fixture.whenStable();
+      expect(edit.disabled).toBe(false);
+    });
+
+    it('should keep the first of two quick clicks when only the second fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      click(3);
+      click(5);
+      nextSave().flush(null);
+      nextSave().flush('', { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+
+      expect(shown()).toBe('3 out of 5');
+      expect(page().querySelector('.rating-error')?.textContent).toContain('Your rating was not saved.');
+    });
+
     it('should save quick clicks in order, keeping the last one on screen', async () => {
       click(3);
       click(5);

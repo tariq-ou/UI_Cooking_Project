@@ -34,7 +34,7 @@ export class RecipeDetail implements OnInit {
   /** The rating the server has, to go back to if a save fails. */
   private savedRating: number | null = null;
   private ratingsToSave = new Subject<number | null>();
-  private unsavedRatings = 0;
+  unsavedRatings = signal(0);
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef) {
@@ -47,7 +47,7 @@ export class RecipeDetail implements OnInit {
   rate(rating: number | null) {
     this.rating.set(rating);
     this.ratingError.set(null);
-    this.unsavedRatings++;
+    this.unsavedRatings.update(count => count + 1);
     this.ratingsToSave.next(rating);
   }
 
@@ -63,7 +63,8 @@ export class RecipeDetail implements OnInit {
         return EMPTY;
       }),
       finalize(() => {
-        if (--this.unsavedRatings === 0) this.rating.set(this.savedRating);
+        this.unsavedRatings.update(count => count - 1);
+        if (this.unsavedRatings() === 0) this.rating.set(this.savedRating);
       })
     );
   }

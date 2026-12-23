@@ -64,7 +64,8 @@
       </div>
 
       <div class="button-section">
-        <button class="edit-btn" [routerLink]="['/edit-recipe', recipe.id]">
+        <!-- Waits for the rating, or the form could load the old one and save it back -->
+        <button class="edit-btn" [routerLink]="['/edit-recipe', recipe.id]" [disabled]="unsavedRatings() > 0">
           ✏️ Edit
         </button>
 
