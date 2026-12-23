@@ -72,7 +72,37 @@ button[type="button"] {
 }
 
 button.add-pasted {
+  display: block;
   margin-bottom: 16px;
+}
+
+.key {
+  margin-top: 8px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: #4B5563;
+  background-color: #F3F8F7;
+  border-radius: 8px;
+}
+
+.key p {
+  margin: 0 0 6px;
+}
+
+.key dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.key dt {
+  font-weight: 600;
+  color: #1F2933;
+}
+
+.key dd {
+  margin: 0;
 }
 
 .ingredient-row button[type="button"] {

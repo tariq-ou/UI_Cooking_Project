@@ -57,6 +57,18 @@ describe('IngredientForm', () => {
       expect(rows().map(row => row.classList.contains('unclear'))).toEqual([false, true]);
     });
 
+    it('should understand every example in the key without asking for a check', async () => {
+      const examples = [...page().querySelectorAll('.key dt')].map(example => example.textContent!);
+      await paste(examples.join('\n'));
+
+      expect(examples.length).toBeGreaterThan(0);
+      expect(rows().length).toBe(examples.length);
+      expect(page().querySelector('.unclear')).toBeNull();
+      const units = rows().slice(0, -1).map(row => boxes(row)[2]);
+      expect(units).toEqual(examples.slice(0, -1).map(example => example.split(', ')[1]));
+      expect(rows().at(-1)!.classList.contains('section-row')).toBe(true);
+    });
+
     it('should tell the parent form about the new rows', async () => {
       const changed = vi.fn();
       component.ingredientsChange.subscribe(changed);

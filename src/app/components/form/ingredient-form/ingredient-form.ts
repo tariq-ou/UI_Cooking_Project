@@ -22,6 +22,16 @@ export class IngredientForm {
   @Input() ingredients: Ingredient[] = [];
   @Output() ingredientsChange = new EventEmitter<typeof this.ingredients>();
 
+  /** Wording the paste box understands, shown as a key below it. */
+  readonly key = [
+    { example: 'salt, to taste', meaning: 'Grouped under "To taste"' },
+    { example: 'oil, as needed', meaning: 'No amount needed' },
+    { example: 'rice, to serve', meaning: 'Something to eat it with' },
+    { example: 'parsley, to garnish', meaning: 'Added on top at the end' },
+    { example: 'butter, to cook with', meaning: 'Only for the pan' },
+    { example: 'For the sauce:', meaning: 'A heading for the lines below it' },
+  ];
+
   /** Text in the paste box that isn't in the list yet. */
   pasted = '';
 

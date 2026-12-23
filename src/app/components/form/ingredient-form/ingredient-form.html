@@ -5,7 +5,17 @@
   name="pasteIngredients"
   rows="6"
   placeholder="2 tbsp olive oil&#10;750g beef mince&#10;salt, to taste"
+  aria-describedby="ingredient-key"
   [(ngModel)]="pasted"></textarea>
+<div class="key" id="ingredient-key">
+  <p>Words you can use when there is no amount, and how to add a heading:</p>
+  <dl>
+    <div *ngFor="let entry of key">
+      <dt>{{ entry.example }}</dt>
+      <dd>{{ entry.meaning }}</dd>
+    </div>
+  </dl>
+</div>
 <button type="button" class="add-pasted" (click)="addPasted()">Add to list</button>
 
 <div
