@@ -41,7 +41,7 @@
 
     <div class="rows">
       @for (row of rows(); track row.heading) {
-        <app-recipe-row [class.wide]="row.recipes.length > 3" [heading]="row.heading" [recipes]="row.recipes" />
+        <app-recipe-row [heading]="row.heading" [recipes]="row.recipes" />
       } @empty {
         @if (isFiltered()) {
           <p class="message">No recipes match. Turn off a filter, or clear them all.</p>

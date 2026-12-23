@@ -66,14 +66,6 @@ describe('RecipeListComponent', () => {
     expect(summary()).toBe('3 recipes');
   });
 
-  it('should give a row the full width once it has more than three recipes', async () => {
-    const mains = [1, 2, 3, 4].map(id => ({ ...RECIPES[1], id, types: id === 4 ? ['Main'] : ['Main', 'Side'] }));
-    await open('/recipes', request => request.flush(mains));
-
-    expect(headings()).toEqual(['Mains 4', 'Sides 3']);
-    expect([...page().querySelectorAll('app-recipe-row')].map(row => row.classList.contains('wide'))).toEqual([true, false]);
-  });
-
   it('should keep the rows when filtering, with only the recipes that match', async () => {
     await open('/recipes');
 
