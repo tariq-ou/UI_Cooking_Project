@@ -30,7 +30,13 @@
       <p *ngIf="ratingError()" class="rating-error" role="alert">{{ ratingError() }}</p>
 
       <div class="recipe-section">
-        <h3>Ingredients</h3>
+        <div class="ingredients-heading">
+          <h3>Ingredients</h3>
+          <button *ngIf="ingredientSections.length" type="button" class="btn copy-btn" aria-live="polite" (click)="copyIngredients()">
+            {{ copied() ? 'Copied' : 'Copy' }}
+          </button>
+        </div>
+        <p *ngIf="copyFailed()" class="copy-error" role="alert">The ingredients could not be copied. Please try again.</p>
         <ng-container *ngFor="let section of ingredientSections">
           <h4 *ngIf="section.title" class="section-title">{{ section.title }}</h4>
           <ul *ngIf="section.lines.length" class="ingredient-list">

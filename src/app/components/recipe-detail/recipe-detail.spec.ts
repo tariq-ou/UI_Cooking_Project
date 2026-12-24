@@ -54,6 +54,44 @@ describe('RecipeDetail', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.recipe-categories')?.textContent).toBe('Main · Soup · Vegetarian');
   });
 
+  describe('copying the ingredients', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const copyButton = () => page().querySelector<HTMLButtonElement>('.copy-btn')!;
+    const writeText = vi.fn();
+
+    beforeEach(() => vi.stubGlobal('navigator', { clipboard: { writeText } }));
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      writeText.mockReset();
+    });
+
+    it('should copy them and say so for a moment', async () => {
+      vi.useFakeTimers();
+      writeText.mockResolvedValue(undefined);
+      copyButton().click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('Onion (small), ½\nSalt\nHoney, 1 tsp');
+      expect(copyButton().textContent?.trim()).toBe('Copied');
+
+      await vi.advanceTimersByTimeAsync(2000);
+      fixture.detectChanges();
+      expect(copyButton().textContent?.trim()).toBe('Copy');
+    });
+
+    it('should say when they could not be copied', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      writeText.mockRejectedValue(new Error('Not allowed'));
+      copyButton().click();
+      await fixture.whenStable();
+
+      expect(page().querySelector('.copy-error')?.textContent).toContain('could not be copied');
+      expect(copyButton().textContent?.trim()).toBe('Copy');
+    });
+  });
+
   describe('rating', () => {
     const page = () => fixture.nativeElement as HTMLElement;
     const shown = () => page().querySelector('.value')?.textContent;

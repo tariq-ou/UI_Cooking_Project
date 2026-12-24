@@ -10,7 +10,7 @@ import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
 import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
-import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
+import {IngredientSection, toIngredientSections, toShoppingList} from '../../utils/ingredient-list';
 import {StepSection, toStepSections} from '../../utils/step-list';
 import { ChangeDetectorRef } from '@angular/core';
 
@@ -41,6 +41,10 @@ export class RecipeDetail implements OnInit {
   private savedRating: number | null = null;
   private ratingsToSave = new Subject<number | null>();
   unsavedRatings = signal(0);
+
+  copied = signal(false);
+  copyFailed = signal(false);
+  private copiedTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef) {
@@ -153,6 +157,20 @@ export class RecipeDetail implements OnInit {
     this.stepSections = toStepSections(recipe.steps);
     this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
     this.loading = false;
+  }
+
+  async copyIngredients() {
+    clearTimeout(this.copiedTimer);
+    try {
+      await navigator.clipboard.writeText(toShoppingList(this.ingredientSections));
+      this.copyFailed.set(false);
+      this.copied.set(true);
+      this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
+    } catch (error) {
+      console.error('Error copying ingredients:', error);
+      this.copied.set(false);
+      this.copyFailed.set(true);
+    }
   }
 
   confirmDelete() {

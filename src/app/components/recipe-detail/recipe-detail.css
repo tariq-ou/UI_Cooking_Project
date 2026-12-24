@@ -57,7 +57,8 @@ app-ball-rating {
   margin-top: 0.8rem;
 }
 
-.rating-error {
+.rating-error,
+.copy-error {
   margin: 0.4rem 0 0;
   color: var(--red);
 }
@@ -81,6 +82,22 @@ app-ball-rating {
 }
 
 /* Ingredients */
+.ingredients-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ingredients-heading h3 {
+  margin: 0;
+}
+
+/* Wide enough for "Copied", so it doesn't change size */
+.copy-btn {
+  min-width: 6.5rem;
+}
+
 .ingredient-list {
   margin: 0;
   padding: 0;

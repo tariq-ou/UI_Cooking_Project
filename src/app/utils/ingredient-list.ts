@@ -65,6 +65,16 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
   return sections;
 }
 
+/** One ingredient per line, name first, for pasting into a shopping list. Section names would become items, so they're left out. */
+export function toShoppingList(sections: IngredientSection[]): string {
+  return sections
+    .flatMap(section => [
+      ...section.lines.map(line => `${withNote(line.name, line.note)}, ${line.amount}`),
+      ...section.toTaste,
+    ])
+    .join('\n');
+}
+
 /** Whether a saved row is a section name, such as "Dressing", instead of an ingredient. */
 export function isSectionName(ingredient: Ingredient): boolean {
   return ingredient.amount === 0 && SECTION_UNITS.includes(readUnit(ingredient.unit).unit.toLowerCase());

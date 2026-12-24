@@ -1,5 +1,5 @@
 import { Ingredient } from '../models/recipe.models';
-import { toIngredientSections } from './ingredient-list';
+import { toIngredientSections, toShoppingList } from './ingredient-list';
 
 const ingredient = (name: string, amount: number, unit: string): Ingredient => ({ name, amount, unit });
 
@@ -76,5 +76,19 @@ describe('toIngredientSections', () => {
 
   it('should show nothing for a recipe without ingredients', () => {
     expect(toIngredientSections([])).toEqual([]);
+  });
+});
+
+describe('toShoppingList', () => {
+  it('should put each ingredient on its own line, name first, without section names', () => {
+    const sections = toIngredientSections([
+      ingredient('salt', 1, 'toTaste'),
+      ingredient('onion', 1.5, 'count (small)'),
+      ingredient('pasta', 1, 'as needed'),
+      ingredient('Dressing', 0, 'step'),
+      ingredient('honey', 2, 'tbsp'),
+    ]);
+
+    expect(toShoppingList(sections)).toBe('Onion (small), 1½\nPasta, as needed\nSalt\nHoney, 2 tbsp');
   });
 });
