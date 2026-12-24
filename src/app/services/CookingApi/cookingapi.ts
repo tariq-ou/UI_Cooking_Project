@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {CreateRecipe, Recipe} from '../../models/recipe.models';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { IRecipeService } from '../interface/recipe.service.interface';
 
 
@@ -10,7 +11,7 @@ import { IRecipeService } from '../interface/recipe.service.interface';
   providedIn: 'root'
 })
 export class CookingApi implements IRecipeService {
-  private apiUrl = 'http://localhost:5000/api/v1/recipe';
+  private apiUrl = `${environment.apiUrl}/api/v1/recipe`;
 
   constructor(private http: HttpClient) {}
 

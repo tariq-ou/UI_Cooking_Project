@@ -1,4 +1,5 @@
+/** For the built website, which the recipe server serves itself, so both have the same address. */
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:5000'
+  production: true,
+  apiUrl: ''
 };
