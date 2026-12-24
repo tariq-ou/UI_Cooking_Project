@@ -7,8 +7,8 @@
 
     <nav class="header-actions">
       <a class="header-btn" routerLink="/recipes" routerLinkActive="active" ariaCurrentWhenActive="page">Recipes</a>
-      <button type="button" class="header-btn" (click)="exportRecipes()">Export</button>
-      <button type="button" class="header-btn" (click)="importRecipes()">Import</button>
+      <button type="button" class="header-btn" [disabled]="saved.readOnly()" (click)="exportRecipes()">Export</button>
+      <button type="button" class="header-btn" [disabled]="saved.readOnly()" (click)="importRecipes()">Import</button>
     </nav>
   </div>
 </header>

@@ -5,7 +5,7 @@
 
     <div class="button-group">
       <a routerLink="/recipes" class="btn primary">Browse Recipes</a>
-      <a routerLink="/add-recipe" class="btn">Add Your Own</a>
+      <button type="button" routerLink="/add-recipe" class="btn" [disabled]="saved.readOnly()">Add Your Own</button>
     </div>
   </div>
 

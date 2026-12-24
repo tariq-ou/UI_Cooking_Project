@@ -251,7 +251,7 @@ describe('RecipeNew', () => {
       it('should say when the server cannot be reached', async () => {
         await failSave(request => request.error(new ProgressEvent('error')));
 
-        expect(message()).toBe('Your recipe was not saved. The recipe server is not running or hit a problem. Please try again.');
+        expect(message()).toBe('The recipe server did not answer, so your recipe may not have been saved. Look for it in your recipes before you try again.');
       });
 
       it('should say when something else goes wrong', async () => {

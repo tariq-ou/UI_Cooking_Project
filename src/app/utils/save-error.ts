@@ -2,6 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 /** Explains why a recipe, or part of one, could not be saved, using the server's own reasons when it gives any. */
 export function saveErrorMessage(error: HttpErrorResponse, what = 'recipe'): string {
+  // No answer. The recipe can still have been saved, and adding it again would make a second one.
+  if (what === 'recipe' && [0, 502, 503, 504].includes(error.status)) {
+    return 'The recipe server did not answer, so your recipe may not have been saved. Look for it in your recipes before you try again.';
+  }
   return `Your ${what} was not saved. ${reason(error)}`;
 }
 

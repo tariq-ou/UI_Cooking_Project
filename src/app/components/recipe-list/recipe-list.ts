@@ -1,9 +1,10 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Recipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
+import { SavedRecipes } from '../../services/saved-recipes';
 import { buildImageUrl } from '../../utils/tools';
 import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
 import {
@@ -25,6 +26,7 @@ export class RecipeListComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private address = inject(RecipeListAddress);
+  private saved = inject(SavedRecipes);
 
   /** Null until they have loaded. */
   recipes = signal<Recipe[] | null>(null);
@@ -50,6 +52,12 @@ export class RecipeListComponent implements OnInit {
   private typing?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    if (this.saved.enabled) {
+      effect(() => {
+        this.recipes.set(this.saved.copy()?.recipes ?? null);
+        this.loadFailed.set(this.saved.checked());
+      });
+    }
     // Otherwise a search typed just before leaving would bring the user back to this page.
     inject(DestroyRef).onDestroy(() => clearTimeout(this.typing));
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
@@ -59,6 +67,10 @@ export class RecipeListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.saved.enabled) {
+      this.saved.refresh();
+      return;
+    }
     this.recipeService.getAllRecipes().subscribe({
       next: recipes => this.recipes.set(recipes),
       error: err => {

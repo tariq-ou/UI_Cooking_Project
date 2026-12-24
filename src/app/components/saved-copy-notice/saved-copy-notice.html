@@ -1,0 +1,19 @@
+@if (saved.readOnly()) {
+  <div class="notice" role="status">
+    @if (saved.connected() === null) {
+      <p class="checking">Checking your Mac for changes…</p>
+    } @else {
+      <p>
+        <strong>Can't reach your Mac.</strong>
+        @if (savedAt()) {
+          These recipes were saved {{ savedAt() }}. You can read them, but not change them.
+        } @else {
+          No recipes are saved on this phone yet.
+        }
+      </p>
+      <button type="button" class="btn" [disabled]="saved.refreshing()" (click)="saved.refresh()">
+        {{ saved.refreshing() ? 'Checking…' : 'Try again' }}
+      </button>
+    }
+  </div>
+}

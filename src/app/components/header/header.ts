@@ -1,6 +1,7 @@
-import {ChangeDetectorRef, Component} from '@angular/core';
+import {ChangeDetectorRef, Component, inject} from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
+import {SavedRecipes} from '../../services/saved-recipes';
 
 
 @Component({
@@ -11,6 +12,7 @@ import {CookingApi} from '../../services/CookingApi/cookingapi';
   styleUrl: './header.css',
 })
 export class Header {
+  protected saved = inject(SavedRecipes);
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef) {

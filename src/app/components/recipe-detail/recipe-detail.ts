@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, effect, inject, OnInit, signal, untracked} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
 import {catchError, concatMap, EMPTY, finalize, Subject, tap} from 'rxjs';
 import {ActivatedRoute, RouterLink} from '@angular/router';
@@ -8,6 +8,7 @@ import {CookingApi} from '../../services/CookingApi/cookingapi';
 import {buildImageUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
+import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
 import {IngredientSection, toIngredientSections} from '../../utils/ingredient-list';
 import {StepSection, toStepSections} from '../../utils/step-list';
@@ -24,6 +25,7 @@ import { ChangeDetectorRef } from '@angular/core';
 export class RecipeDetail implements OnInit {
   route = inject(ActivatedRoute);
   protected listAddress = inject(RecipeListAddress);
+  protected saved = inject(SavedRecipes);
   recipe: Recipe | null = null;
   ingredientSections: IngredientSection[] = [];
   stepSections: StepSection[] = [];
@@ -46,6 +48,22 @@ export class RecipeDetail implements OnInit {
 
     // One at a time, so that the last ball clicked is also the last one saved.
     this.ratingsToSave.pipe(concatMap(rating => this.saveRating(rating))).subscribe();
+
+    if (this.saved.enabled) {
+      effect(() => {
+        const recipe = this.saved.copy()?.recipes.find(saved => saved.id === this.idNotNull);
+        const checked = this.saved.checked();
+        untracked(() => {
+          // The same copy again would bring back the rating from before a change.
+          if (recipe && recipe !== this.recipe) this.show(recipe);
+          if (!recipe && checked) {
+            this.recipe = null;
+            this.loading = false;
+          }
+          this.cdr.markForCheck();
+        });
+      });
+    }
   }
 
   rate(rating: number | null) {
@@ -105,17 +123,13 @@ export class RecipeDetail implements OnInit {
     if (id != null) {this.idNotNull = id;}
 
 
-    if (id !== null) {
+    if (this.saved.enabled) {
+      this.saved.refresh();
+    } else if (id !== null) {
       this.recipeService.getRecipeById(id).subscribe({
         next: recipe => {
           console.log("Recipe returned:", recipe);
-          this.recipe = recipe;
-          this.savedRating = recipe.rating ?? null;
-          this.rating.set(this.savedRating);
-          this.ingredientSections = toIngredientSections(recipe.ingredients);
-          this.stepSections = toStepSections(recipe.steps);
-          this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
-          this.loading = false;
+          this.show(recipe);
           this.cdr.detectChanges();
         },
         error: err => {
@@ -127,6 +141,18 @@ export class RecipeDetail implements OnInit {
       this.loading = false;
     }
 
+  }
+
+  private show(recipe: Recipe) {
+    this.recipe = recipe;
+    if (this.unsavedRatings() === 0) {
+      this.savedRating = recipe.rating ?? null;
+      this.rating.set(this.savedRating);
+    }
+    this.ingredientSections = toIngredientSections(recipe.ingredients);
+    this.stepSections = toStepSections(recipe.steps);
+    this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
+    this.loading = false;
   }
 
   confirmDelete() {

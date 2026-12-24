@@ -82,6 +82,12 @@
   text-decoration: underline 2px var(--brass);
 }
 
+.header-btn:disabled {
+  opacity: 0.5;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
 .brand:focus-visible,
 .header-btn:focus-visible {
   outline-color: var(--panel);

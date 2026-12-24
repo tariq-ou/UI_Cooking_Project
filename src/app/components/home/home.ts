@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
+import { SavedRecipes } from '../../services/saved-recipes';
 
 @Component({
   standalone: true,
@@ -12,5 +13,6 @@ import {RouterLink, RouterLinkActive} from '@angular/router';
   styleUrl: './home.css',
 })
 export class HomeComponent {
+  protected saved = inject(SavedRecipes);
 
 }

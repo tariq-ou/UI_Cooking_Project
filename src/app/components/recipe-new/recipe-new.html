@@ -73,12 +73,18 @@
   <button
     type="submit"
     class="btn primary submit-btn"
-    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving()">
+    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving() || !ready() || saved.readOnly()">
     {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
 
   <p *ngIf="checkFirst()" class="check-first" role="status">
     Not saved yet. The text you pasted is now in the list. Check it, then press Save again.
+  </p>
+  <p *ngIf="loadFailed()" class="save-error" role="alert">
+    This recipe could not be loaded, so it can't be edited. Go back and open it again.
+  </p>
+  <p *ngIf="saved.readOnly() && saved.checked()" class="check-first" role="status">
+    Your Mac can't be reached, so this can't be saved yet. Leave this page open to keep what you've typed.
   </p>
   <p *ngIf="saveError()" class="save-error" role="alert">{{ saveError() }}</p>
 </form>

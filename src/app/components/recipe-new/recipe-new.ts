@@ -15,6 +15,7 @@ import { IRecipeService } from '../../services/interface/recipe.service.interfac
 import { ChangeDetectorRef } from '@angular/core';
 import {buildImageUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
+import { SavedRecipes } from '../../services/saved-recipes';
 
 @Component({
   standalone: true,
@@ -28,6 +29,7 @@ export class RecipeNew implements OnInit {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  protected saved = inject(SavedRecipes);
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef
@@ -59,6 +61,9 @@ export class RecipeNew implements OnInit {
 
   saveError = signal<string | null>(null);
   saving = signal(false);
+  /** Off until the recipe being edited has loaded, or saving would replace it with an empty one. */
+  ready = signal(true);
+  loadFailed = signal(false);
   /** Set when Save found text still in a paste box, and moved it into the list to be checked first. */
   checkFirst = signal(false);
 
@@ -74,9 +79,10 @@ export class RecipeNew implements OnInit {
     if (!idParam) return;
 
     this.editingId = parseInt(idParam, 10);
+    this.ready.set(false);
 
     this.recipeService.getRecipeById(this.editingId)
-      .subscribe(recipe => {
+      .subscribe({ next: recipe => {
         console.log("Recipe returned:", recipe.name);
 
         this.recipeAdd.name = recipe.name;
@@ -97,8 +103,12 @@ export class RecipeNew implements OnInit {
         }
 
 
+        this.ready.set(true);
         this.cdr.detectChanges(); // force UI refresh
-      });
+      }, error: err => {
+        console.error('Error loading recipe:', err);
+        this.loadFailed.set(true);
+      } });
 }
   // ⭐ Runs when page loads
   // ngOnInit() {
@@ -177,7 +187,7 @@ export class RecipeNew implements OnInit {
   }
 
   onSubmit() {
-    if (this.saving() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
+    if (this.saving() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
     const addedIngredients = this.ingredientForm().addPasted();
     const addedSteps = this.stepsForm().addPasted();
     this.checkFirst.set(addedIngredients || addedSteps);
