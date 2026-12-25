@@ -28,6 +28,7 @@
     type="text"
     [placeholder]="isSectionName(ingredient) ? 'Heading' : 'Name'"
     [(ngModel)]="ingredient.name"
+    (change)="makeHeading(ingredient)"
     name="name{{i}}" />
 
   <ng-container *ngIf="!isSectionName(ingredient)">

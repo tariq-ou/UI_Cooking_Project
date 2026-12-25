@@ -21,6 +21,44 @@ describe('IngredientForm', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('typing a heading into a row', () => {
+    const boxes = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('.ingredient-row input')];
+
+    async function typeName(text: string) {
+      boxes()[0].value = text;
+      boxes()[0].dispatchEvent(new Event('input', { bubbles: true }));
+      boxes()[0].dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+    }
+
+    async function show(name: string, amount: number, unit: string) {
+      fixture.componentRef.setInput('ingredients', [{ name, amount, unit }]);
+      await fixture.whenStable();
+    }
+
+    it('should turn a new row into a heading', async () => {
+      await show('', 0, '');
+      await typeName('For the sauce: ');
+
+      expect(boxes().map(box => box.value)).toEqual(['For the sauce']);
+      expect(component.ingredients).toEqual([{ name: 'For the sauce', amount: 0, unit: 'SubCategory' }]);
+    });
+
+    it.each([
+      ['For the sauce', 0, ''],
+      [':', 0, ''],
+      ['Salt:', 2, ''],
+      ['Salt:', 0, 'tsp'],
+      ['Salt:', NaN, ''],
+    ])('should leave "%s" with amount %s and unit "%s" alone', async (name, amount, unit) => {
+      await show('', amount, unit);
+      await typeName(name);
+
+      expect(boxes().length).toBe(3);
+      expect(component.ingredients).toEqual([{ name, amount, unit }]);
+    });
+  });
+
   describe('paste box', () => {
     const page = () => fixture.nativeElement as HTMLElement;
     const rows = () => [...page().querySelectorAll('.ingredient-row')];

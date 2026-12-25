@@ -4,7 +4,7 @@ import {CommonModule} from '@angular/common';
 import {Ingredient, ReadLine} from '../../../models/recipe.models';
 import {AmountInput} from './amount-input';
 import {isSectionName} from '../../../utils/ingredient-list';
-import {parseIngredients} from '../../../utils/ingredient-parser';
+import {parseIngredients, SECTION_UNIT} from '../../../utils/ingredient-parser';
 import {hasFraction} from '../../../utils/amounts';
 
 @Component({
@@ -74,6 +74,17 @@ export class IngredientForm {
 
   markChecked(ingredient: Ingredient) {
     this.unclear.delete(ingredient);
+  }
+
+  /** Turns a typed "For the sauce:" into a heading, unless it has an amount or unit that would be lost. */
+  makeHeading(ingredient: Ingredient) {
+    if (ingredient.amount !== 0 || ingredient.unit.trim()) return;
+    const heading = /^(.*\S)\s*:\s*$/.exec(ingredient.name);
+    if (!heading) return;
+
+    ingredient.name = heading[1].trim();
+    ingredient.unit = SECTION_UNIT;
+    this.ingredientsChange.emit(this.ingredients);
   }
 
   addIngredient() {

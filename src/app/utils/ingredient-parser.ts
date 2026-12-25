@@ -8,7 +8,7 @@ export interface ParsedIngredient {
 }
 
 /** Unit saved for a section name such as "For the sauce", together with an amount of 0. */
-const SECTION_UNIT = 'SubCategory';
+export const SECTION_UNIT = 'SubCategory';
 
 /** Only these words count as units, so the "burger" in "4 burger buns" stays in the name. */
 const UNITS: Record<string, string> = {
