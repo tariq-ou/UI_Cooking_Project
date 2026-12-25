@@ -62,8 +62,52 @@ describe('RecipeListComponent', () => {
     await open('/recipes');
 
     expect(headings()).toEqual(['Mains 2', 'Salads 1', 'Not sorted yet 1']);
-    expect(names()).toEqual(['Curry', 'Pasta salad', 'Pizza']);
+    expect(names()).toEqual(['Pasta salad', 'Curry', 'Pizza']);
     expect(summary()).toBe('3 recipes');
+  });
+
+  describe('sorting', () => {
+    const sorting = () => page().querySelector<HTMLSelectElement>('.sort select')!;
+    const mains = () => [...page().querySelector('app-recipe-row')!.querySelectorAll('.card h3')].map(name => name.textContent);
+
+    async function sortBy(sort: string) {
+      sorting().value = sort;
+      sorting().dispatchEvent(new Event('change'));
+      await harness.fixture.whenStable();
+    }
+
+    it('should start with the highest rated in each row, until another choice is made', async () => {
+      await open('/recipes');
+      expect(sorting().value).toBe('highest');
+      expect(mains()).toEqual(['Pasta salad', 'Curry']);
+
+      await sortBy('lowest');
+      expect(mains()).toEqual(['Curry', 'Pasta salad']);
+      expect(address()).toBe('/recipes?sort=lowest');
+
+      await sortBy('highest');
+      expect(address()).toBe('/recipes');
+    });
+
+    it('should work together with the filters, and stay when they are cleared', async () => {
+      await open('/recipes?sort=name');
+      expect(sorting().value).toBe('name');
+      expect(summary()).toBe('3 recipes');
+
+      await press(chip('Main'));
+      expect(mains()).toEqual(['Curry', 'Pasta salad']);
+      expect(address()).toBe('/recipes?type=Main&sort=name');
+
+      await press(page().querySelector<HTMLButtonElement>('.clear')!);
+      expect(address()).toBe('/recipes?sort=name');
+      expect(sorting().value).toBe('name');
+    });
+
+    it('should be remembered for the way back from a recipe', async () => {
+      await open('/recipes');
+      await sortBy('newest');
+      expect(TestBed.inject(RecipeListAddress).queryParams).toEqual({ sort: 'newest' });
+    });
   });
 
   it('should show the drawing of each type, in its button and beside its row', async () => {

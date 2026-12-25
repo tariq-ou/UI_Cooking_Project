@@ -41,8 +41,9 @@
 
 .summary {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.2rem 1rem;
   min-height: 44px;
   margin: 0.8rem 0;
   color: var(--ink-soft);
@@ -55,6 +56,24 @@
   background: none;
   color: var(--ink);
   text-decoration: underline;
+  cursor: pointer;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.sort select {
+  min-height: 44px;
+  padding: 0 2.1rem 0 0.8rem;
+  appearance: none;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%236b5a3a' stroke-width='2'/%3E%3C/svg%3E") right 0.7rem center / 0.75rem no-repeat;
+  color: var(--ink);
   cursor: pointer;
 }
 

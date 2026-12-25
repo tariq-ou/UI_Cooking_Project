@@ -11,6 +11,7 @@ import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
 import { toRows } from '../../utils/recipe-rows';
+import { DEFAULT_SORT, fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from '../../utils/recipe-sort';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
 import { RecipeRow } from '../recipe-row/recipe-row';
 
@@ -32,11 +33,13 @@ export class RecipeListComponent implements OnInit {
   recipes = signal<Recipe[] | null>(null);
   loadFailed = signal(false);
   filter = signal<RecipeFilter>(NO_FILTER);
+  sort = signal<RecipeSort>(DEFAULT_SORT);
+  readonly sorts = SORTS;
   /** On a phone, the filter buttons stay folded away until asked for. */
   showFilters = signal(false);
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
-  rows = computed(() => toRows(this.shown(), this.filter().types));
+  rows = computed(() => toRows(sortRecipes(this.shown(), this.sort()), this.filter().types));
   chosenCount = computed(() => countChosen(this.filter()));
   isFiltered = computed(() => this.chosenCount() > 0 || this.filter().name.trim() !== '');
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
@@ -62,7 +65,8 @@ export class RecipeListComponent implements OnInit {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.typing));
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       this.filter.set(fromQueryParams(params));
-      this.address.queryParams = toQueryParams(this.filter());
+      this.sort.set(fromSortParams(params));
+      this.address.queryParams = this.toAddress();
     });
   }
 
@@ -99,6 +103,12 @@ export class RecipeListComponent implements OnInit {
     this.typing = setTimeout(() => this.apply({}), 300);
   }
 
+  sortBy(sort: string) {
+    this.sort.set(sort as RecipeSort);
+    this.apply({});
+  }
+
+  /** Clears the filters but keeps the sorting, which doesn't hide anything. */
   clear() {
     this.apply(NO_FILTER);
   }
@@ -107,8 +117,12 @@ export class RecipeListComponent implements OnInit {
   apply(change: Partial<RecipeFilter>) {
     clearTimeout(this.typing);
     this.filter.update(filter => ({ ...filter, ...change }));
-    this.address.queryParams = toQueryParams(this.filter());
+    this.address.queryParams = this.toAddress();
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });
+  }
+
+  private toAddress() {
+    return { ...toQueryParams(this.filter()), ...toSortParams(this.sort()) };
   }
 
   /** Counts what the choice would show together with the filters in the other groups. */

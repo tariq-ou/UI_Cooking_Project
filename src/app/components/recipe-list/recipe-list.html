@@ -37,6 +37,14 @@
       @if (isFiltered()) {
         <button type="button" class="clear" (click)="clear(); search.focus()">Clear all</button>
       }
+      <label class="sort">
+        Sort by
+        <select #sorting (change)="sortBy(sorting.value)">
+          @for (choice of sorts; track choice.value) {
+            <option [value]="choice.value" [selected]="choice.value === sort()">{{ choice.text }}</option>
+          }
+        </select>
+      </label>
     </div>
 
     <div class="rows">

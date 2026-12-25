@@ -1,0 +1,38 @@
+import { convertToParamMap } from '@angular/router';
+import { Recipe } from '../models/recipe.models';
+import { fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from './recipe-sort';
+
+const recipe = (id: number, name: string, rating?: number | null) =>
+  ({ id, name, rating, servings: 2, ingredients: [], steps: [] }) as unknown as Recipe;
+
+const RECIPES = [
+  recipe(1, 'Unrated pie', null), recipe(2, 'soup', 3), recipe(3, 'Wraps', 5),
+  recipe(4, 'Bread', 1), recipe(5, ' Lamb', 5), recipe(6, 'Apple cake'),
+];
+
+describe('sortRecipes', () => {
+  it.each<[RecipeSort, string[]]>([
+    ['highest', ['Lamb', 'Wraps', 'soup', 'Bread', 'Apple cake', 'Unrated pie']],
+    ['lowest', ['Bread', 'soup', 'Lamb', 'Wraps', 'Apple cake', 'Unrated pie']],
+    ['name', ['Apple cake', 'Bread', 'Lamb', 'soup', 'Unrated pie', 'Wraps']],
+    ['newest', ['Apple cake', 'Lamb', 'Bread', 'Wraps', 'soup', 'Unrated pie']],
+  ])('should sort by %s', (sort, expected) => {
+    expect(sortRecipes(RECIPES, sort).map(r => r.name.trim())).toEqual(expected);
+  });
+
+  it('should leave the original list as it was', () => {
+    sortRecipes(RECIPES, 'name');
+    expect(RECIPES.map(r => r.id)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe('sorting in the page address', () => {
+  it.each(SORTS.map(({ value }) => value))('should read back %s', sort => {
+    expect(fromSortParams(convertToParamMap(toSortParams(sort)))).toBe(sort);
+  });
+
+  it('should keep the address short for the usual sorting, and ignore one it does not know', () => {
+    expect(toSortParams('highest')).toEqual({});
+    expect(fromSortParams(convertToParamMap({ sort: 'price' }))).toBe('highest');
+  });
+});
