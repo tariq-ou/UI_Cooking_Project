@@ -95,6 +95,11 @@ export function toShoppingList(sections: IngredientSection[]): string {
     .join('\n');
 }
 
+/** Whether a unit, such as "to taste", says enough without a number. */
+export function needsNoAmount(unit: string): boolean {
+  return ['to serve', ...WITHOUT_AMOUNT].includes(readUnit(unit).unit);
+}
+
 /** Whether a saved row is a section name, such as "Dressing", instead of an ingredient. */
 export function isSectionName(ingredient: Ingredient): boolean {
   return ingredient.amount === 0 && SECTION_UNITS.includes(readUnit(ingredient.unit).unit.toLowerCase());

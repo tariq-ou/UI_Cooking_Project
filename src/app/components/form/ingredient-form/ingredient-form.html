@@ -8,7 +8,7 @@
   aria-describedby="ingredient-key"
   [(ngModel)]="pasted"></textarea>
 <div class="key" id="ingredient-key">
-  <p>When there is no amount, add one of these after a comma. In a row below, type the words as the unit instead.</p>
+  <p>When there is no amount, add one of these after a comma. In a row below, type the words as the unit and leave the amount empty.</p>
   <ng-container *ngFor="let group of key">
     <p class="key-title">{{ group.title }}</p>
     <dl>
@@ -55,13 +55,15 @@
       appAmount
       [attr.aria-invalid]="hasInvalidAmount(ingredient)"
       [attr.aria-describedby]="hasInvalidAmount(ingredient) ? 'amount-error' + i : null"
-      [(ngModel)]="ingredient.amount"
+      [ngModel]="leftEmpty.has(ingredient) ? null : ingredient.amount"
+      (ngModelChange)="changeAmount(ingredient, $event)"
       name="amount{{i}}" />
 
     <input
       type="text"
       placeholder="Unit"
-      [(ngModel)]="ingredient.unit"
+      [ngModel]="ingredient.unit"
+      (ngModelChange)="changeUnit(ingredient, $event)"
       name="unit{{i}}" />
   </ng-container>
 

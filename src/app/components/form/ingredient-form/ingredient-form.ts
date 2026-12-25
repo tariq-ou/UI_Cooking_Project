@@ -4,7 +4,7 @@ import {FormsModule } from '@angular/forms';
 import {CommonModule} from '@angular/common';
 import {Ingredient, ReadLine} from '../../../models/recipe.models';
 import {AmountInput} from './amount-input';
-import {isSectionName} from '../../../utils/ingredient-list';
+import {isSectionName, needsNoAmount} from '../../../utils/ingredient-list';
 import {parseIngredients, SECTION_UNIT} from '../../../utils/ingredient-parser';
 import {hasFraction} from '../../../utils/amounts';
 
@@ -61,6 +61,9 @@ export class IngredientForm {
 
   /** Rows whose text may have been misread, until someone edits or ticks them. */
   private unclear = new Set<Ingredient>();
+
+  /** Rows without an amount, because their unit is enough. They are saved with 0, but the box stays empty. */
+  protected leftEmpty = new Set<Ingredient>();
 
   /** Moves the pasted lines into the list. Returns whether there were any. */
   addPasted(): boolean {
@@ -120,7 +123,13 @@ export class IngredientForm {
     const row = event.currentTarget as HTMLElement;
     // Deleting the 0 leaves an amount that can't be read, but there is nothing in it to lose.
     const amount = row.querySelector<HTMLInputElement>('input[appAmount]');
-    if (amount?.value.trim() === '' && TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
+    if (amount?.value.trim() === '') {
+      if (TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
+      if (needsNoAmount(ingredient.unit)) {
+        ingredient.amount = 0;
+        this.leftEmpty.add(ingredient);
+      }
+    }
     this.makeHeadings();
     if (wasHeading || !isSectionName(ingredient)) return;
 
@@ -159,6 +168,17 @@ export class IngredientForm {
   addHeading() {
     this.ingredients.push({ name: '', amount: 0, unit: SECTION_UNIT });
     this.ingredientsChange.emit(this.ingredients);
+  }
+
+  changeAmount(ingredient: Ingredient, amount: number) {
+    this.leftEmpty.delete(ingredient);
+    ingredient.amount = amount;
+  }
+
+  changeUnit(ingredient: Ingredient, unit: string) {
+    ingredient.unit = unit;
+    // "tsp" does need an amount, so ask for it instead of saving 0.
+    if (!needsNoAmount(unit) && this.leftEmpty.delete(ingredient)) ingredient.amount = NaN;
   }
 
   hasInvalidAmount(ingredient: Ingredient): boolean {

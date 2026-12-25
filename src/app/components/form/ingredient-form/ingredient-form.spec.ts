@@ -186,6 +186,69 @@ describe('IngredientForm', () => {
     });
   });
 
+  describe('leaving the amount empty', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const boxes = () => [...page().querySelectorAll<HTMLInputElement>('.ingredient-row input')];
+    const values = () => boxes().map(box => box.value);
+    const error = () => page().querySelector('.amount-error');
+
+    async function type(box: number, text: string) {
+      boxes()[box].value = text;
+      boxes()[box].dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+    }
+    async function leave(box: number) {
+      boxes()[box].dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+      fixture.componentRef.setInput('ingredients', [{ name: 'salt', amount: 0, unit: '' }]);
+      await fixture.whenStable();
+      await type(1, '');
+      await leave(1);
+      expect(error()).not.toBeNull();
+    });
+
+    it.each(['to taste', 'toTaste', 'as needed', 'to serve', 'to garnish', 'to cook with'])('should be fine when the unit is "%s"', async unit => {
+      await type(2, unit);
+      await leave(2);
+
+      expect(error()).toBeNull();
+      expect(values()).toEqual(['salt', '', unit]);
+      expect(component.ingredients).toEqual([{ name: 'salt', amount: 0, unit }]);
+    });
+
+    it('should ask for an amount again when the unit needs one', async () => {
+      await type(2, 'to taste');
+      await leave(2);
+      await type(2, 'tsp');
+      await leave(2);
+
+      expect(error()).not.toBeNull();
+      expect(component.ingredients[0].amount).toBeNaN();
+    });
+
+    it('should still take an amount, also one that starts with 0', async () => {
+      await type(2, 'to taste');
+      await leave(2);
+      await type(1, '0');
+      expect(values()[1]).toBe('0');
+      await type(1, '0.5');
+      expect(values()[1]).toBe('0.5');
+      expect(component.ingredients[0].amount).toBe(0.5);
+    });
+
+    it('should not hide an amount that cannot be read', async () => {
+      await type(1, 'some');
+      await type(2, 'to taste');
+      await leave(2);
+
+      expect(error()).not.toBeNull();
+      expect(values()[1]).toBe('some');
+    });
+  });
+
   describe('paste box', () => {
     const page = () => fixture.nativeElement as HTMLElement;
     const rows = () => [...page().querySelectorAll('.ingredient-row')];
