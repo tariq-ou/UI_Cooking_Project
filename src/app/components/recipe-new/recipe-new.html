@@ -20,6 +20,7 @@
   {{ editingId ? 'Edit Recipe' : 'Create Recipe' }}
 </h2>
 
+<div [class.with-photos]="photos().length">
 <form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form page-panel">
   <app-recipe-photo *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (recipeRead)="fillIn($event)" />
 
@@ -91,3 +92,6 @@
   </p>
   <p *ngIf="saveError()" class="save-error" role="alert">{{ saveError() }}</p>
 </form>
+
+<app-photo-viewer *ngIf="photos().length" [photos]="photos()" />
+</div>

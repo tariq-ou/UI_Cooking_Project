@@ -15,13 +15,14 @@ import { IRecipeService } from '../../services/interface/recipe.service.interfac
 import { ChangeDetectorRef } from '@angular/core';
 import {buildImageUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
+import { PhotoViewer } from '../photo-viewer/photo-viewer';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
 import { SavedRecipes } from '../../services/saved-recipes';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-new',
-  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule, RecipePhoto],
+  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule, RecipePhoto, PhotoViewer],
   templateUrl: './recipe-new.html',
   styleUrl: './recipe-new.css',
 })
@@ -70,6 +71,9 @@ export class RecipeNew implements OnInit {
 
   /** The servings as printed, when they aren't a single number: "Serves 8–10". */
   servingsToCheck = signal<string | null>(null);
+
+  /** What the form was filled in from, to check against. These are never saved. */
+  photos = signal<string[]>([]);
 
   /** When Save last paused, so that a double-click doesn't also press the second Save. */
   private pausedAt = -Infinity;
@@ -126,6 +130,7 @@ export class RecipeNew implements OnInit {
 
     this.ingredientForm().addRead(read.ingredients);
     this.stepsForm().addRead(read.steps);
+    this.photos.update(photos => [...photos, ...read.photos]);
     this.cdr.markForCheck();
   }
 

@@ -1,0 +1,22 @@
+<aside class="beside" aria-label="Your photos">
+  @for (photo of photos(); track $index) {
+    <button type="button" class="photo" (click)="open()">
+      <img [src]="photo" [alt]="'Photo ' + ($index + 1) + ' of the recipe'" />
+    </button>
+  }
+  <p>Click a photo to enlarge it.</p>
+</aside>
+
+<button type="button" class="btn primary show-photo" (click)="open()">Show photo</button>
+
+<dialog #dialog aria-label="Your photos" (close)="enlarged.set(false)">
+  <div class="bar">
+    <button type="button" class="btn" (click)="enlarged.set(!enlarged())">{{ enlarged() ? 'Smaller' : 'Larger' }}</button>
+    <button type="button" class="btn" (click)="dialog.close()">Close</button>
+  </div>
+  <div class="pages" [class.enlarged]="enlarged()">
+    @for (photo of photos(); track $index) {
+      <img [src]="photo" [alt]="'Photo ' + ($index + 1) + ' of the recipe'" />
+    }
+  </div>
+</dialog>

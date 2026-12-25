@@ -80,6 +80,17 @@ describe('adding a recipe from a photo', () => {
     expect(page().querySelector('.servings-note')).toBeNull();
   });
 
+  it('should show the photos to check against', async () => {
+    expect(page().querySelector('app-photo-viewer')).toBeNull();
+    await read();
+
+    expect(page().querySelector<HTMLImageElement>('app-photo-viewer img')?.src).toBe(SOUP.photos[0]);
+    const dialog = page().querySelector('dialog')!;
+    dialog.showModal = vi.fn();
+    button('Show photo')!.click();
+    expect(dialog.showModal).toHaveBeenCalled();
+  });
+
   it('should save what was read', async () => {
     await read();
     button('Save Recipe')!.click();
