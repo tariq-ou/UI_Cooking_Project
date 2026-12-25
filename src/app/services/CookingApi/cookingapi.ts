@@ -1,7 +1,7 @@
 // recipe.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {CreateRecipe, ReadRecipe, Recipe} from '../../models/recipe.models';
+import {CreateRecipe, ExportResult, ReadRecipe, Recipe} from '../../models/recipe.models';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { IRecipeService } from '../interface/recipe.service.interface';
@@ -110,8 +110,9 @@ export class CookingApi implements IRecipeService {
   GetAllIngredientsRecipe(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
-  exportRecipes(): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/export`, {});
+  /** Saves the recipes on the Mac, then sends them to GitHub. Answers with null from an older server. */
+  exportRecipes(): Observable<ExportResult | null> {
+    return this.http.post<ExportResult | null>(`${this.apiUrl}/export`, {});
   }
 
   importRecipes(): Observable<void> {

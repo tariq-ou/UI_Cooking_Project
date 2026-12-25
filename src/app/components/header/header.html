@@ -9,7 +9,7 @@
       <a class="header-btn" routerLink="/recipes" routerLinkActive="active" ariaCurrentWhenActive="page">Recipes</a>
       <button type="button" class="header-btn" routerLink="/add-recipe" routerLinkActive="active" ariaCurrentWhenActive="page"
         aria-label="Add Recipe" [disabled]="saved.readOnly()">Add<span class="more">&nbsp;Recipe</span></button>
-      <button type="button" class="header-btn" [disabled]="saved.readOnly()" (click)="exportRecipes()">Export</button>
+      <button type="button" class="header-btn" [disabled]="saved.readOnly() || exporting()" (click)="exportRecipes()">{{ exporting() ? 'Saving…' : 'Export' }}</button>
       <button type="button" class="header-btn" [disabled]="saved.readOnly()" (click)="importRecipes()">Import</button>
     </nav>
   </div>

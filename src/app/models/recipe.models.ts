@@ -35,3 +35,10 @@ export interface ReadLine {
   heading: boolean;
   unclear: boolean;
 }
+
+export interface ExportResult {
+  recipes: number;
+  /** Whether they reached GitHub. Off when the app was not started with Start Cooking. */
+  backup: 'sent' | 'unchanged' | 'failed' | 'off';
+  problem: string | null;
+}

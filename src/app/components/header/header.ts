@@ -1,6 +1,8 @@
-import {ChangeDetectorRef, Component, inject} from '@angular/core';
+import {ChangeDetectorRef, Component, inject, signal} from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
+import {finalize} from 'rxjs';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
+import {ExportResult} from '../../models/recipe.models';
 import {SavedRecipes} from '../../services/saved-recipes';
 
 
@@ -13,6 +15,7 @@ import {SavedRecipes} from '../../services/saved-recipes';
 })
 export class Header {
   protected saved = inject(SavedRecipes);
+  protected exporting = signal(false);
 
   constructor(private recipeService: CookingApi,
               private cdr: ChangeDetectorRef) {
@@ -22,14 +25,15 @@ export class Header {
 
   exportRecipes() {
     const confirmExport = window.confirm(
-      'Export recipes to JSON file?'
+      'Save your recipes and back them up to GitHub?'
     );
 
     if (!confirmExport) return;
 
-    this.recipeService.exportRecipes().subscribe({
-      next: () => {
-        alert('Recipes exported successfully');
+    this.exporting.set(true);
+    this.recipeService.exportRecipes().pipe(finalize(() => this.exporting.set(false))).subscribe({
+      next: result => {
+        alert(describe(result));
       },
       error: err => {
         console.error(err);
@@ -57,5 +61,16 @@ export class Header {
         alert('Import failed');
       }
     });
+  }
+}
+
+function describe(result: ExportResult | null): string {
+  const recipes = result?.recipes === 1 ? '1 recipe' : `${result?.recipes} recipes`;
+  switch (result?.backup) {
+    case 'sent': return `${recipes} backed up to GitHub.`;
+    case 'unchanged': return 'Already backed up. Nothing has changed since the last time.';
+    case 'failed': return `${recipes} saved on your Mac, but not sent to GitHub.\n\n${result.problem}\n\nThe next Export will send everything.`;
+    case 'off': return `${recipes} saved on your Mac only. To send them to GitHub too, open the app with Start Cooking.`;
+    default: return 'Recipes exported successfully';
   }
 }
