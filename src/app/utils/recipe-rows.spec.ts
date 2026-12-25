@@ -12,6 +12,10 @@ describe('toRows', () => {
     expect(summary([])).toEqual(['Mains: Broth, Stew', 'Soups: Broth', 'Bread: Loaf', 'Not sorted yet: Toast, Jam']);
   });
 
+  it('should put the recipes that have not been cooked yet first', () => {
+    expect(summary([], [...RECIPES.slice(2, 4), recipe('Ramen', ['On the menu'])])).toEqual(['On the menu: Ramen', 'Mains: Stew', 'Bread: Loaf']);
+  });
+
   it('should only make rows for the chosen types', () => {
     expect(summary(['Main', 'Salad'], RECIPES.slice(1, 4))).toEqual(['Mains: Broth, Stew']);
   });
