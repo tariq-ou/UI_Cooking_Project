@@ -44,20 +44,28 @@ const SHORTER = new RegExp(String.raw`${NUMBER}\s*(?:${HOUR}\s*(?:${NUMBER}\s*)?
 const KNOWN = /\b(?:prep|preparation|cook|cooking|baking|bake|total|time|ready|in|takes?|about|and|plus|resting|rest|chilling|marinating|waiting|rising|proving)\b|[\s,;:.|/+()•·&–—-]/gi;
 const FRACTIONS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3 };
 
+/** The minutes to leave out of "1 hr 15–20 mins", where the longer end doesn't repeat the hour. */
+const SHORTER_MINUTES = new RegExp(String.raw`(${NUMBER}\s*${HOUR}\s*(?:and\s+)?)${NUMBER}\s*(?:${MINUTE}\s*)?(?:[-–—]|to\s)\s*(?=${NUMBER}\s*${MINUTE})`, 'gi');
+
 /** The total of the times printed in a recipe, using the longer end of a range. Null when any of it is unclear. */
 export function readPrintedTime(printed: string): number | null {
-  // "Total" already includes the others.
-  const text = /\b(?:total|ready in)\b.*/i.exec(printed)?.[0] ?? printed;
-  const parts = text.split(/[,;|+•·(]|\bplus\b/i).filter(part => part.trim());
-  let total = 0;
-  for (const part of parts) {
-    const longest = part.replace(SHORTER, '');
-    const times = [...longest.matchAll(DURATION)];
-    if (!times.length || longest.replace(DURATION, '').replace(KNOWN, '')) return null;
-    for (const [, hours, extra, minutes] of times) total += toNumber(hours) * 60 + toNumber(extra) + toNumber(minutes);
-    if (/\b(?:total|ready in)\b/i.test(part)) break;
+  const parts = printed.split(/(?=[,;|+•·(]|\b(?:plus|total|ready in)\b)/i).filter(part => /[a-z\d½¼¾⅓⅔]/i.test(part));
+  // "Total 1 hour" already includes the others, but "Total: prep 20 mins, cook 40 mins" doesn't.
+  const total = parts.findIndex(part => /\b(?:total|ready in)\b/i.test(part) && !/\b(?:prep|cook|bak)/i.test(part));
+  let sum = 0;
+  for (const [index, part] of parts.slice(Math.max(total, 0)).entries()) {
+    const minutes = readPart(part);
+    if (minutes === null) return null;
+    if (total < 0 || index === 0 || /^(?:\+|plus\b)/i.test(part)) sum += minutes;
   }
-  return Math.round(total) || null;
+  return Math.round(sum) || null;
+}
+
+function readPart(part: string): number | null {
+  const longest = part.replace(SHORTER_MINUTES, '$1').replace(SHORTER, '');
+  const times = [...longest.matchAll(DURATION)];
+  if (!times.length || longest.replace(DURATION, '').replace(KNOWN, '')) return null;
+  return times.reduce((sum, [, hours, extra, minutes]) => sum + toNumber(hours) * 60 + toNumber(extra) + toNumber(minutes), 0);
 }
 
 /** "1½", "1 1/2" and "1.5" are all 1.5. */
