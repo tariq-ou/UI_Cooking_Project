@@ -2,6 +2,7 @@ import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
+import { toIngredientSections } from '../../../utils/ingredient-list';
 import { IngredientForm } from './ingredient-form';
 
 describe('IngredientForm', () => {
@@ -220,6 +221,16 @@ describe('IngredientForm', () => {
       const units = rows().slice(0, -1).map(row => boxes(row)[2]);
       expect(units).toEqual(examples.slice(0, -1).map(example => example.split(', ')[1]));
       expect(rows().at(-1)!.classList.contains('section-row')).toBe(true);
+    });
+
+    it('should show each example where the key says the recipe page does', async () => {
+      const [inList, separate, headings] = component.key.map(group => group.entries.map(entry => entry.example));
+      await paste([...inList, ...separate, ...headings].join('\n'));
+      const [section, next] = toIngredientSections(component.ingredients);
+
+      expect(section.lines.map(line => `${line.name}, ${line.amount}`.toLowerCase())).toEqual(inList);
+      expect(section.toTaste.map(name => `${name}, to taste`.toLowerCase())).toEqual(separate);
+      expect(`${next.title}:`).toBe(headings[0]);
     });
 
     it('should tell the parent form about the new rows', async () => {

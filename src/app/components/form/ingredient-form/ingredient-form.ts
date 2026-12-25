@@ -28,14 +28,25 @@ export class IngredientForm {
   @Input() ingredients: Ingredient[] = [];
   @Output() ingredientsChange = new EventEmitter<typeof this.ingredients>();
 
-  /** Wording the paste box understands, shown as a key below it. */
+  /** Wording for ingredients without an amount, grouped by where the recipe page shows them. */
   readonly key = [
-    { example: 'salt, to taste', meaning: 'Grouped under "To taste"' },
-    { example: 'oil, as needed', meaning: 'No amount needed' },
-    { example: 'rice, to serve', meaning: 'Something to eat it with' },
-    { example: 'parsley, to garnish', meaning: 'Added on top at the end' },
-    { example: 'butter, to cook with', meaning: 'Only for the pan' },
-    { example: 'For the sauce:', meaning: 'A heading for the lines below it' },
+    {
+      title: 'Stays in the ingredient list, with these words in place of an amount',
+      entries: [
+        { example: 'oil, as needed', meaning: 'Use as much as you need' },
+        { example: 'butter, to cook with', meaning: 'Only for the pan' },
+        { example: 'rice, to serve', meaning: 'Something to eat it with' },
+        { example: 'parsley, to garnish', meaning: 'Added on top at the end' },
+      ],
+    },
+    {
+      title: 'Shown separately, below the list',
+      entries: [{ example: 'salt, to taste', meaning: 'Goes on a "To taste" line with any others' }],
+    },
+    {
+      title: 'Starts a new section',
+      entries: [{ example: 'Dressing:', meaning: 'A heading for everything below it, until the next one. Also works as the name in a row' }],
+    },
   ];
 
   /** Text in the paste box that isn't in the list yet. */

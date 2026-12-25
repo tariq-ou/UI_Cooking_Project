@@ -8,13 +8,16 @@
   aria-describedby="ingredient-key"
   [(ngModel)]="pasted"></textarea>
 <div class="key" id="ingredient-key">
-  <p>Words you can use when there is no amount, and how to add a heading:</p>
-  <dl>
-    <div *ngFor="let entry of key">
-      <dt>{{ entry.example }}</dt>
-      <dd>{{ entry.meaning }}</dd>
-    </div>
-  </dl>
+  <p>When there is no amount, add one of these after a comma. In a row below, type the words as the unit instead.</p>
+  <ng-container *ngFor="let group of key">
+    <p class="key-title">{{ group.title }}</p>
+    <dl>
+      <div *ngFor="let entry of group.entries">
+        <dt>{{ entry.example }}</dt>
+        <dd>{{ entry.meaning }}</dd>
+      </div>
+    </dl>
+  </ng-container>
 </div>
 <button type="button" class="btn add-pasted" (click)="addPasted()">Add to list</button>
 
