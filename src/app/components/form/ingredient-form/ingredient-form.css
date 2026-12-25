@@ -66,6 +66,10 @@ textarea {
   margin: 0.8rem 0 1.2rem;
 }
 
+.add-heading {
+  margin-left: 0.6rem;
+}
+
 .ingredient-row {
   display: flex;
   flex-wrap: wrap;

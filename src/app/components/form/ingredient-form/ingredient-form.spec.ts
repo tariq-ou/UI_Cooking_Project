@@ -127,6 +127,17 @@ describe('IngredientForm', () => {
       expect(component.ingredients).toEqual([{ name: 'For the sauce', amount: 0, unit: 'SubCategory' }]);
     });
 
+    it('should add a heading with its button, without needing a colon', async () => {
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(b => b.textContent === 'Add Heading')!.click();
+      await fixture.whenStable();
+      expect(boxes().map(box => box.placeholder)).toEqual(['Heading']);
+
+      await typeName('Topping');
+      expect(component.ingredients).toEqual([{ name: 'Topping', amount: 0, unit: 'SubCategory' }]);
+      await typeName('Topping:');
+      expect(component.ingredients).toEqual([{ name: 'Topping', amount: 0, unit: 'SubCategory' }]);
+    });
+
     it('should stay in the row when Tab would go to a box that disappears', async () => {
       document.body.append(fixture.nativeElement);
       await show('', 0, '');

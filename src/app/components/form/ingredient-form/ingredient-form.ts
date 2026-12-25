@@ -51,7 +51,7 @@ export class IngredientForm {
       entries: [{
         example: 'Dressing:',
         meaning: 'Use any words you like and end with ":", such as "For the sauce:" or "Topping:". ' +
-          'Everything below goes under it, until the next heading. Also works as the name in a row.',
+          'Everything below goes under it, until the next heading. You can also press Add Heading.',
       }],
     },
   ];
@@ -104,7 +104,9 @@ export class IngredientForm {
     let changed = false;
     for (const ingredient of this.ingredients) {
       const heading = TYPED_HEADING.exec(ingredient.name);
-      if (!heading || ingredient.amount !== 0 || ingredient.unit.trim()) continue;
+      if (!heading || ingredient.amount !== 0) continue;
+      // A heading only loses its ":", as the recipe page doesn't need it.
+      if (ingredient.unit.trim() && !isSectionName(ingredient)) continue;
 
       ingredient.name = heading[1].trim();
       ingredient.unit = SECTION_UNIT;
@@ -114,13 +116,13 @@ export class IngredientForm {
   }
 
   leaveBox(event: FocusEvent, ingredient: Ingredient) {
-    if (isSectionName(ingredient)) return;
+    const wasHeading = isSectionName(ingredient);
     const row = event.currentTarget as HTMLElement;
     // Deleting the 0 leaves an amount that can't be read, but there is nothing in it to lose.
     const amount = row.querySelector<HTMLInputElement>('input[appAmount]');
     if (amount?.value.trim() === '' && TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
     this.makeHeadings();
-    if (!isSectionName(ingredient)) return;
+    if (wasHeading || !isSectionName(ingredient)) return;
 
     // A heading has no amount or unit box. If one was next, stay in this row instead of losing the place.
     const next = event.relatedTarget;
@@ -151,6 +153,11 @@ export class IngredientForm {
 
   addIngredient() {
     this.ingredients.push({ name: '', amount: 0  , unit: '' });
+    this.ingredientsChange.emit(this.ingredients);
+  }
+
+  addHeading() {
+    this.ingredients.push({ name: '', amount: 0, unit: SECTION_UNIT });
     this.ingredientsChange.emit(this.ingredients);
   }
 
