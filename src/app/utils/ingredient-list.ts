@@ -12,7 +12,8 @@ export interface IngredientSection {
   /** Empty for ingredients listed before any section name. */
   title: string;
   lines: IngredientLine[];
-  toTaste: string[];
+  /** Everything to taste or as needed, for one line below the others. */
+  asNeeded: string[];
 }
 
 /** Units people spell in several ways, by their lowercase text without spaces, dots or dashes. */
@@ -49,7 +50,7 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
 
     if (isSectionName(ingredient)) {
       const title = name.replace(/[\s-]+$/, '') || name;
-      sections.push({ title: withNote(title, note), lines: [], toTaste: [] });
+      sections.push({ title: withNote(title, note), lines: [], asNeeded: [] });
       continue;
     }
 
@@ -64,13 +65,15 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
       continue;
     }
 
-    if (sections.length === 0) sections.push({ title: '', lines: [], toTaste: [] });
+    if (sections.length === 0) sections.push({ title: '', lines: [], asNeeded: [] });
     const section = sections[sections.length - 1];
 
     // Amounts had to be filled in, so 0 and 1 are placeholders here. Any other number was meant.
     const needsNoAmount = WITHOUT_AMOUNT.includes(unit) && [0, 1].includes(ingredient.amount);
-    if (needsNoAmount && unit === 'to taste') {
-      section.toTaste.push(withNote(name, note));
+    // A pasted line that couldn't be read, such as "seeds from 8 pods", is saved as needed, so a number keeps it in the list.
+    const isAsNeeded = unit === 'to taste' || (unit === 'as needed' && !/\p{N}/u.test(name));
+    if (needsNoAmount && isAsNeeded && !isToServe(section)) {
+      section.asNeeded.push(withNote(name, note));
     } else {
       const amount = needsNoAmount ? unit : `${formatAmount(ingredient.amount)} ${unit}`.trim();
       section.lines.push({ amount, name, note });
@@ -78,11 +81,16 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
   }
 
   if (toServe.length > 0) {
-    const own = sections.find(section => section.title.toLowerCase() === 'to serve');
+    const own = sections.find(isToServe);
     if (own) own.lines.push(...toServe);
-    else sections.push({ title: 'To serve', lines: toServe, toTaste: [] });
+    else sections.push({ title: 'To serve', lines: toServe, asNeeded: [] });
   }
   return sections;
+}
+
+/** A "To serve" heading of the recipe's own. */
+function isToServe(section: IngredientSection): boolean {
+  return section.title.toLowerCase() === 'to serve';
 }
 
 /** One ingredient per line, name first, for pasting into a shopping list. Section names would become items, so they're left out. */
@@ -90,7 +98,7 @@ export function toShoppingList(sections: IngredientSection[]): string {
   return sections
     .flatMap(section => [
       ...section.lines.map(line => `${withNote(line.name, line.note)}, ${line.amount}`),
-      ...section.toTaste,
+      ...section.asNeeded,
     ])
     .join('\n');
 }

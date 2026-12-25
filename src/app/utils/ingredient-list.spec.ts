@@ -20,7 +20,7 @@ describe('toIngredientSections', () => {
     ['butter', 1, 'toCookWith', 'to cook with', 'Butter', ''],
     ['parsley', 1, 'toGarnish', 'to garnish', 'Parsley', ''],
     ['pasta', 1, 'asYouWIsh', 'as you wish', 'Pasta', ''],
-    ['noodles', 1, 'as needed', 'as needed', 'Noodles', ''],
+    ['seeds from 8 cardamom pods', 1, 'as needed', 'as needed', 'Seeds from 8 cardamom pods', ''],
     ['tomatoes', 200, 'grams (3 (or 4) tomatoes)', '200 grams (3 (or 4) tomatoes)', 'Tomatoes', ''],
   ])('should show %s, %s %s', (name, amount, unit, shownAmount, shownName, note) => {
     expect(lineFor(name, amount, unit)).toEqual({ amount: shownAmount, name: shownName, note });
@@ -35,17 +35,18 @@ describe('toIngredientSections', () => {
     expect(lineFor(name, amount, unit).amount).toBe(shownAmount);
   });
 
-  it('should group every spelling of "to taste" after the other ingredients', () => {
+  it('should group every spelling of "to taste" and "as needed" after the other ingredients', () => {
     const units = ['toTaste', 'ToTaste', 'totaste', 'to Taste', 'to taste ', 'taste', 'to-taste', 'to taste.'];
     const [section, ...others] = toIngredientSections([
       ...units.map((unit, i) => ingredient(`spice ${i}`, 1, unit)),
       ingredient('salt', 0, 'toTaste (go easy)'),
+      ingredient('potato starch', 1, 'As needed'),
       ingredient('onion', 1, 'count'),
     ]);
 
     expect(others).toEqual([]);
-    expect(section.toTaste).toEqual(
-      ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Spice 6', 'Spice 7', 'Salt (go easy)']);
+    expect(section.asNeeded).toEqual(
+      ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Spice 6', 'Spice 7', 'Salt (go easy)', 'Potato starch']);
     expect(section.lines.map(line => line.name)).toEqual(['Onion']);
   });
 
@@ -87,7 +88,7 @@ describe('toIngredientSections', () => {
       ingredient('honey', 1, 'tsp'),
     ]);
 
-    expect(sections.map(s => [s.title, s.lines.map(line => line.name), s.toTaste])).toEqual([
+    expect(sections.map(s => [s.title, s.lines.map(line => line.name), s.asNeeded])).toEqual([
       ['', ['Oil'], []],
       ['MeatLoaf', ['Mince'], ['Salt']],
       ['Dressing', ['Honey'], []],
@@ -116,6 +117,6 @@ describe('toShoppingList', () => {
       ingredient('honey', 2, 'tbsp'),
     ]);
 
-    expect(toShoppingList(sections)).toBe('Onion (small), 1½\nPasta, as needed\nSalt\nHoney, 2 tbsp');
+    expect(toShoppingList(sections)).toBe('Onion (small), 1½\nSalt\nPasta\nHoney, 2 tbsp');
   });
 });

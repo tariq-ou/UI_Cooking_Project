@@ -127,11 +127,11 @@ app-ball-rating {
   color: var(--ink-soft);
 }
 
-.ingredient-to-taste {
+.ingredient-as-needed {
   margin: 0.8rem 0 0;
 }
 
-.ingredient-to-taste strong {
+.ingredient-as-needed strong {
   display: block;
   font-size: 0.9rem;
   color: var(--ink-soft);

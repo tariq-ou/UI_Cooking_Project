@@ -354,7 +354,7 @@ describe('IngredientForm', () => {
       const [section, next, last] = toIngredientSections(component.ingredients);
 
       expect(section.lines.map(line => `${line.name}, ${line.amount}`.toLowerCase())).toEqual(inList);
-      expect(section.toTaste.map(name => `${name}, to taste`.toLowerCase())).toEqual(separate);
+      expect(section.asNeeded.map(name => name.toLowerCase())).toEqual(separate.map(example => example.split(', ')[0]));
       expect(`${next.title}:`).toBe(headings[0]);
       expect(last.lines.map(line => `${line.name}, ${last.title}`.toLowerCase())).toEqual(toServe);
     });

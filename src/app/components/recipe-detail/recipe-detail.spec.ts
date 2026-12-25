@@ -43,11 +43,11 @@ describe('RecipeDetail', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show amounts first, then what goes in to taste, under each section', () => {
+  it('should show amounts first, then what goes in as needed, under each section', () => {
     const page = fixture.nativeElement as HTMLElement;
-    const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-to-taste, .section-title')]
+    const shown = [...page.querySelectorAll('.ingredient-list li, .ingredient-as-needed, .section-title')]
       .map(element => element.textContent?.replace(/\s+/g, ' ').trim());
-    expect(shown).toEqual(['½ Onion small', 'To taste Salt', 'Dressing', '1 tsp Honey', 'Make the dressing']);
+    expect(shown).toEqual(['½ Onion small', 'As needed Salt', 'Dressing', '1 tsp Honey', 'Make the dressing']);
   });
 
   it('should show its slime and total time', () => {

@@ -33,14 +33,16 @@ export class IngredientForm {
     {
       title: 'Stays in the ingredient list, with these words in place of an amount',
       entries: [
-        { example: 'oil, as needed', meaning: 'Use as much as you need' },
         { example: 'butter, to cook with', meaning: 'Only for the pan' },
         { example: 'parsley, to garnish', meaning: 'Added on top at the end' },
       ],
     },
     {
       title: 'Shown separately, below the list',
-      entries: [{ example: 'salt, to taste', meaning: 'Goes on a "To taste" line with any others' }],
+      entries: [
+        { example: 'salt, to taste', meaning: 'Goes on an "As needed" line with any others' },
+        { example: 'flour, as needed', meaning: 'Does the same as "to taste"' },
+      ],
     },
     {
       title: 'Shown at the end, under a "To serve" heading',
