@@ -28,10 +28,10 @@
   position: relative;
 }
 
-app-effort-sticker {
-  top: -12px;
-  right: -8px;
-  width: 96px;
+app-effort-badge {
+  top: -16px;
+  right: -6px;
+  width: 84px;
 }
 
 .recipe-image {

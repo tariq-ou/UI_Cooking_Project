@@ -6,13 +6,13 @@ import { formatMinutes } from '../../utils/time-and-effort';
 import { recipePhotoUrl } from '../../utils/tools';
 import { BallRating } from '../ball-rating/ball-rating';
 import { CategoryIcon } from '../category-icon/category-icon';
-import { EffortSticker } from '../effort-sticker/effort-sticker';
+import { EffortBadge } from '../effort-badge/effort-badge';
 
 /** A titled row of recipe cards that scrolls sideways. */
 @Component({
   standalone: true,
   selector: 'app-recipe-row',
-  imports: [RouterLink, BallRating, CategoryIcon, EffortSticker],
+  imports: [RouterLink, BallRating, CategoryIcon, EffortBadge],
   templateUrl: './recipe-row.html',
   styleUrl: './recipe-row.css',
   host: { '(window:resize)': 'updateArrows()' },

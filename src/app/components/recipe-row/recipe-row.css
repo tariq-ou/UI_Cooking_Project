@@ -71,10 +71,10 @@ h2 small {
   --start: 0px;
   --end: 0px;
   display: flex;
-  gap: 1.2rem;
+  gap: 1.4rem;
   margin: 0 -14px;
-  /* Room for the shadows and the focus outline */
-  padding: 8px 14px 22px;
+  /* Room for the badges, the shadows and the focus outline */
+  padding: 18px 14px 22px;
   overflow-x: auto;
   /* As wide as the fades, so a card never stops underneath one */
   scroll-padding: 0 110px 0 60px;

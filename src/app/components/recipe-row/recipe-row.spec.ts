@@ -41,7 +41,7 @@ describe('RecipeRow', () => {
     expect(cards.map(card => card.querySelectorAll('app-ball-rating img').length)).toEqual([0, 4]);
     expect(cards.map(card => card.querySelector('.categories')?.textContent)).toEqual([undefined, 'Main · Chicken']);
     expect(cards.map(card => card.querySelector('.time')?.textContent)).toEqual([undefined, '4 h']);
-    expect(cards.map(card => card.querySelector<HTMLImageElement>('app-effort-sticker img')?.alt)).toEqual([undefined, 'Little work']);
+    expect(cards.map(card => card.querySelector<HTMLImageElement>('app-effort-badge img')?.alt)).toEqual([undefined, 'Little work']);
     expect(cards[0].getAttribute('href')).toBe('/recipes/7');
     expect(row().querySelector('input'), 'ratings are not changed here').toBeNull();
   });

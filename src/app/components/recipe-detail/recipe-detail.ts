@@ -9,7 +9,7 @@ import { formatMinutes } from '../../utils/time-and-effort';
 import {recipePhotoUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
-import {EffortSticker} from '../effort-sticker/effort-sticker';
+import {EffortBadge} from '../effort-badge/effort-badge';
 import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
 import {IngredientSection, toIngredientSections, toShoppingList} from '../../utils/ingredient-list';
@@ -21,7 +21,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './recipe-detail.html',
   styleUrls: ['./recipe-detail.css'],
   standalone: true,
-  imports: [CommonModule, RouterLink, BallRating, EffortSticker]
+  imports: [CommonModule, RouterLink, BallRating, EffortBadge]
 })
 
 export class RecipeDetail implements OnInit {

@@ -17,7 +17,7 @@
       <a #card class="card" [routerLink]="['/recipes', recipe.id]" (focus)="showWhole(card)">
         <span class="photo"><img [src]="recipePhotoUrl(recipe)" alt="" /></span>
         <h3>{{ recipe.name }}</h3>
-        <app-effort-sticker [value]="recipe.effort" />
+        <app-effort-badge [value]="recipe.effort" />
         @if (formatMinutes(recipe.totalMinutes); as time) {
           <p class="time">{{ time }}</p>
         }
