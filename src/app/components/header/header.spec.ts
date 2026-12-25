@@ -26,6 +26,16 @@ describe('Header', () => {
     expect(link('Recipes').getAttribute('href')).toBe('/recipes');
   });
 
+  it('should open the form for a new recipe', async () => {
+    const add = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Add Recipe"]')!;
+    add.click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/add-recipe');
+    expect(add.getAttribute('aria-current')).toBe('page');
+    expect(link('Recipes').getAttribute('aria-current')).toBeNull();
+  });
+
   it('should mark Recipes while on the recipes page, filtered or not', async () => {
     expect(link('Recipes').getAttribute('aria-current')).toBeNull();
 

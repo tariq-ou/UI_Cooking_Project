@@ -81,6 +81,7 @@ describe('the app on a phone', () => {
     await open('/recipes/7');
     await noAnswer();
 
+    expect(page().querySelector<HTMLButtonElement>('header [aria-label="Add Recipe"]')!.disabled).toBe(true);
     expect(page().querySelector('.ingredient-list')?.textContent).toContain('Onion');
     expect(notice()).toMatch(/^Can't reach your Mac\. These recipes were saved on .*You can read them, but not change them\. Try again$/);
     expect(['Edit', 'Delete', 'Export', 'Import'].map(name => button(name).disabled)).toEqual([true, true, true, true]);

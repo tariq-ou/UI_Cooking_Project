@@ -98,11 +98,23 @@
     padding: 0 1rem;
   }
 
-  .name {
+  .name,
+  .more {
     display: none;
   }
 
   .header-btn {
-    padding: 0 0.6rem;
+    padding: 0 0.5rem;
+  }
+}
+
+/* The narrowest phones, or a zoomed display */
+@media (max-width: 350px) {
+  .header-actions {
+    gap: 0;
+  }
+
+  .header-btn {
+    padding: 0 0.25rem;
   }
 }
