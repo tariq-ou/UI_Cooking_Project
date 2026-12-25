@@ -3,7 +3,7 @@ export const ON_THE_MENU = 'On the menu';
 
 /** The choices a recipe can be sorted by. The API keeps the same lists in RecipeCategories.cs, so change both together. */
 export const RECIPE_TYPES = [
-  ON_THE_MENU, 'Main', 'Breakfast & lunch', 'Side', 'Starter & snack', 'Salad', 'Soup', 'Noodles', 'Bread', 'Dessert & baking'
+  ON_THE_MENU, 'Main', 'Breakfast & lunch', 'Side', 'Starter & snack', 'Salad', 'Soup', 'Pasta', 'Noodles', 'Bread', 'Dessert & baking'
 ];
 
 export const MADE_WITH = ['Chicken', 'Beef', 'Lamb', 'Pork', 'Fish & seafood', 'Vegetarian'];
