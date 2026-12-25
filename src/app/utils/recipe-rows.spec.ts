@@ -16,6 +16,11 @@ describe('toRows', () => {
     expect(summary([], [...RECIPES.slice(2, 4), recipe('Ramen', ['On the menu'])])).toEqual(['On the menu: Ramen', 'Mains: Stew', 'Bread: Loaf']);
   });
 
+  it('should put noodles between the soups and the bread', () => {
+    expect(summary([], [recipe('Loaf', ['Bread']), recipe('Udon', ['Noodles']), recipe('Broth', ['Soup'])]))
+      .toEqual(['Soups: Broth', 'Noodles: Udon', 'Bread: Loaf']);
+  });
+
   it('should only make rows for the chosen types', () => {
     expect(summary(['Main', 'Salad'], RECIPES.slice(1, 4))).toEqual(['Mains: Broth, Stew']);
   });
