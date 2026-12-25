@@ -19,6 +19,8 @@ export interface CreateRecipe {
   totalMinutes?: number | null;
   /** 1 to 3, for how much work it is. Null or missing means not chosen. */
   effort?: number | null;
+  /** The web page it came from. */
+  sourceUrl?: string | null;
   types?: string[];
   madeWith?: string[];
 }

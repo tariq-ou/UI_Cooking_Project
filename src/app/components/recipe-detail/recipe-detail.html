@@ -30,6 +30,9 @@
         <strong>Total time:</strong> {{ time }}
       </p>
       <p *ngIf="categories.length" class="recipe-categories">{{ categories.join(' · ') }}</p>
+      <p *ngIf="websiteName(recipe.sourceUrl) as website" class="recipe-source">
+        From <a [href]="recipe.sourceUrl" target="_blank" rel="noopener noreferrer">{{ website }}</a>
+      </p>
 
       <app-ball-rating [rating]="rating()" [editable]="!saved.readOnly()" (rated)="rate($event)" />
       <p *ngIf="ratingError()" class="rating-error" role="alert">{{ ratingError() }}</p>

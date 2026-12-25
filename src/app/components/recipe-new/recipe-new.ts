@@ -14,6 +14,7 @@ import { IRecipeService } from '../../services/interface/recipe.service.interfac
 import { ChangeDetectorRef } from '@angular/core';
 import {recipePhotoUrl} from '../../utils/tools';
 import { EFFORTS, readPrintedTime, toMinutes } from '../../utils/time-and-effort';
+import { toWebsite } from '../../utils/website';
 import {saveErrorMessage} from '../../utils/save-error';
 import { PhotoViewer } from '../photo-viewer/photo-viewer';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
@@ -46,6 +47,7 @@ export class RecipeNew implements OnInit {
     rating: null,
     totalMinutes: null,
     effort: null,
+    sourceUrl: null,
     types: [],
     madeWith: []
   };
@@ -126,6 +128,7 @@ export class RecipeNew implements OnInit {
         this.recipeAdd.rating = recipe.rating ?? null;
         this.showTime(recipe.totalMinutes);
         this.recipeAdd.effort = recipe.effort ?? null;
+        this.recipeAdd.sourceUrl = recipe.sourceUrl ?? null;
         this.recipeAdd.types = recipe.types ?? [];
         this.recipeAdd.madeWith = recipe.madeWith ?? [];
 
@@ -277,6 +280,7 @@ export class RecipeNew implements OnInit {
     }
 
     this.recipeAdd.totalMinutes = toMinutes(this.hours, this.minutes);
+    this.recipeAdd.sourceUrl = toWebsite(this.recipeAdd.sourceUrl);
     this.saving.set(true);
     this.saveError.set(null);
 

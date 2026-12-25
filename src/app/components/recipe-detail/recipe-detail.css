@@ -58,6 +58,16 @@ app-effort-badge {
   color: var(--ink-soft);
 }
 
+.recipe-source {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.recipe-source a {
+  color: inherit;
+}
+
 app-ball-rating {
   display: block;
   margin-top: 0.8rem;

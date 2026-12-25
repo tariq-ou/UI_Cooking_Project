@@ -7,6 +7,7 @@ import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
 import { formatMinutes } from '../../utils/time-and-effort';
 import {recipePhotoUrl} from '../../utils/tools';
+import { websiteName } from '../../utils/website';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
 import {EffortBadge} from '../effort-badge/effort-badge';
@@ -193,4 +194,5 @@ export class RecipeDetail implements OnInit {
 
   protected readonly recipePhotoUrl = recipePhotoUrl;
   protected readonly formatMinutes = formatMinutes;
+  protected readonly websiteName = websiteName;
 }

@@ -85,6 +85,11 @@
   </app-steps-form>
 
   <div class="form-group">
+    <label for="website">Website <small>If it came from one. You can leave it empty.</small></label>
+    <input id="website" [(ngModel)]="recipeAdd.sourceUrl" name="website" inputmode="url" autocapitalize="off" autocomplete="off" />
+  </div>
+
+  <div class="form-group">
     <label for="image">Recipe Image</label>
     <input id="image" type="file" accept=".jpg,.jpeg,.png,.heic,.heif,.webp" (change)="onImageSelected($event)" />
   </div>

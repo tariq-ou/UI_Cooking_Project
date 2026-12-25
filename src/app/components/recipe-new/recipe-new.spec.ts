@@ -53,7 +53,7 @@ describe('RecipeNew', () => {
       http = TestBed.inject(HttpTestingController);
       component.ngOnInit();
       http.expectOne(r => r.url.endsWith('/7/recipeid'))
-        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3, types: ['Soup'], madeWith: ['Lamb', 'Pork'], totalMinutes: 105, effort: 2 });
+        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3, types: ['Soup'], madeWith: ['Lamb', 'Pork'], totalMinutes: 105, effort: 2, sourceUrl: 'https://example.com/soup' });
       await fixture.whenStable();
     });
 
@@ -125,6 +125,19 @@ describe('RecipeNew', () => {
       await fixture.whenStable();
       const saved = savedForm();
       expect([saved.get('TotalMinutes'), saved.get('Effort')]).toEqual([null, null]);
+    });
+
+    it('should keep, change and clear the website', async () => {
+      const save = async (typed?: string) => {
+        if (typed !== undefined) type('website', typed);
+        await fixture.whenStable();
+        component.saving.set(false);
+        await fixture.whenStable();
+        return savedForm().get('SourceUrl');
+      };
+      expect(await save()).toBe('https://example.com/soup');
+      expect(await save('example.org/stew')).toBe('https://example.org/stew');
+      expect(await save('')).toBeNull();
     });
 
     it('should not save a time below zero', async () => {

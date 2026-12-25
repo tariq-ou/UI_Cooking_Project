@@ -1,0 +1,22 @@
+import { toWebsite, websiteName } from './website';
+
+it.each([
+  ['https://example.com/soup', 'https://example.com/soup'],
+  [' www.example.com/soup ', 'https://www.example.com/soup'],
+  ['example.com:8080/soup', 'https://example.com:8080/soup'],
+  ['javascript:alert(1)', 'javascript:alert(1)'],
+  ['  ', null],
+  [null, null],
+])('should turn "%s" into %s', (typed, website) => {
+  expect(toWebsite(typed)).toBe(website);
+});
+
+it.each([
+  ['https://www.example.com/soup?a=1', 'example.com'],
+  ['http://food.example.com', 'food.example.com'],
+  ['javascript:alert(1)', null],
+  ['https://', null],
+  [undefined, null],
+])('should name the website of "%s" as %s', (address, name) => {
+  expect(websiteName(address)).toBe(name);
+});

@@ -32,7 +32,8 @@ input {
   background: var(--page);
 }
 
-.field-label small {
+.field-label small,
+label small {
   font-weight: 500;
   color: var(--ink-soft);
 }

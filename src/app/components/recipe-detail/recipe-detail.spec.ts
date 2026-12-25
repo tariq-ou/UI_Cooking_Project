@@ -27,7 +27,7 @@ describe('RecipeDetail', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(request => request.url.endsWith('/7/recipeid'))
       .flush({
-        id: 7, name: 'Soup', servings: 2, rating: 2, totalMinutes: 105, effort: 3, types: ['Main', 'Soup'], madeWith: ['Vegetarian'],
+        id: 7, name: 'Soup', servings: 2, rating: 2, totalMinutes: 105, effort: 3, sourceUrl: 'https://www.example.com/soup', types: ['Main', 'Soup'], madeWith: ['Vegetarian'],
         steps: ['heat oil', 'Make the dressing----', 'Mix:', '•\thoney'],
         ingredients: [
           { name: 'salt', amount: 1, unit: 'toTaste' },
@@ -54,6 +54,16 @@ describe('RecipeDetail', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector<HTMLImageElement>('app-effort-badge img')?.alt).toBe('A lot of work');
     expect(page.querySelector('.recipe-content')?.textContent).toContain('Total time: 1 h 45 min');
+  });
+
+  it('should link to the web page it came from', async () => {
+    const link = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.recipe-source a');
+    expect([link()?.textContent, link()?.href]).toEqual(['example.com', 'https://www.example.com/soup']);
+
+    component.recipe!.sourceUrl = null;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(link()).toBeNull();
   });
 
   it('should show its categories', () => {
