@@ -224,13 +224,14 @@ describe('IngredientForm', () => {
     });
 
     it('should show each example where the key says the recipe page does', async () => {
-      const [inList, separate, headings] = component.key.map(group => group.entries.map(entry => entry.example));
-      await paste([...inList, ...separate, ...headings].join('\n'));
-      const [section, next] = toIngredientSections(component.ingredients);
+      const [inList, separate, toServe, headings] = component.key.map(group => group.entries.map(entry => entry.example));
+      await paste([...inList, ...separate, ...toServe, ...headings].join('\n'));
+      const [section, next, last] = toIngredientSections(component.ingredients);
 
       expect(section.lines.map(line => `${line.name}, ${line.amount}`.toLowerCase())).toEqual(inList);
       expect(section.toTaste.map(name => `${name}, to taste`.toLowerCase())).toEqual(separate);
       expect(`${next.title}:`).toBe(headings[0]);
+      expect(last.lines.map(line => `${line.name}, ${last.title}`.toLowerCase())).toEqual(toServe);
     });
 
     it('should tell the parent form about the new rows', async () => {

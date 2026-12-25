@@ -35,7 +35,6 @@ export class IngredientForm {
       entries: [
         { example: 'oil, as needed', meaning: 'Use as much as you need' },
         { example: 'butter, to cook with', meaning: 'Only for the pan' },
-        { example: 'rice, to serve', meaning: 'Something to eat it with' },
         { example: 'parsley, to garnish', meaning: 'Added on top at the end' },
       ],
     },
@@ -44,8 +43,16 @@ export class IngredientForm {
       entries: [{ example: 'salt, to taste', meaning: 'Goes on a "To taste" line with any others' }],
     },
     {
-      title: 'Starts a new section',
-      entries: [{ example: 'Dressing:', meaning: 'A heading for everything below it, until the next one. Also works as the name in a row' }],
+      title: 'Shown at the end, under a "To serve" heading',
+      entries: [{ example: 'rice, to serve', meaning: 'Something to eat it with' }],
+    },
+    {
+      title: 'Makes your own heading',
+      entries: [{
+        example: 'Dressing:',
+        meaning: 'Use any words you like and end with ":", such as "For the sauce:" or "Topping:". ' +
+          'Everything below goes under it, until the next heading. Also works as the name in a row.',
+      }],
     },
   ];
 

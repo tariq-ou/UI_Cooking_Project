@@ -30,7 +30,10 @@ const UNIT_WORDS: Record<string, string> = {
 };
 
 /** Units that need no number: "to garnish", not "1 to garnish". */
-const WITHOUT_AMOUNT = ['to taste', 'to serve', 'to cook with', 'to garnish', 'as needed', 'as you wish'];
+const WITHOUT_AMOUNT = ['to taste', 'to cook with', 'to garnish', 'as needed', 'as you wish'];
+
+/** How "300g rice, to serve" is saved, as its unit is taken by the amount. */
+const MEASURED_TO_SERVE = /,\s*to serve$/i;
 
 /** Units that mark a row as a section name, such as "Dressing", when its amount is 0. */
 const SECTION_UNITS = ['subcategory', 'step'];
@@ -38,6 +41,7 @@ const SECTION_UNITS = ['subcategory', 'step'];
 /** Arranges saved ingredients for reading. Wording it doesn't recognise is shown as it was saved. */
 export function toIngredientSections(ingredients: Ingredient[]): IngredientSection[] {
   const sections: IngredientSection[] = [];
+  const toServe: IngredientLine[] = [];
 
   for (const ingredient of ingredients) {
     const name = capitalise(ingredient.name.trim());
@@ -46,6 +50,17 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
     if (isSectionName(ingredient)) {
       const title = name.replace(/[\s-]+$/, '') || name;
       sections.push({ title: withNote(title, note), lines: [], toTaste: [] });
+      continue;
+    }
+
+    if (unit === 'to serve') {
+      const amount = [0, 1].includes(ingredient.amount) ? 'as needed' : formatAmount(ingredient.amount);
+      toServe.push({ amount, name, note });
+      continue;
+    }
+    if (MEASURED_TO_SERVE.test(name)) {
+      const amount = `${formatAmount(ingredient.amount)} ${unit}`.trim();
+      toServe.push({ amount, name: name.replace(MEASURED_TO_SERVE, ''), note });
       continue;
     }
 
@@ -62,6 +77,11 @@ export function toIngredientSections(ingredients: Ingredient[]): IngredientSecti
     }
   }
 
+  if (toServe.length > 0) {
+    const own = sections.find(section => section.title.toLowerCase() === 'to serve');
+    if (own) own.lines.push(...toServe);
+    else sections.push({ title: 'To serve', lines: toServe, toTaste: [] });
+  }
   return sections;
 }
 

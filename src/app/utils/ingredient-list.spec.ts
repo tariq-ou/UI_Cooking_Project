@@ -19,7 +19,6 @@ describe('toIngredientSections', () => {
     ['parsley', 1, 'LargeBunch', '1 large bunch', 'Parsley', ''],
     ['butter', 1, 'toCookWith', 'to cook with', 'Butter', ''],
     ['parsley', 1, 'toGarnish', 'to garnish', 'Parsley', ''],
-    ['rice', 1, 'to serve', 'to serve', 'Rice', ''],
     ['pasta', 1, 'asYouWIsh', 'as you wish', 'Pasta', ''],
     ['noodles', 1, 'as needed', 'as needed', 'Noodles', ''],
     ['tomatoes', 200, 'grams (3 (or 4) tomatoes)', '200 grams (3 (or 4) tomatoes)', 'Tomatoes', ''],
@@ -48,6 +47,34 @@ describe('toIngredientSections', () => {
     expect(section.toTaste).toEqual(
       ['Spice 0', 'Spice 1', 'Spice 2', 'Spice 3', 'Spice 4', 'Spice 5', 'Spice 6', 'Spice 7', 'Salt (go easy)']);
     expect(section.lines.map(line => line.name)).toEqual(['Onion']);
+  });
+
+  it('should put everything to serve under its own heading, at the end', () => {
+    const sections = toIngredientSections([
+      ingredient('rice', 1, 'toServe'),
+      ingredient('mince', 750, 'grams'),
+      ingredient('lemons, to serve', 2, 'count'),
+      ingredient('Sauce', 0, 'SubCategory'),
+      ingredient('rolls', 4, 'to serve (warm)'),
+      ingredient('stock', 1, 'cup'),
+    ]);
+
+    expect(sections.map(section => section.title)).toEqual(['', 'Sauce', 'To serve']);
+    expect(sections[2].lines).toEqual([
+      { amount: 'as needed', name: 'Rice', note: '' },
+      { amount: '2', name: 'Lemons', note: '' },
+      { amount: '4', name: 'Rolls', note: 'warm' },
+    ]);
+  });
+
+  it('should use the "To serve" heading a recipe already has', () => {
+    const sections = toIngredientSections([
+      ingredient('TO SERVE', 0, 'SubCategory'),
+      ingredient('chapatis', 1, 'as needed'),
+      ingredient('rice', 1, 'to serve'),
+    ]);
+
+    expect(sections.map(section => [section.title, section.lines.map(line => line.name)])).toEqual([['TO SERVE', ['Chapatis', 'Rice']]]);
   });
 
   it('should turn section names into headings and keep each ingredient in its section', () => {
