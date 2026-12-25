@@ -25,6 +25,8 @@ it.each([
   ['https://www.example.com/soup/?utm_source=x#steps', 'http://example.com/Soup', true],
   ['https://example.com/soup', 'https://example.com/stew', false],
   ['https://example.com/soup', 'https://example.org/soup', false],
+  ['https://example.com/recipe?id=1&fbclid=x', 'https://example.com/recipe?id=1', true],
+  ['https://example.com/recipe?id=1', 'https://example.com/recipe?id=2', false],
   [null, null, false],
 ])('should compare the pages "%s" and "%s"', (one, other, same) => {
   expect(isSamePage(one, other)).toBe(same);

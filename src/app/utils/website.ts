@@ -19,5 +19,10 @@ export function isSamePage(one: string | null | undefined, other: string | null 
 
 function pageOf(address: string | null | undefined): string | null {
   const name = websiteName(address);
-  return name && (name + new URL(address!).pathname.replace(/\/$/, '')).toLowerCase();
+  if (!name) return null;
+  const { pathname, searchParams } = new URL(address!);
+  const added = [...searchParams.keys()].filter(key => /^(utm_.*|fbclid|gclid|igshid|from|ref|share)$/i.test(key));
+  added.forEach(key => searchParams.delete(key));
+  searchParams.sort();
+  return `${name}${pathname.replace(/\/$/, '')}?${searchParams}`.toLowerCase();
 }

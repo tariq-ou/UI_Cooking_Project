@@ -115,7 +115,7 @@ describe('adding a recipe from a link', () => {
     expect(box('.address').value).toBe(LINK);
 
     await type('app-recipe-link textarea', 'Soup\n2 eggs');
-    button('Fill in from a link')!.click();
+    button('Fill in from the text')!.click();
     list().flush([]);
     const request = sent();
     expect(request.request.body).toEqual({ url: LINK, text: 'Soup\n2 eggs' });
@@ -125,9 +125,26 @@ describe('adding a recipe from a link', () => {
     expect(box('#website').value).toBe(LINK);
   });
 
+  it('should not use text from another page that could not be read', async () => {
+    await type('app-recipe-link textarea', 'Stew');
+    await type('.address', 'https://example.com/stew');
+    button('Fill in from the text')!.click();
+    list().flush([]);
+    sent().flush({ detail: 'Too slow.' }, { status: 422, statusText: 'Error' });
+    await fixture.whenStable();
+    expect(reader().querySelector('details')!.open).toBe(true);
+
+    await type('.address', LINK);
+    button('Fill in from the text')!.click();
+    list().flush([]);
+    const request = sent();
+    expect(request.request.body).toEqual({ url: LINK, text: '' });
+    request.flush(SOUP);
+  });
+
   it('should read pasted text without a link', async () => {
     await type('app-recipe-link textarea', 'Soup');
-    button('Fill in from a link')!.click();
+    button('Fill in from the text')!.click();
     sent().flush(SOUP);
     await fixture.whenStable();
     expect(notes()).toEqual(['Filled in from your text. Check it before you save.']);

@@ -14,8 +14,8 @@
       [value]="link()"
       (input)="link.set(address.value)"
       (keydown.enter)="read($event)" />
-    <button type="button" class="btn" [disabled]="disabled() || !(link().trim() || text().trim())" (click)="read()">Fill in from a link</button>
-    <details>
+    <button type="button" class="btn" [disabled]="disabled() || !(link().trim() || text().trim())" (click)="read()">{{ text().trim() ? 'Fill in from the text' : 'Fill in from a link' }}</button>
+    <details [open]="!!text()">
       <summary>Website won't open? Paste its text</summary>
       <textarea
         #words

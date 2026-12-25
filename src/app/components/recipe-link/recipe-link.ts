@@ -34,6 +34,7 @@ export class RecipeLink {
   /** The name of a saved recipe from the same page. */
   protected alreadyAdded = signal<string | null>(null);
   private requests = new Subscription();
+  private lastTry: { url: string | null; text: string } | null = null;
 
   protected readonly websiteName = websiteName;
 
@@ -45,6 +46,7 @@ export class RecipeLink {
     // Enter would otherwise save the recipe.
     event?.preventDefault();
     const url = toWebsite(this.link());
+    if (this.isForAnotherPage(url)) this.text.set('');
     const text = this.text().trim();
     if (this.disabled() || this.reading() || (!url && !text)) return;
 
@@ -53,6 +55,7 @@ export class RecipeLink {
     this.alreadyAdded.set(null);
     this.reading.set(true);
     this.requests = new Subscription();
+    this.lastTry = { url, text };
     if (url) this.lookFor(url);
     this.requests.add(this.api.readRecipePage(url, text).pipe(finalize(() => this.reading.set(false))).subscribe({
       next: recipe => {
@@ -70,6 +73,12 @@ export class RecipeLink {
 
   protected cancel() {
     this.requests.unsubscribe();
+  }
+
+  /** Text left from a page that could not be read would otherwise be used instead of the new link. */
+  private isForAnotherPage(url: string | null): boolean {
+    const last = this.lastTry;
+    return !!url && !!last?.url && !!last.text && last.text === this.text().trim() && !isSamePage(url, last.url);
   }
 
   private lookFor(url: string) {
