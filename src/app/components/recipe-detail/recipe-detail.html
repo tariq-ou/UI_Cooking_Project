@@ -12,8 +12,7 @@
 
   <div class="recipe-flex">
     <img
-      *ngIf="recipe.imagePath"
-      [src]="buildImageUrl(recipe.imagePath)"
+      [src]="recipePhotoUrl(recipe)"
       [alt]="recipe.name"
       class="recipe-image"
     />

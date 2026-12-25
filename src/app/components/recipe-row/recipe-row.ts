@@ -2,7 +2,7 @@ import { afterRenderEffect, Component, computed, ElementRef, inject, input, sign
 import { RouterLink } from '@angular/router';
 import { Recipe } from '../../models/recipe.models';
 import { RecipeListAddress } from '../../services/recipe-list-address';
-import { buildImageUrl } from '../../utils/tools';
+import { recipePhotoUrl } from '../../utils/tools';
 import { BallRating } from '../ball-rating/ball-rating';
 import { CategoryIcon } from '../category-icon/category-icon';
 
@@ -76,5 +76,5 @@ export class RecipeRow {
     return [...recipe.types ?? [], ...recipe.madeWith ?? []].join(' · ');
   }
 
-  protected readonly buildImageUrl = buildImageUrl;
+  protected readonly recipePhotoUrl = recipePhotoUrl;
 }

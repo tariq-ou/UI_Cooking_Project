@@ -2,7 +2,7 @@ import { effect, inject, Injectable } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
 
-import { buildImageUrl } from '../utils/tools';
+import { buildImageUrl, hasPhoto } from '../utils/tools';
 import { SavedRecipes } from './saved-recipes';
 
 /** Runs when the app opens on a phone. Starts src/offline/sw.js, which keeps the pages and photos there. */
@@ -20,7 +20,7 @@ export class OfflineApp {
     const started = this.start().catch(error => console.error('The app could not be saved on this phone:', error));
     effect(() => {
       const recipes = this.saved.copy()?.recipes;
-      if (recipes) started.then(() => this.savePhotos(recipes.map(recipe => recipe.imagePath)));
+      if (recipes) started.then(() => this.savePhotos(recipes.filter(hasPhoto).map(recipe => recipe.imagePath!)));
     });
   }
 
@@ -50,9 +50,9 @@ export class OfflineApp {
       .subscribe(event => location.assign(event.url));
   }
 
-  private async savePhotos(paths: (string | undefined)[]) {
+  private async savePhotos(paths: string[]) {
     const balls = [1, 2, 3, 4, 5].map(ball => `/rating/${ball}.webp`);
-    const photos = [...new Set([undefined, ...balls, ...paths].map(buildImageUrl))];
+    const photos = [...new Set([...balls, ...paths].map(buildImageUrl))];
     const registration = await navigator.serviceWorker.ready;
     registration.active?.postMessage({ photos });
   }

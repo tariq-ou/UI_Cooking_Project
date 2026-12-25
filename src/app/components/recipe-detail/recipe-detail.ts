@@ -5,7 +5,7 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
-import {buildImageUrl} from '../../utils/tools';
+import {recipePhotoUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
 import {SavedRecipes} from '../../services/saved-recipes';
@@ -189,5 +189,5 @@ export class RecipeDetail implements OnInit {
     }
   }
 
-  protected readonly buildImageUrl = buildImageUrl;
+  protected readonly recipePhotoUrl = recipePhotoUrl;
 }

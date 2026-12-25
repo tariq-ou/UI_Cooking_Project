@@ -24,11 +24,6 @@
   gap: 2rem;
 }
 
-/* Without a photo, the recipe takes the whole width */
-.recipe-content:only-child {
-  grid-column: 1 / -1;
-}
-
 .recipe-image {
   box-sizing: border-box;
   width: 100%;

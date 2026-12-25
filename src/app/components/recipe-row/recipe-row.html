@@ -15,7 +15,7 @@
   <div #strip class="strip" [class.fade-start]="canGoBack()" [class.fade-end]="canGoOn()" (scroll)="scrolled()">
     @for (recipe of recipes(); track recipe.id) {
       <a #card class="card" [routerLink]="['/recipes', recipe.id]" (focus)="showWhole(card)">
-        <span class="photo"><img [src]="buildImageUrl(recipe.imagePath)" alt="" /></span>
+        <span class="photo"><img [src]="recipePhotoUrl(recipe)" alt="" /></span>
         <h3>{{ recipe.name }}</h3>
         <app-ball-rating class="rating" [rating]="recipe.rating" />
         @if (categories(recipe)) {

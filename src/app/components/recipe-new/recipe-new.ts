@@ -12,7 +12,7 @@ import {CreateRecipe, ReadRecipe, Recipe} from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi'; // your implementation
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
 import { ChangeDetectorRef } from '@angular/core';
-import {buildImageUrl} from '../../utils/tools';
+import {recipePhotoUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import { PhotoViewer } from '../photo-viewer/photo-viewer';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
@@ -109,7 +109,7 @@ export class RecipeNew implements OnInit {
         // }
 
         if (this.recipeAdd.imagePath) {
-          this.previewUrl = buildImageUrl(this.recipeAdd.imagePath);
+          this.previewUrl = recipePhotoUrl(recipe);
         }
 
 
