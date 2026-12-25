@@ -2,7 +2,7 @@ import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { toIngredientSections } from '../../../utils/ingredient-list';
+import { needsNoAmount, toIngredientSections } from '../../../utils/ingredient-list';
 import { IngredientForm } from './ingredient-form';
 
 describe('IngredientForm', () => {
@@ -183,6 +183,57 @@ describe('IngredientForm', () => {
 
       expect(boxes().length).toBe(3);
       expect(component.ingredients).toEqual([{ name, amount, unit }]);
+    });
+  });
+
+  describe('picking a unit', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const values = () => [...page().querySelectorAll<HTMLInputElement>('.ingredient-row input')].map(box => box.value);
+    const select = () => page().querySelector('select')!;
+
+    async function pick(unit: string) {
+      select().value = unit;
+      select().dispatchEvent(new Event('input', { bubbles: true }));
+      select().dispatchEvent(new Event('change', { bubbles: true }));
+      await fixture.whenStable();
+    }
+
+    it('should replace the unit read from a photo, and count as checked', async () => {
+      component.addRead([{ text: 'salt and pepper', heading: false, unclear: true }]);
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      expect(values()).toEqual(['salt and pepper', '1', 'as needed']);
+
+      await pick('to taste');
+      expect(values()).toEqual(['salt and pepper', '1', 'to taste']);
+      expect(component.ingredients[0].unit).toBe('to taste');
+      expect(page().querySelector('.unclear')).toBeNull();
+      expect(select().value).toBe('');
+    });
+
+    it('should keep the amount and a note in brackets', async () => {
+      fixture.componentRef.setInput('ingredients', [{ name: 'oil', amount: 4, unit: 'tbsp (60ml)' }]);
+      await fixture.whenStable();
+      await pick('tsp');
+      expect(values()).toEqual(['oil', '4', 'tsp (60ml)']);
+    });
+
+    it('should accept an empty amount straight away when the unit is enough', async () => {
+      fixture.componentRef.setInput('ingredients', [{ name: 'salt', amount: NaN, unit: '' }]);
+      await fixture.whenStable();
+      expect(page().querySelector('.amount-error')).not.toBeNull();
+      await pick('to taste');
+      expect(page().querySelector('.amount-error')).toBeNull();
+      expect(values()).toEqual(['salt', '', 'to taste']);
+
+      await pick('grams');
+      expect(page().querySelector('.amount-error')).not.toBeNull();
+    });
+
+    it('should list units where they belong', () => {
+      const [without, withAmount] = component.unitChoices;
+      expect(without.units.every(needsNoAmount)).toBe(true);
+      expect(withAmount.units.some(needsNoAmount)).toBe(false);
     });
   });
 

@@ -121,6 +121,35 @@ textarea {
   min-height: 44px;
 }
 
+.unit {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.unit input {
+  padding-right: 2.1rem;
+}
+
+/* Only its arrow shows, inside the end of the unit box */
+.unit select {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.1rem;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%236b5a3a' stroke-width='2'/%3E%3C/svg%3E") center / 0.75rem no-repeat;
+  color: transparent;
+  cursor: pointer;
+}
+
+.unit option,
+.unit optgroup {
+  color: var(--ink);
+}
+
 .ingredient-row input[aria-invalid="true"] {
   border-color: var(--red);
 }
@@ -159,6 +188,20 @@ textarea {
   .ingredient-row {
     gap: 0.4rem;
     margin-bottom: 1.4rem;
+  }
+
+  /* Room for "to cook with" beside the arrow */
+  .ingredient-row input[appAmount] {
+    flex: 0 1 4.4rem;
+  }
+
+  .unit input {
+    padding-left: 0.5rem;
+    padding-right: 1.8rem;
+  }
+
+  .unit select {
+    width: 1.8rem;
   }
 
   .ingredient-row .handle + input {

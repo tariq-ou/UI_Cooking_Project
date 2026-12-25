@@ -59,12 +59,20 @@
       (ngModelChange)="changeAmount(ingredient, $event)"
       name="amount{{i}}" />
 
-    <input
-      type="text"
-      placeholder="Unit"
-      [ngModel]="ingredient.unit"
-      (ngModelChange)="changeUnit(ingredient, $event)"
-      name="unit{{i}}" />
+    <div class="unit">
+      <input
+        type="text"
+        placeholder="Unit"
+        [ngModel]="ingredient.unit"
+        (ngModelChange)="changeUnit(ingredient, $event)"
+        name="unit{{i}}" />
+      <select #choice [attr.aria-label]="'Pick a unit for ' + (ingredient.name || 'this row')" (change)="pickUnit(ingredient, choice)">
+        <option value="" disabled selected hidden></option>
+        <optgroup *ngFor="let group of unitChoices" [label]="group.title">
+          <option *ngFor="let unit of group.units" [value]="unit">{{ unit }}</option>
+        </optgroup>
+      </select>
+    </div>
   </ng-container>
 
   <button type="button" class="btn danger" (click)="removeIngredient(i)">Remove</button>

@@ -56,6 +56,14 @@ export class IngredientForm {
     },
   ];
 
+  readonly unitChoices = [
+    { title: 'No amount needed', units: ['to taste', 'as needed', 'to serve', 'to garnish', 'to cook with', 'as you wish'] },
+    {
+      title: 'With an amount',
+      units: ['count', 'grams', 'kg', 'ml', 'litre', 'litres', 'tsp', 'tbsp', 'cup', 'cups', 'pinch', 'handful', 'large bunch', 'can', 'block'],
+    },
+  ];
+
   /** Text in the paste box that isn't in the list yet. */
   pasted = '';
 
@@ -122,14 +130,8 @@ export class IngredientForm {
     const wasHeading = isSectionName(ingredient);
     const row = event.currentTarget as HTMLElement;
     // Deleting the 0 leaves an amount that can't be read, but there is nothing in it to lose.
-    const amount = row.querySelector<HTMLInputElement>('input[appAmount]');
-    if (amount?.value.trim() === '') {
-      if (TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
-      if (needsNoAmount(ingredient.unit)) {
-        ingredient.amount = 0;
-        this.leftEmpty.add(ingredient);
-      }
-    }
+    if (hasEmptyAmount(row) && TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
+    this.allowEmptyAmount(row, ingredient);
     this.makeHeadings();
     if (wasHeading || !isSectionName(ingredient)) return;
 
@@ -181,6 +183,21 @@ export class IngredientForm {
     if (!needsNoAmount(unit) && this.leftEmpty.delete(ingredient)) ingredient.amount = NaN;
   }
 
+  /** Puts the picked unit in the box, keeping a note such as "(60ml)". */
+  pickUnit(ingredient: Ingredient, choice: HTMLSelectElement) {
+    const notes = ingredient.unit.match(/\([^()]*\)/g) ?? [];
+    this.changeUnit(ingredient, [choice.value, ...notes].join(' '));
+    this.allowEmptyAmount(choice.closest<HTMLElement>('.ingredient-row')!, ingredient);
+    // Back to blank, so that the same unit can be picked again after typing another.
+    choice.selectedIndex = 0;
+  }
+
+  private allowEmptyAmount(row: HTMLElement, ingredient: Ingredient) {
+    if (!hasEmptyAmount(row) || !needsNoAmount(ingredient.unit)) return;
+    ingredient.amount = 0;
+    this.leftEmpty.add(ingredient);
+  }
+
   hasInvalidAmount(ingredient: Ingredient): boolean {
     return Number.isNaN(ingredient.amount);
   }
@@ -191,4 +208,8 @@ export class IngredientForm {
   }
 
   protected readonly isSectionName = isSectionName;
+}
+
+function hasEmptyAmount(row: HTMLElement): boolean {
+  return row.querySelector<HTMLInputElement>('input[appAmount]')?.value.trim() === '';
 }
