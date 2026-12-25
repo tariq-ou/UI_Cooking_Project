@@ -1,5 +1,5 @@
 import { Recipe } from '../models/recipe.models';
-import { RECIPE_TYPES } from './recipe-categories';
+import { ON_THE_MENU, RECIPE_TYPES } from './recipe-categories';
 
 export interface Row {
   heading: string;
@@ -19,10 +19,11 @@ const HEADINGS: Record<string, string> = {
 
 /**
  * One row for each type that has recipes. A recipe with two types is in both rows.
- * When the page is filtered by type, only those types get a row.
+ * When the page is filtered by type, only those types get a row. On the menu alone keeps every row,
+ * to show what kind of dishes they are.
  */
 export function toRows(recipes: Recipe[], chosenTypes: string[]): Row[] {
-  const types = chosenTypes.length ? chosenTypes : RECIPE_TYPES;
+  const types = chosenTypes.some(type => type !== ON_THE_MENU) ? chosenTypes : RECIPE_TYPES;
   const rows: Row[] = [
     ...types.map(type => ({
       heading: HEADINGS[type] ?? type,

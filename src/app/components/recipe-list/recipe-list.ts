@@ -6,7 +6,7 @@ import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { SavedRecipes } from '../../services/saved-recipes';
 import { buildImageUrl } from '../../utils/tools';
-import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
+import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
@@ -46,7 +46,9 @@ export class RecipeListComponent implements OnInit {
   isFiltered = computed(() => this.chosenCount() > 0 || this.filter().name.trim() !== '');
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
 
-  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, icon: value }, { types: [value] })));
+  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, icon: value }, {
+    types: [value, ...this.filter().types.filter(type => value === ON_THE_MENU || type === ON_THE_MENU)],
+  })));
   madeWithChoices = computed(() => MADE_WITH.map(value => this.withCount({ value }, { madeWith: [value] })));
   chosenEfforts = computed(() => this.filter().efforts.map(String));
   effortChoices = computed(() => EFFORTS.map(({ value, image, name }) =>

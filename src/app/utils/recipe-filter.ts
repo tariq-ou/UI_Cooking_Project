@@ -1,9 +1,12 @@
 import { ParamMap, Params } from '@angular/router';
 import { Recipe } from '../models/recipe.models';
-import { MADE_WITH, RECIPE_TYPES } from './recipe-categories';
+import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES } from './recipe-categories';
 import { EFFORTS } from './time-and-effort';
 
-/** Within types, made with or efforts, any choice matches. Across the groups, a recipe must match them all. */
+/**
+ * Within types, made with or efforts, any choice matches. Across the groups, a recipe must match them all.
+ * On the menu counts as a group of its own, so with Main it gives the mains that are on the menu.
+ */
 export interface RecipeFilter {
   name: string;
   types: string[];
@@ -21,7 +24,8 @@ export function filterRecipes(recipes: Recipe[], filter: RecipeFilter): Recipe[]
   const name = filter.name.trim().toLowerCase();
   return recipes.filter(recipe =>
     recipe.name.toLowerCase().includes(name)
-    && matchesAny(recipe.types, filter.types)
+    && (!filter.types.includes(ON_THE_MENU) || !!recipe.types?.includes(ON_THE_MENU))
+    && matchesAny(recipe.types, filter.types.filter(type => type !== ON_THE_MENU))
     && matchesAny(recipe.madeWith, filter.madeWith)
     && (filter.efforts.length === 0 || filter.efforts.includes(recipe.effort ?? 0))
     && (filter.rating === null || (recipe.rating ?? 0) >= filter.rating));

@@ -166,6 +166,32 @@ describe('RecipeListComponent', () => {
     expect(names()).toEqual(['Ramen']);
   });
 
+  it('should keep the other headings for what is on the menu, without the recipes already cooked', async () => {
+    const plain = { servings: 2, ingredients: [], steps: [] };
+    await open('/recipes', request => request.flush([
+      { id: 1, name: 'Stew', ...plain, types: ['On the menu', 'Main'] },
+      { id: 2, name: 'Ramen', ...plain, types: ['On the menu', 'Main', 'Soup'] },
+      { id: 3, name: 'Eggs', ...plain, types: ['Main'] },
+      { id: 4, name: 'Naan', ...plain, types: ['Bread'] },
+    ]));
+    const count = (type: string) => chip(type).querySelector('small')?.textContent;
+
+    await press(chip('On the menu'));
+    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
+    expect(summary()).toBe('2 of 4 recipes');
+    expect([count('Main'), count('Soup'), count('Bread')]).toEqual(['2', '1', '0']);
+
+    await press(chip('Soup'));
+    expect(headings()).toEqual(['On the menu 1', 'Soups 1']);
+    expect([count('On the menu'), count('Main')]).toEqual(['1', '2']);
+
+    await press(chip('Main'));
+    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
+
+    await press(chip('On the menu'));
+    expect(headings()).toEqual(['Mains 3', 'Soups 1']);
+  });
+
   it('should allow one rating at a time, and turn it off when pressed again', async () => {
     await open('/recipes');
 
