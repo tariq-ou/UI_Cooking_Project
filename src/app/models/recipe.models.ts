@@ -18,3 +18,20 @@ export interface CreateRecipe {
   types?: string[];
   madeWith?: string[];
 }
+
+/** A recipe read from photos, to be checked before it is saved. */
+export interface ReadRecipe {
+  name: string;
+  /** As printed, such as "Serves 8–10". */
+  servings: string;
+  ingredients: ReadLine[];
+  steps: ReadLine[];
+  /** The photos as addresses every browser can show. */
+  photos: string[];
+}
+
+export interface ReadLine {
+  text: string;
+  heading: boolean;
+  unclear: boolean;
+}

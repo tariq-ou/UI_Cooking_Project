@@ -62,6 +62,24 @@ textarea {
   color: var(--red);
 }
 
+.step-row.unclear {
+  flex-wrap: wrap;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: var(--warning);
+}
+
+.unclear-note {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .step-row.heading {
   margin-top: 1.2rem;
 }

@@ -95,6 +95,14 @@ textarea {
   font-size: 0.875rem;
 }
 
+.unclear-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
 .amount-error {
   color: var(--red);
 }

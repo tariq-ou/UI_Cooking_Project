@@ -1,0 +1,25 @@
+.photo-reader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.6rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+
+p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--red);
+}

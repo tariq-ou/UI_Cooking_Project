@@ -21,6 +21,8 @@
 </h2>
 
 <form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form page-panel">
+  <app-recipe-photo *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (recipeRead)="fillIn($event)" />
+
   <div class="form-group">
     <label for="name">Recipe Name</label>
     <input id="name" [(ngModel)]="recipeAdd.name" name="name" required />
@@ -28,7 +30,8 @@
 
   <div class="form-group">
     <label for="servings">Servings</label>
-    <input id="servings" [(ngModel)]="recipeAdd.servings" name="servings" type="number" required />
+    <input id="servings" [(ngModel)]="recipeAdd.servings" (ngModelChange)="servingsToCheck.set(null)" name="servings" type="number" required />
+    <p *ngIf="servingsToCheck()" class="check-first servings-note">The page says “{{ servingsToCheck() }}”. Check this number.</p>
   </div>
 
   <div class="form-group">

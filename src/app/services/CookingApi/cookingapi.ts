@@ -1,7 +1,7 @@
 // recipe.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {CreateRecipe, Recipe} from '../../models/recipe.models';
+import {CreateRecipe, ReadRecipe, Recipe} from '../../models/recipe.models';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { IRecipeService } from '../interface/recipe.service.interface';
@@ -89,6 +89,13 @@ export class CookingApi implements IRecipeService {
       `${this.apiUrl}/${id}/updaterecipe`,
       formData
     );
+  }
+
+  /** Reads a written recipe from photos of its pages. Nothing is saved. */
+  readRecipePhotos(photos: File[]): Observable<ReadRecipe> {
+    const formData = new FormData();
+    photos.forEach(photo => formData.append('photos', photo));
+    return this.http.post<ReadRecipe>(`${environment.apiUrl}/api/v1/recipephoto`, formData);
   }
 
   /** Saves only the rating. Null clears it. */

@@ -1,10 +1,11 @@
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {FormsModule } from '@angular/forms';
 import {CommonModule} from '@angular/common';
-import {Ingredient} from '../../../models/recipe.models';
+import {Ingredient, ReadLine} from '../../../models/recipe.models';
 import {AmountInput} from './amount-input';
 import {isSectionName} from '../../../utils/ingredient-list';
 import {parseIngredients} from '../../../utils/ingredient-parser';
+import {hasFraction} from '../../../utils/amounts';
 
 @Component({
   standalone: true,
@@ -35,7 +36,7 @@ export class IngredientForm {
   /** Text in the paste box that isn't in the list yet. */
   pasted = '';
 
-  /** Rows whose text couldn't be fully read, until someone edits them. */
+  /** Rows whose text may have been misread, until someone edits or ticks them. */
   private unclear = new Set<Ingredient>();
 
   /** Moves the pasted lines into the list. Returns whether there were any. */
@@ -50,6 +51,18 @@ export class IngredientForm {
     }
     this.ingredientsChange.emit(this.ingredients);
     return true;
+  }
+
+  /** Adds lines read from a photo. */
+  addRead(lines: ReadLine[]) {
+    for (const line of lines) {
+      const text = line.heading ? line.text.replace(/:?$/, ':') : line.text;
+      for (const { ingredient, unclear } of parseIngredients(text)) {
+        this.ingredients.push(ingredient);
+        if (unclear || line.unclear || hasFraction(line.text)) this.unclear.add(ingredient);
+      }
+    }
+    this.ingredientsChange.emit(this.ingredients);
   }
 
   isUnclear(ingredient: Ingredient): boolean {

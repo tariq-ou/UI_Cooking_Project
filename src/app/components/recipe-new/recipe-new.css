@@ -54,6 +54,10 @@ input[type="file"] {
   background: var(--warning);
 }
 
+.servings-note {
+  margin-top: 0.5rem;
+}
+
 .save-error {
   margin: 1rem 0 0;
   color: var(--red);

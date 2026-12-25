@@ -1,0 +1,24 @@
+<div class="photo-reader">
+  <input
+    #files
+    type="file"
+    aria-label="Photos of the recipe"
+    accept="image/jpeg,image/png,image/heic,image/heif,image/webp"
+    multiple
+    hidden
+    (change)="choose(files)" />
+
+  @if (reading()) {
+    <p class="reading" role="status">Reading your recipe… This usually takes 10 to 20 seconds.</p>
+    <button type="button" class="btn" (click)="cancel()">Cancel</button>
+  } @else {
+    <button type="button" class="btn read-photo" [disabled]="disabled()" (click)="files.click()">Fill in from a photo</button>
+    <p class="hint">
+      Up to {{ mostPhotos }} photos of one written recipe. They are sent to Claude to be read, so keep letters and other papers out of the picture.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</div>

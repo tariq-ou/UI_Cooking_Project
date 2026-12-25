@@ -3,6 +3,8 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {readSteps, StepLine, StepLineType, withoutLooseBullets, writeSteps} from '../../../utils/step-list';
 import {parseSteps} from '../../../utils/step-parser';
+import {hasFraction} from '../../../utils/amounts';
+import {ReadLine} from '../../../models/recipe.models';
 
 @Component({
   standalone: true,
@@ -26,6 +28,9 @@ export class StepsForm implements OnChanges {
 
   private lastSent?: string[];
 
+  /** Lines from a photo that may have been misread, until someone edits or ticks them. */
+  private unclear = new Set<StepLine>();
+
   ngOnChanges() {
     // Our own changes come back through the input. Reading them again would disturb what is being typed.
     if (this.steps !== this.lastSent) this.lines = readSteps(this.steps);
@@ -40,6 +45,24 @@ export class StepsForm implements OnChanges {
     this.lines.push(...parsed);
     this.sendChanges();
     return true;
+  }
+
+  /** Adds lines read from a photo. */
+  addRead(lines: ReadLine[]) {
+    for (const { text, heading, unclear } of lines) {
+      const line: StepLine = { type: heading ? 'heading' : 'step', text };
+      this.lines.push(line);
+      if (unclear || hasFraction(text)) this.unclear.add(line);
+    }
+    this.sendChanges();
+  }
+
+  isUnclear(line: StepLine): boolean {
+    return this.unclear.has(line);
+  }
+
+  markChecked(line: StepLine) {
+    this.unclear.delete(line);
   }
 
   addStep() {

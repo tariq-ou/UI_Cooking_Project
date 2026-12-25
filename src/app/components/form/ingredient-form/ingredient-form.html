@@ -54,6 +54,7 @@
   </p>
   <p *ngIf="isUnclear(ingredient)" class="unclear-note">
     Check this one, or leave it as it is.
+    <button type="button" class="btn looks-right" (click)="markChecked(ingredient)">✓ Looks right</button>
   </p>
 </div>
 

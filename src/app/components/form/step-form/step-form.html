@@ -8,7 +8,7 @@
     [(ngModel)]="pasted"></textarea>
   <button type="button" class="btn add-pasted" (click)="addPasted()">Add to list</button>
 
-  <div *ngFor="let line of lines; let i = index" class="step-row" [class]="line.type">
+  <div *ngFor="let line of lines; let i = index" class="step-row" [class]="line.type" [class.unclear]="isUnclear(line)">
     <select
       [attr.aria-label]="'Type of line ' + (i + 1)"
       [ngModel]="line.type"
@@ -23,9 +23,13 @@
       [attr.aria-label]="'Text of line ' + (i + 1)"
       [rows]="rowsFor(line.text)"
       [(ngModel)]="line.text"
-      (ngModelChange)="sendChanges()"
+      (ngModelChange)="markChecked(line); sendChanges()"
       name="text{{i}}"></textarea>
     <button type="button" class="btn danger remove" (click)="removeLine(i)">Remove</button>
+    <p *ngIf="isUnclear(line)" class="unclear-note">
+      Check this one, or leave it as it is.
+      <button type="button" class="btn looks-right" (click)="markChecked(line)">✓ Looks right</button>
+    </p>
   </div>
 
   <button type="button" class="btn" (click)="addStep()">Add Step</button>

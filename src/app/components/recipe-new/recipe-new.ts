@@ -9,18 +9,19 @@ import { StepsForm } from '../form/step-form/step-form';
 import { BallRating } from '../ball-rating/ball-rating';
 import { ChoiceChips } from '../choice-chips/choice-chips';
 import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
-import {CreateRecipe, Recipe} from '../../models/recipe.models';
+import {CreateRecipe, ReadRecipe, Recipe} from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi'; // your implementation
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
 import { ChangeDetectorRef } from '@angular/core';
 import {buildImageUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
+import { RecipePhoto } from '../recipe-photo/recipe-photo';
 import { SavedRecipes } from '../../services/saved-recipes';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-new',
-  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule],
+  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule, RecipePhoto],
   templateUrl: './recipe-new.html',
   styleUrl: './recipe-new.css',
 })
@@ -67,6 +68,9 @@ export class RecipeNew implements OnInit {
   /** Set when Save found text still in a paste box, and moved it into the list to be checked first. */
   checkFirst = signal(false);
 
+  /** The servings as printed, when they aren't a single number: "Serves 8–10". */
+  servingsToCheck = signal<string | null>(null);
+
   /** When Save last paused, so that a double-click doesn't also press the second Save. */
   private pausedAt = -Infinity;
 
@@ -110,6 +114,21 @@ export class RecipeNew implements OnInit {
         this.loadFailed.set(true);
       } });
 }
+  /** Adds what was read from a photo, keeping anything already typed. */
+  protected fillIn(read: ReadRecipe) {
+    if (!this.recipeAdd.name.trim()) this.recipeAdd.name = read.name;
+
+    const numbers = read.servings.match(/\d+/g) ?? [];
+    if (this.recipeAdd.servings === 1 && numbers.length > 0) {
+      this.recipeAdd.servings = Number(numbers[0]);
+      if (numbers.length > 1) this.servingsToCheck.set(read.servings);
+    }
+
+    this.ingredientForm().addRead(read.ingredients);
+    this.stepsForm().addRead(read.steps);
+    this.cdr.markForCheck();
+  }
+
   // ⭐ Runs when page loads
   // ngOnInit() {
   //   const idParam = this.route.snapshot.paramMap.get('id');

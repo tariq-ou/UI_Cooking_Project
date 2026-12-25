@@ -1,0 +1,185 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { ReadLine, ReadRecipe } from '../../models/recipe.models';
+import { SavedRecipes } from '../../services/saved-recipes';
+import { RecipeNew } from '../recipe-new/recipe-new';
+
+const line = (text: string, more: Partial<ReadLine> = {}): ReadLine => ({ text, heading: false, unclear: false, ...more });
+
+const SOUP: ReadRecipe = {
+  name: 'Test soup',
+  servings: 'Serves 4',
+  ingredients: [line('200ml stock'), line('1½ tsp salt'), line('?0g peas', { unclear: true }), line('Topping', { heading: true }), line('2 eggs')],
+  steps: [line('Boil the stock.'), line('Stir in ½ tsp salt.'), line('Wait ? minutes.', { unclear: true })],
+  photos: ['data:image/jpeg;base64,AQID'],
+};
+
+describe('adding a recipe from a photo', () => {
+  let fixture: ComponentFixture<RecipeNew>;
+  let http: HttpTestingController;
+  const page = () => fixture.nativeElement as HTMLElement;
+  const button = (name: string, inside: Element = page()) =>
+    [...inside.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.trim() === name);
+  const box = (selector: string) => page().querySelector<HTMLInputElement>(selector)!;
+  const error = () => page().querySelector('app-recipe-photo .error')?.textContent;
+  const values = (selector: string, boxes: string) => [...page().querySelectorAll(selector)]
+    .map(row => [...row.querySelectorAll<HTMLInputElement>(boxes)].map(input => input.value).join('|'));
+  const ingredients = () => values('.ingredient-row', 'input');
+  const steps = () => values('.step-row', 'textarea');
+  const marked = (selector: string) => [...page().querySelectorAll(selector)].map(row => row.classList.contains('unclear'));
+
+  beforeEach(async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await TestBed.configureTestingModule({
+      imports: [RecipeNew],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(RecipeNew);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
+
+  async function type(selector: string, text: string) {
+    box(selector).value = text;
+    box(selector).dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+  }
+
+  async function choose(count = 1) {
+    const files = Array.from({ length: count }, (_, i) => new File(['photo'], `${i + 1}.jpg`));
+    const input = box('app-recipe-photo input');
+    Object.defineProperty(input, 'files', { value: files, configurable: true });
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  }
+
+  const sent = () => http.expectOne(request => request.url.endsWith('/api/v1/recipephoto'));
+
+  async function read(recipe: Partial<ReadRecipe> = {}) {
+    await choose();
+    sent().flush({ ...SOUP, ...recipe });
+    await fixture.whenStable();
+  }
+
+  it('should fill in the form and mark fractions and unclear lines', async () => {
+    await read();
+
+    expect([box('#name').value, box('#servings').value]).toEqual(['Test soup', '4']);
+    expect(ingredients()).toEqual(['stock|200|ml', 'salt|1½|tsp', '?0g peas|1|as needed', 'Topping', 'eggs|2|count']);
+    expect(marked('.ingredient-row')).toEqual([false, true, true, false, false]);
+    expect(steps()).toEqual(['Boil the stock.', 'Stir in ½ tsp salt.', 'Wait ? minutes.']);
+    expect(marked('.step-row')).toEqual([false, true, true]);
+    expect(page().querySelector('.servings-note')).toBeNull();
+  });
+
+  it('should save what was read', async () => {
+    await read();
+    button('Save Recipe')!.click();
+
+    const saved = http.expectOne(request => request.url.endsWith('/addrecipe')).request.body as FormData;
+    expect(saved.get('Name')).toBe('Test soup');
+    expect(saved.get('Ingredients[1].Amount')).toBe('1.5');
+    expect(saved.get('Steps[1]')).toBe('Stir in ½ tsp salt.');
+    expect(saved.has('imageFile')).toBe(false);
+  });
+
+  it('should remove a mark once the line is ticked or edited', async () => {
+    await read();
+    for (const selector of ['.ingredient-row', '.step-row']) {
+      button('✓ Looks right', page().querySelector(`${selector}.unclear`)!)!.click();
+      await fixture.whenStable();
+      expect(marked(selector).filter(Boolean).length).toBe(1);
+
+      await type(`${selector}.unclear ${selector === '.step-row' ? 'textarea' : 'input'}`, 'Checked');
+      expect(marked(selector)).not.toContain(true);
+    }
+  });
+
+  it('should keep what was already typed', async () => {
+    await type('#name', 'My soup');
+    await type('#servings', '3');
+    button('Add Ingredient')!.click();
+    await fixture.whenStable();
+    await type('.ingredient-row input', 'onion');
+    await read();
+
+    expect([box('#name').value, box('#servings').value]).toEqual(['My soup', '3']);
+    expect(ingredients().length).toBe(6);
+    expect(ingredients()[0]).toContain('onion');
+  });
+
+  it('should ask for a check when the servings are a range', async () => {
+    await read({ servings: 'Serves 8–10' });
+    expect(box('#servings').value).toBe('8');
+    expect(page().querySelector('.servings-note')?.textContent).toContain('Serves 8–10');
+
+    await type('#servings', '9');
+    expect(page().querySelector('.servings-note')).toBeNull();
+  });
+
+  it('should send several photos in order, but not too many', async () => {
+    await choose(5);
+    expect(error()).toContain('up to 4');
+
+    await choose(2);
+    const request = sent();
+    expect((request.request.body as FormData).getAll('photos').map(photo => (photo as File).name)).toEqual(['1.jpg', '2.jpg']);
+    expect(error()).toBeUndefined();
+    request.flush(SOUP);
+  });
+
+  it.each([
+    [422, { detail: 'Your plan has reached its limit.' }, 'reached its limit'],
+    [413, null, 'too large'],
+    [502, null, 'did not answer'],
+    [500, null, 'Something went wrong'],
+  ])('should explain error %s and leave the form alone', async (status, body, message) => {
+    await type('#name', 'My soup');
+    await choose();
+    sent().flush(body, { status, statusText: 'Error' });
+    await fixture.whenStable();
+
+    expect(error()).toContain(message);
+    expect(box('#name').value).toBe('My soup');
+    expect(ingredients()).toEqual([]);
+    expect(button('Fill in from a photo')?.disabled).toBe(false);
+  });
+
+  it('should stop when cancelled or when the page is left', async () => {
+    await choose();
+    const first = sent();
+    button('Cancel')!.click();
+    fixture.detectChanges();
+    expect(first.cancelled).toBe(true);
+    expect(button('Fill in from a photo')).toBeDefined();
+
+    await choose();
+    const second = sent();
+    fixture.destroy();
+    expect(second.cancelled).toBe(true);
+  });
+
+  it('should be off while the Mac cannot be reached', async () => {
+    fixture.destroy();
+    const saved = TestBed.inject(SavedRecipes);
+    Object.defineProperty(saved, 'readOnly', { value: () => true });
+    const offline = TestBed.createComponent(RecipeNew);
+    await offline.whenStable();
+    expect(button('Fill in from a photo', offline.nativeElement)?.disabled).toBe(true);
+  });
+
+  it('should not be offered while editing a recipe', async () => {
+    fixture.componentInstance.editingId = 7;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(page().querySelector('app-recipe-photo')).toBeNull();
+  });
+});
