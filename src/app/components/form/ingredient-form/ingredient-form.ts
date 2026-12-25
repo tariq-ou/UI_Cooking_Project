@@ -57,7 +57,10 @@ export class IngredientForm {
   addRead(lines: ReadLine[]) {
     for (const line of lines) {
       const text = line.heading ? line.text.replace(/:?$/, ':') : line.text;
-      for (const { ingredient, unclear } of parseIngredients(text)) {
+      const parsed = parseIngredients(text);
+      // Nothing could be read, such as "?". Leaving it out would hide that an ingredient is missing.
+      if (parsed.length === 0) parsed.push({ ingredient: { name: line.text, amount: 1, unit: 'as needed' }, unclear: true });
+      for (const { ingredient, unclear } of parsed) {
         this.ingredients.push(ingredient);
         if (unclear || line.unclear || hasFraction(line.text)) this.unclear.add(ingredient);
       }

@@ -71,6 +71,8 @@ export class RecipeNew implements OnInit {
 
   /** The servings as printed, when they aren't a single number: "Serves 8–10". */
   servingsToCheck = signal<string | null>(null);
+  /** Typed by the user, or already read from a photo. */
+  private servingsChanged = false;
 
   /** What the form was filled in from, to check against. These are never saved. */
   photos = signal<string[]>([]);
@@ -80,6 +82,7 @@ export class RecipeNew implements OnInit {
 
   private ingredientForm = viewChild.required(IngredientForm);
   private stepsForm = viewChild.required(StepsForm);
+  private photoReader = viewChild(RecipePhoto);
 
 
   ngOnInit() {
@@ -118,14 +121,29 @@ export class RecipeNew implements OnInit {
         this.loadFailed.set(true);
       } });
 }
+  protected changeServings() {
+    this.servingsChanged = true;
+    this.servingsToCheck.set(null);
+  }
+
+  /** Saving now would leave out what is still being read. */
+  protected readingPhoto(): boolean {
+    return this.photoReader()?.reading() ?? false;
+  }
+
   /** Adds what was read from a photo, keeping anything already typed. */
   protected fillIn(read: ReadRecipe) {
     if (!this.recipeAdd.name.trim()) this.recipeAdd.name = read.name;
 
-    const numbers = read.servings.match(/\d+/g) ?? [];
-    if (this.recipeAdd.servings === 1 && numbers.length > 0) {
-      this.recipeAdd.servings = Number(numbers[0]);
-      if (numbers.length > 1) this.servingsToCheck.set(read.servings);
+    if (!this.servingsChanged && read.servings) {
+      // "Serves 4" or "Serves 8–10", but not "Makes a 900g loaf".
+      const [, count, rest] = /^(?:serves|servings|feeds|for)?\s*:?\s*(\d+)\b(.*)$/i.exec(read.servings) ?? [];
+      if (count) {
+        this.recipeAdd.servings = Number(count);
+        this.servingsChanged = true;
+      }
+      const isPlain = count && /^\s*(people|persons|servings|portions)?\.?$/i.test(rest);
+      this.servingsToCheck.set(isPlain ? null : read.servings);
     }
 
     this.ingredientForm().addRead(read.ingredients);
@@ -211,7 +229,7 @@ export class RecipeNew implements OnInit {
   }
 
   onSubmit() {
-    if (this.saving() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
+    if (this.saving() || this.readingPhoto() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
     const addedIngredients = this.ingredientForm().addPasted();
     const addedSteps = this.stepsForm().addPasted();
     this.checkFirst.set(addedIngredients || addedSteps);

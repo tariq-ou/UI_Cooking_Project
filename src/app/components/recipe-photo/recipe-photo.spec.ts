@@ -136,6 +136,78 @@ describe('adding a recipe from a photo', () => {
     expect(page().querySelector('.servings-note')).toBeNull();
   });
 
+  it.each([
+    ['Serves 4 people', '4', false],
+    ['SERVES: 6', '6', false],
+    ['Serves 4 as a main', '4', true],
+    ['Serves four', '1', true],
+    ['Serves ?4', '1', true],
+    ['Makes a 900g loaf', '1', true],
+    ['900g', '1', true],
+    ['', '1', false],
+  ])('should read the servings "%s" as %s', async (servings, number, toCheck) => {
+    await read({ servings });
+    expect(box('#servings').value).toBe(number);
+    expect(page().querySelector('.servings-note') !== null).toBe(toCheck);
+  });
+
+  it('should keep servings of 1 that were typed', async () => {
+    await type('#servings', '2');
+    await type('#servings', '1');
+    await read();
+    expect(box('#servings').value).toBe('1');
+  });
+
+  it('should show and mark an ingredient that could not be read at all', async () => {
+    await read({ ingredients: [line('?', { unclear: true })] });
+    expect(ingredients()).toEqual(['?|1|as needed']);
+    expect(marked('.ingredient-row')).toEqual([true]);
+  });
+
+  it('should mark less common fractions', async () => {
+    await read({ steps: [line('Add ⅙ of the dough.'), line('Add 3/4 of it.'), line('Bake at 180C.')] });
+    expect(marked('.step-row')).toEqual([true, true, false]);
+  });
+
+  it('should keep the mark on a bullet that becomes a step', async () => {
+    await read({ steps: [line('Boil.'), line('Add ½ tsp salt.')] });
+    const select = page().querySelectorAll<HTMLSelectElement>('.step-row select')[1];
+    select.value = 'bullet';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    button('Remove', page().querySelector('.step-row')!)!.click();
+    await fixture.whenStable();
+    expect(page().querySelector('.step-row')!.classList.contains('step')).toBe(true);
+    expect(marked('.step-row')).toEqual([true]);
+  });
+
+  it('should add a second reading below the first', async () => {
+    await read();
+    await read({ name: 'Other', servings: 'Serves 9' });
+    expect([box('#name').value, box('#servings').value]).toEqual(['Test soup', '4']);
+    expect([ingredients().length, steps().length]).toEqual([10, 6]);
+    expect(page().querySelectorAll('app-photo-viewer .beside img').length).toBe(2);
+  });
+
+  it('should not save until the photo has been read', async () => {
+    await type('#name', 'My soup');
+    await choose();
+    await fixture.whenStable();
+    expect(button('Save Recipe')!.disabled).toBe(true);
+    fixture.componentInstance.onSubmit();
+    http.expectNone(request => request.url.endsWith('/addrecipe'));
+
+    sent().flush(SOUP);
+    await fixture.whenStable();
+    expect(button('Save Recipe')!.disabled).toBe(false);
+  });
+
+  it('should refuse photos that are too large together', async () => {
+    vi.spyOn(File.prototype, 'size', 'get').mockReturnValue(60_000_000);
+    await choose(2);
+    expect(error()).toContain('too large');
+  });
+
   it('should send several photos in order, but not too many', async () => {
     await choose(5);
     expect(error()).toContain('up to 4');
@@ -149,7 +221,6 @@ describe('adding a recipe from a photo', () => {
 
   it.each([
     [422, { detail: 'Your plan has reached its limit.' }, 'reached its limit'],
-    [413, null, 'too large'],
     [502, null, 'did not answer'],
     [500, null, 'Something went wrong'],
   ])('should explain error %s and leave the form alone', async (status, body, message) => {

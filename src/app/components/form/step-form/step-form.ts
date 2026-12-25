@@ -71,14 +71,19 @@ export class StepsForm implements OnChanges {
 
   removeLine(index: number) {
     this.lines.splice(index, 1);
-    this.lines = withoutLooseBullets(this.lines);
+    this.tidyBullets();
     this.sendChanges();
   }
 
   changeType(line: StepLine, type: StepLineType) {
     line.type = type;
-    this.lines = withoutLooseBullets(this.lines);
+    this.tidyBullets();
     this.sendChanges();
+  }
+
+  /** Changes the lines themselves, as a copy would lose its mark. */
+  private tidyBullets() {
+    withoutLooseBullets(this.lines).forEach(({ type }, i) => this.lines[i].type = type);
   }
 
   sendChanges() {

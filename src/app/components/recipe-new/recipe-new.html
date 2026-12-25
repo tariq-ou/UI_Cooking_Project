@@ -31,7 +31,7 @@
 
   <div class="form-group">
     <label for="servings">Servings</label>
-    <input id="servings" [(ngModel)]="recipeAdd.servings" (ngModelChange)="servingsToCheck.set(null)" name="servings" type="number" required />
+    <input id="servings" [(ngModel)]="recipeAdd.servings" (ngModelChange)="changeServings()" name="servings" type="number" required />
     <p *ngIf="servingsToCheck()" class="check-first servings-note">The page says “{{ servingsToCheck() }}”. Check this number.</p>
   </div>
 
@@ -77,10 +77,11 @@
   <button
     type="submit"
     class="btn primary submit-btn"
-    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving() || !ready() || saved.readOnly()">
+    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving() || readingPhoto() || !ready() || saved.readOnly()">
     {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
 
+  <p *ngIf="readingPhoto()" class="check-first">Still reading your photo. You can save once it's done.</p>
   <p *ngIf="checkFirst()" class="check-first" role="status">
     Not saved yet. The text you pasted is now in the list. Check it, then press Save again.
   </p>

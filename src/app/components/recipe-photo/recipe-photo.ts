@@ -5,6 +5,9 @@ import { finalize, Subscription } from 'rxjs';
 import { ReadRecipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
 
+/** Just under what the recipe server accepts. */
+const LARGEST_TOTAL = 95_000_000;
+
 /** Reads a written recipe from photos. Someone still has to check and save it. */
 @Component({
   selector: 'app-recipe-photo',
@@ -18,7 +21,7 @@ export class RecipePhoto {
   recipeRead = output<ReadRecipe>();
 
   protected readonly mostPhotos = 4;
-  protected reading = signal(false);
+  readonly reading = signal(false);
   protected error = signal<string | null>(null);
   private request?: Subscription;
 
@@ -33,6 +36,11 @@ export class RecipePhoto {
     if (photos.length === 0) return;
     if (photos.length > this.mostPhotos) {
       this.error.set(`Choose up to ${this.mostPhotos} photos.`);
+      return;
+    }
+
+    if (photos.reduce((total, photo) => total + photo.size, 0) > LARGEST_TOTAL) {
+      this.error.set('These photos are too large to send together. Try fewer at a time.');
       return;
     }
 
@@ -54,7 +62,6 @@ export class RecipePhoto {
 
 function explain(error: HttpErrorResponse): string {
   if (error.status === 422 && error.error?.detail) return error.error.detail;
-  if (error.status === 413) return 'These photos are too large to send together. Try fewer at a time.';
   if ([0, 502, 503, 504].includes(error.status)) return 'The recipe server did not answer, so the photo was not read. Please try again.';
   return 'Something went wrong while reading the photo. Please try again.';
 }

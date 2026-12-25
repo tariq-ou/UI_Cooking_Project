@@ -31,7 +31,7 @@ export function parseAmount(text: string): number | null {
 
 /** Whether some text has a fraction, which is easily misread in a photo. */
 export function hasFraction(text: string): boolean {
-  return /\d\s*[/⁄]\s*\d/.test(text) || FRACTIONS.some(fraction => text.includes(fraction.symbol));
+  return /\d\s*[/⁄]\s*\d|[¼-¾⅐-⅞↉]/.test(text);
 }
 
 /** Shows an amount the way a recipe would: 0.5 as "½", 1.5 as "1½", 0.45 as "0.45". */
