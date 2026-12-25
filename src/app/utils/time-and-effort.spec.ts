@@ -1,4 +1,4 @@
-import { effortOf, formatMinutes, toMinutes } from './time-and-effort';
+import { effortOf, formatMinutes, readPrintedTime, toMinutes } from './time-and-effort';
 
 describe('formatMinutes', () => {
   it.each([
@@ -21,5 +21,37 @@ describe('effortOf', () => {
     expect(effortOf({ effort: 3 })?.image).toBe('/assets/effort/3.svg');
     expect(effortOf({ effort: null })).toBeUndefined();
     expect(effortOf({})).toBeUndefined();
+  });
+});
+
+describe('readPrintedTime', () => {
+  it.each([
+    ['45 minutes', 45],
+    ['Prep 15 mins, cook 1 hour', 75],
+    ['Prep: 15 mins Cook: 1 hr 20 mins', 95],
+    ['Prep time 10 min | Cook time 1h20', 90],
+    ['PREP 20 MINS • COOK 40 MINS', 60],
+    ['Ready in 1 hour and 10 minutes', 70],
+    ['Prep 10–15 mins, cook 30 mins', 45],
+    ['Cook 1 to 1½ hours', 90],
+    ['45 mins - 1 hour', 60],
+    ['Cook 1 hr 15 - 1 hr 30 mins', 90],
+    ['Prep 10 mins - Cook 20 mins', 30],
+    ['1 1/2 hours', 90],
+    ['1.5 hrs', 90],
+    ['½ hour', 30],
+    ['Prep 10 mins, cook 20 mins, total 30 mins', 30],
+    ['Total time: 2 hours (prep 30 mins, cook 1 hour)', 120],
+    ['Total 1 hour, prep 20 mins, cook 40 mins', 60],
+    ['Prep 20 mins plus 1 hour marinating, cook 30 mins', 110],
+    ['Prep 20 mins plus marinating, cook 30 mins', null],
+    ['Prep 20 mins, chill overnight', null],
+    ['Overnight', null],
+    ['2 days', null],
+    ['Active 20 mins', null],
+    ['Prep 15', null],
+    ['', null],
+  ])('should read "%s" as %s', (printed, expected) => {
+    expect(readPrintedTime(printed)).toBe(expected);
   });
 });

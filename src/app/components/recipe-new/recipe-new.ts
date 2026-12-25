@@ -13,7 +13,7 @@ import { CookingApi } from '../../services/CookingApi/cookingapi'; // your imple
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
 import { ChangeDetectorRef } from '@angular/core';
 import {recipePhotoUrl} from '../../utils/tools';
-import { EFFORTS, toMinutes } from '../../utils/time-and-effort';
+import { EFFORTS, readPrintedTime, toMinutes } from '../../utils/time-and-effort';
 import {saveErrorMessage} from '../../utils/save-error';
 import { PhotoViewer } from '../photo-viewer/photo-viewer';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
@@ -91,6 +91,11 @@ export class RecipeNew implements OnInit {
   /** Typed by the user, or already read from a photo. */
   private servingsChanged = false;
 
+  /** The time as printed, to compare with what was filled in from it. */
+  timeToCheck = signal<string | null>(null);
+  /** Typed by the user, or already read from a photo. */
+  private timeChanged = false;
+
   /** What the form was filled in from, to check against. These are never saved. */
   photos = signal<string[]>([]);
 
@@ -145,6 +150,11 @@ export class RecipeNew implements OnInit {
     this.servingsToCheck.set(null);
   }
 
+  protected changeTime() {
+    this.timeChanged = true;
+    this.timeToCheck.set(null);
+  }
+
   /** Saving now would leave out what is still being read. */
   protected readingPhoto(): boolean {
     return this.photoReader()?.reading() ?? false;
@@ -163,6 +173,13 @@ export class RecipeNew implements OnInit {
       }
       const isPlain = count && /^\s*(people|persons|servings|portions)?\.?$/i.test(rest);
       this.servingsToCheck.set(isPlain ? null : read.servings);
+    }
+
+    if (!this.timeChanged && read.time) {
+      const minutes = readPrintedTime(read.time);
+      this.showTime(minutes);
+      this.timeChanged = minutes !== null;
+      this.timeToCheck.set(read.time);
     }
 
     this.ingredientForm().addRead(read.ingredients);

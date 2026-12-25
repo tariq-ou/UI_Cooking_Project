@@ -151,6 +151,33 @@ describe('adding a recipe from a photo', () => {
     expect(page().querySelector('.servings-note') !== null).toBe(toCheck);
   });
 
+  const time = () => [box('[name="hours"]').value, box('[name="minutes"]').value];
+  const timeNote = () => page().querySelector('.time + .check-first')?.textContent;
+
+  it('should add up the printed times, and show them to check until the time is changed', async () => {
+    await read({ time: 'Prep 15 mins, cook 1 hour' });
+    expect(time()).toEqual(['1', '15']);
+    expect(timeNote()).toContain('Prep 15 mins, cook 1 hour');
+
+    await type('[name="minutes"]', '20');
+    expect(timeNote()).toBeUndefined();
+  });
+
+  it('should leave an unclear time empty, but show what the page says', async () => {
+    await read({ time: 'Prep 20 mins, chill overnight' });
+    expect(time()).toEqual(['', '']);
+    expect(timeNote()).toContain('chill overnight');
+  });
+
+  it('should keep a time that was typed, and manage without one on the page', async () => {
+    await type('[name="hours"]', '2');
+    await read({ time: '45 mins' });
+    expect(time()).toEqual(['2', '']);
+    expect(timeNote()).toBeUndefined();
+    await read();
+    expect(time()).toEqual(['2', '']);
+  });
+
   it('should keep servings of 1 that were typed', async () => {
     await type('#servings', '2');
     await type('#servings', '1');

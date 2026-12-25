@@ -28,6 +28,8 @@ export interface ReadRecipe {
   name: string;
   /** As printed, such as "Serves 8–10". */
   servings: string;
+  /** As printed, such as "Prep 15 mins, cook 1 hour". Missing from an older server. */
+  time?: string;
   ingredients: ReadLine[];
   steps: ReadLine[];
   /** The photos as addresses every browser can show. */

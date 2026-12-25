@@ -32,3 +32,38 @@ export function formatMinutes(total: number | null | undefined): string {
 export function toMinutes(hours: number | null, minutes: number | null): number | null {
   return Math.round((hours ?? 0) * 60 + (minutes ?? 0)) || null;
 }
+
+const NUMBER = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?\s*[½¼¾⅓⅔]?|[½¼¾⅓⅔])`;
+const HOUR = String.raw`(?:hours?|hrs?|h)(?![a-z])\.?`;
+const MINUTE = String.raw`(?:minutes?|mins?|m)(?![a-z])\.?`;
+/** "1 hour 20 mins", "1h20", "90 min" or "2 hours". */
+const DURATION = new RegExp(String.raw`(${NUMBER})\s*${HOUR}(?:\s*(?:and\s+)?(${NUMBER})(?:\s*${MINUTE}|(?![\d\s]*[a-z])))?|(${NUMBER})\s*${MINUTE}`, 'gi');
+/** The shorter end of "10–15 mins" or "1 hr to 1 hr 30". */
+const SHORTER = new RegExp(String.raw`${NUMBER}\s*(?:${HOUR}\s*(?:${NUMBER}\s*)?)?(?:${MINUTE}\s*)?(?:[-–—]|to\s)\s*(?=${NUMBER})`, 'gi');
+/** Anything else, such as "overnight" or "plus chilling", means there is more to it than the numbers say. */
+const KNOWN = /\b(?:prep|preparation|cook|cooking|baking|bake|total|time|ready|in|takes?|about|and|plus|resting|rest|chilling|marinating|waiting|rising|proving)\b|[\s,;:.|/+()•·&–—-]/gi;
+const FRACTIONS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3 };
+
+/** The total of the times printed in a recipe, using the longer end of a range. Null when any of it is unclear. */
+export function readPrintedTime(printed: string): number | null {
+  // "Total" already includes the others.
+  const text = /\b(?:total|ready in)\b.*/i.exec(printed)?.[0] ?? printed;
+  const parts = text.split(/[,;|+•·(]|\bplus\b/i).filter(part => part.trim());
+  let total = 0;
+  for (const part of parts) {
+    const longest = part.replace(SHORTER, '');
+    const times = [...longest.matchAll(DURATION)];
+    if (!times.length || longest.replace(DURATION, '').replace(KNOWN, '')) return null;
+    for (const [, hours, extra, minutes] of times) total += toNumber(hours) * 60 + toNumber(extra) + toNumber(minutes);
+    if (/\b(?:total|ready in)\b/i.test(part)) break;
+  }
+  return Math.round(total) || null;
+}
+
+/** "1½", "1 1/2" and "1.5" are all 1.5. */
+function toNumber(text = ''): number {
+  return text.replace(/[½¼¾⅓⅔]/g, sign => ` ${FRACTIONS[sign]}`).trim().split(/\s+/).reduce((sum, part) => {
+    const [top, bottom = 1] = part.split('/').map(Number);
+    return sum + top / bottom;
+  }, 0);
+}
