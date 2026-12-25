@@ -53,7 +53,7 @@ describe('RecipeNew', () => {
       http = TestBed.inject(HttpTestingController);
       component.ngOnInit();
       http.expectOne(r => r.url.endsWith('/7/recipeid'))
-        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3, types: ['Soup'], madeWith: ['Lamb', 'Pork'] });
+        .flush({ id: 7, name: 'Soup', servings: 1, ingredients: [], steps: ['Chop'], rating: 3, types: ['Soup'], madeWith: ['Lamb', 'Pork'], totalMinutes: 105, effort: 2 });
       await fixture.whenStable();
     });
 
@@ -93,6 +93,44 @@ describe('RecipeNew', () => {
       page().querySelector<HTMLButtonElement>('app-ball-rating .clear')!.click();
       await fixture.whenStable();
       expect(savedForm().get('Rating')).toBeNull();
+    });
+
+    const box = (name: string) => page().querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    const slimes = () => [...page().querySelectorAll<HTMLButtonElement>('.effort')];
+    const type = (name: string, value: string) => {
+      box(name).value = value;
+      box(name).dispatchEvent(new Event('input'));
+    };
+
+    it('should show the time and slime, and keep them when something else is edited', () => {
+      expect([box('hours').value, box('minutes').value]).toEqual(['1', '45']);
+      expect(slimes().map(slime => slime.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+      const saved = savedForm();
+      expect([saved.get('TotalMinutes'), saved.get('Effort')]).toEqual(['105', '2']);
+    });
+
+    it('should save another time and slime', async () => {
+      type('hours', '');
+      type('minutes', '90');
+      slimes()[0].click();
+      await fixture.whenStable();
+      const saved = savedForm();
+      expect([saved.get('TotalMinutes'), saved.get('Effort')]).toEqual(['90', '1']);
+    });
+
+    it('should be able to clear the time and slime', async () => {
+      type('hours', '');
+      type('minutes', '');
+      slimes()[1].click();
+      await fixture.whenStable();
+      const saved = savedForm();
+      expect([saved.get('TotalMinutes'), saved.get('Effort')]).toEqual([null, null]);
+    });
+
+    it('should not save a time below zero', async () => {
+      type('minutes', '-5');
+      await fixture.whenStable();
+      expect(page().querySelector<HTMLButtonElement>('.submit-btn')!.disabled).toBe(true);
     });
 
     it('should keep the categories when something else is edited', () => {
@@ -243,6 +281,20 @@ describe('RecipeNew', () => {
       expect(request.request.body.getAll('Types')).toEqual(['Side', 'Salad']);
       expect(request.request.body.getAll('MadeWith')).toEqual(['Fish & seafood']);
       request.flush({ id: 7 });
+    });
+
+    it('should save the time and slime with a new recipe', async () => {
+      const page = fixture.nativeElement as HTMLElement;
+      const hours = page.querySelector<HTMLInputElement>('input[name="hours"]')!;
+      hours.value = '4';
+      hours.dispatchEvent(new Event('input'));
+      page.querySelectorAll<HTMLButtonElement>('.effort')[0].click();
+      await fixture.whenStable();
+
+      component.onSubmit();
+
+      const saved: FormData = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')).request.body;
+      expect([saved.get('TotalMinutes'), saved.get('Effort')]).toEqual(['240', '1']);
     });
 
     it('should send no rating for a recipe that is not rated', () => {

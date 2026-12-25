@@ -47,6 +47,10 @@
   color: var(--ink-soft);
 }
 
+app-time-and-effort {
+  margin: 0.4rem 0;
+}
+
 app-ball-rating {
   display: block;
   margin-top: 0.8rem;

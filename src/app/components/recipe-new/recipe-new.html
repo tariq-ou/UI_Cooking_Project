@@ -35,6 +35,29 @@
     <p *ngIf="servingsToCheck()" class="check-first servings-note">The page says “{{ servingsToCheck() }}”. Check this number.</p>
   </div>
 
+  <div class="form-group" role="group" aria-label="Total time">
+    <p class="field-label" aria-hidden="true">Total time <small>From start to finish, with any waiting. You can leave it empty.</small></p>
+    <div class="time">
+      <label><input [(ngModel)]="hours" name="hours" type="number" min="0" step="any" inputmode="decimal" /> hours</label>
+      <label><input [(ngModel)]="minutes" name="minutes" type="number" min="0" step="any" inputmode="numeric" /> minutes</label>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <p class="field-label" aria-hidden="true">How much work <small>However long it takes. Tap again to clear.</small></p>
+    <div class="efforts" role="group" aria-label="How much work">
+      <button
+        *ngFor="let effort of efforts"
+        type="button"
+        class="effort"
+        [attr.aria-pressed]="recipeAdd.effort === effort.value"
+        (click)="toggleEffort(effort.value)">
+        <img [src]="effort.image" [alt]="effort.name + '.'" />
+        {{ effort.guide }}
+      </button>
+    </div>
+  </div>
+
   <div class="form-group">
     <p class="field-label" aria-hidden="true">Rating</p>
     <app-ball-rating [rating]="recipeAdd.rating" [editable]="true" (rated)="recipeAdd.rating = $event" />

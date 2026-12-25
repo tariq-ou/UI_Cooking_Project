@@ -33,6 +33,12 @@ export class CookingApi implements IRecipeService {
     if (recipe.rating != null) {
       formData.append('Rating', recipe.rating.toString());
     }
+    if (recipe.totalMinutes != null) {
+      formData.append('TotalMinutes', recipe.totalMinutes.toString());
+    }
+    if (recipe.effort != null) {
+      formData.append('Effort', recipe.effort.toString());
+    }
     recipe.types?.forEach(type => formData.append('Types', type));
     recipe.madeWith?.forEach(food => formData.append('MadeWith', food));
 
@@ -64,6 +70,12 @@ export class CookingApi implements IRecipeService {
     formData.append('Servings', recipe.servings.toString());
     if (recipe.rating != null) {
       formData.append('Rating', recipe.rating.toString());
+    }
+    if (recipe.totalMinutes != null) {
+      formData.append('TotalMinutes', recipe.totalMinutes.toString());
+    }
+    if (recipe.effort != null) {
+      formData.append('Effort', recipe.effort.toString());
     }
     recipe.types?.forEach(type => formData.append('Types', type));
     recipe.madeWith?.forEach(food => formData.append('MadeWith', food));

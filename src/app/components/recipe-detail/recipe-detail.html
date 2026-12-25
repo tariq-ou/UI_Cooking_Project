@@ -23,6 +23,7 @@
       <p class="recipe-subtitle">
         <strong>Servings:</strong> {{ recipe.servings }}
       </p>
+      <app-time-and-effort [recipe]="recipe" />
       <p *ngIf="categories.length" class="recipe-categories">{{ categories.join(' · ') }}</p>
 
       <app-ball-rating [rating]="rating()" [editable]="!saved.readOnly()" (rated)="rate($event)" />

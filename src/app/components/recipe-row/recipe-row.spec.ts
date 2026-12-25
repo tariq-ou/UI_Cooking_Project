@@ -5,7 +5,7 @@ import { RecipeRow } from './recipe-row';
 
 const RECIPES = [
   { id: 7, name: 'Pizza', servings: 2, ingredients: [], steps: [] },
-  { id: 8, name: 'Curry', servings: 2, ingredients: [], steps: [], rating: 4, types: ['Main'], madeWith: ['Chicken'] },
+  { id: 8, name: 'Curry', servings: 2, ingredients: [], steps: [], rating: 4, types: ['Main'], madeWith: ['Chicken'], totalMinutes: 240, effort: 1 },
 ];
 
 describe('RecipeRow', () => {
@@ -33,13 +33,16 @@ describe('RecipeRow', () => {
 
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
-  it('should show each recipe with its rating, categories and link', async () => {
+  it('should show each recipe with its rating, slime, time, categories and link', async () => {
     await open(400, 400);
 
     const cards = [...row().querySelectorAll('.card')];
     expect(cards.map(card => card.querySelector('h3')?.textContent)).toEqual(['Pizza', 'Curry']);
     expect(cards.map(card => card.querySelectorAll('app-ball-rating img').length)).toEqual([0, 4]);
     expect(cards.map(card => card.querySelector('.categories')?.textContent)).toEqual([undefined, 'Main · Chicken']);
+    const plans = cards.map(card => card.querySelector('app-time-and-effort')!);
+    expect(plans.map(plan => plan.textContent?.trim())).toEqual(['', '4 h']);
+    expect(plans.map(plan => plan.querySelector('img')?.alt)).toEqual([undefined, 'Little work']);
     expect(cards[0].getAttribute('href')).toBe('/recipes/7');
     expect(row().querySelector('input'), 'ratings are not changed here').toBeNull();
   });

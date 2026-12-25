@@ -13,6 +13,7 @@ import { CookingApi } from '../../services/CookingApi/cookingapi'; // your imple
 import { IRecipeService } from '../../services/interface/recipe.service.interface';
 import { ChangeDetectorRef } from '@angular/core';
 import {recipePhotoUrl} from '../../utils/tools';
+import { EFFORTS, toMinutes } from '../../utils/time-and-effort';
 import {saveErrorMessage} from '../../utils/save-error';
 import { PhotoViewer } from '../photo-viewer/photo-viewer';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
@@ -43,12 +44,29 @@ export class RecipeNew implements OnInit {
     steps: [],
     imagePath: '',
     rating: null,
+    totalMinutes: null,
+    effort: null,
     types: [],
     madeWith: []
   };
 
   protected readonly typeChoices = RECIPE_TYPES.map(value => ({ value, icon: value }));
   protected readonly madeWithChoices = MADE_WITH.map(value => ({ value }));
+
+  protected readonly efforts = EFFORTS;
+
+  /** The total time, as typed. */
+  protected hours: number | null = null;
+  protected minutes: number | null = null;
+
+  protected toggleEffort(effort: number) {
+    this.recipeAdd.effort = this.recipeAdd.effort === effort ? null : effort;
+  }
+
+  private showTime(total: number | null | undefined) {
+    this.hours = total && total >= 60 ? Math.floor(total / 60) : null;
+    this.minutes = total && total % 60 ? total % 60 : null;
+  }
 
   protected toggleType(type: string) {
     this.recipeAdd.types = toggleChoice(RECIPE_TYPES, this.recipeAdd.types ?? [], type);
@@ -101,6 +119,8 @@ export class RecipeNew implements OnInit {
         this.recipeAdd.steps = recipe.steps ?? [];
         this.recipeAdd.imagePath = recipe.imagePath ?? '';
         this.recipeAdd.rating = recipe.rating ?? null;
+        this.showTime(recipe.totalMinutes);
+        this.recipeAdd.effort = recipe.effort ?? null;
         this.recipeAdd.types = recipe.types ?? [];
         this.recipeAdd.madeWith = recipe.madeWith ?? [];
 
@@ -239,6 +259,7 @@ export class RecipeNew implements OnInit {
       return;
     }
 
+    this.recipeAdd.totalMinutes = toMinutes(this.hours, this.minutes);
     this.saving.set(true);
     this.saveError.set(null);
 

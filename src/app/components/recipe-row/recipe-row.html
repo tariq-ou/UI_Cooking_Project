@@ -18,6 +18,7 @@
         <span class="photo"><img [src]="recipePhotoUrl(recipe)" alt="" /></span>
         <h3>{{ recipe.name }}</h3>
         <app-ball-rating class="rating" [rating]="recipe.rating" />
+        <app-time-and-effort class="plan" [recipe]="recipe" />
         @if (categories(recipe)) {
           <p class="categories">{{ categories(recipe) }}</p>
         }

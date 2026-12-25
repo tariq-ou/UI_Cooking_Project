@@ -5,12 +5,13 @@ import { RecipeListAddress } from '../../services/recipe-list-address';
 import { recipePhotoUrl } from '../../utils/tools';
 import { BallRating } from '../ball-rating/ball-rating';
 import { CategoryIcon } from '../category-icon/category-icon';
+import { TimeAndEffort } from '../time-and-effort/time-and-effort';
 
 /** A titled row of recipe cards that scrolls sideways. */
 @Component({
   standalone: true,
   selector: 'app-recipe-row',
-  imports: [RouterLink, BallRating, CategoryIcon],
+  imports: [RouterLink, BallRating, CategoryIcon, TimeAndEffort],
   templateUrl: './recipe-row.html',
   styleUrl: './recipe-row.css',
   host: { '(window:resize)': 'updateArrows()' },
