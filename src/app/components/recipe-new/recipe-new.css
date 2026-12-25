@@ -40,7 +40,7 @@ input {
 .time {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.4rem;
+  gap: 0.6rem 1rem;
 }
 
 .time label {
@@ -52,7 +52,7 @@ input {
 }
 
 .time input {
-  width: 5.5rem;
+  width: 4.5rem;
 }
 
 .efforts {
