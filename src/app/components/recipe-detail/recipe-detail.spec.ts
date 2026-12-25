@@ -51,9 +51,9 @@ describe('RecipeDetail', () => {
   });
 
   it('should show its slime and total time', () => {
-    const shown = (fixture.nativeElement as HTMLElement).querySelector('app-time-and-effort')!;
-    expect(shown.querySelector('img')?.alt).toBe('A lot of work');
-    expect(shown.textContent?.trim()).toBe('1 h 45 min');
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector<HTMLImageElement>('app-effort-sticker img')?.alt).toBe('A lot of work');
+    expect(page.querySelector('.recipe-content')?.textContent).toContain('Total time: 1 h 45 min');
   });
 
   it('should show its categories', () => {

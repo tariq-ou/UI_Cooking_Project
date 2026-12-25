@@ -11,11 +11,14 @@
   </a>
 
   <div class="recipe-flex">
-    <img
-      [src]="recipePhotoUrl(recipe)"
-      [alt]="recipe.name"
-      class="recipe-image"
-    />
+    <div class="recipe-photo">
+      <img
+        [src]="recipePhotoUrl(recipe)"
+        [alt]="recipe.name"
+        class="recipe-image"
+      />
+      <app-effort-sticker [value]="recipe.effort" />
+    </div>
 
     <div class="recipe-content page-panel">
       <h2 class="recipe-title">{{ recipe.name }}</h2>
@@ -23,7 +26,9 @@
       <p class="recipe-subtitle">
         <strong>Servings:</strong> {{ recipe.servings }}
       </p>
-      <app-time-and-effort [recipe]="recipe" />
+      <p *ngIf="formatMinutes(recipe.totalMinutes) as time" class="recipe-subtitle">
+        <strong>Total time:</strong> {{ time }}
+      </p>
       <p *ngIf="categories.length" class="recipe-categories">{{ categories.join(' · ') }}</p>
 
       <app-ball-rating [rating]="rating()" [editable]="!saved.readOnly()" (rated)="rate($event)" />

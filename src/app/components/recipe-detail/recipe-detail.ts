@@ -5,10 +5,11 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
+import { formatMinutes } from '../../utils/time-and-effort';
 import {recipePhotoUrl} from '../../utils/tools';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
-import {TimeAndEffort} from '../time-and-effort/time-and-effort';
+import {EffortSticker} from '../effort-sticker/effort-sticker';
 import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
 import {IngredientSection, toIngredientSections, toShoppingList} from '../../utils/ingredient-list';
@@ -20,7 +21,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './recipe-detail.html',
   styleUrls: ['./recipe-detail.css'],
   standalone: true,
-  imports: [CommonModule, RouterLink, BallRating, TimeAndEffort]
+  imports: [CommonModule, RouterLink, BallRating, EffortSticker]
 })
 
 export class RecipeDetail implements OnInit {
@@ -191,4 +192,5 @@ export class RecipeDetail implements OnInit {
   }
 
   protected readonly recipePhotoUrl = recipePhotoUrl;
+  protected readonly formatMinutes = formatMinutes;
 }

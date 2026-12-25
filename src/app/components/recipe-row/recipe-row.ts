@@ -2,16 +2,17 @@ import { afterRenderEffect, Component, computed, ElementRef, inject, input, sign
 import { RouterLink } from '@angular/router';
 import { Recipe } from '../../models/recipe.models';
 import { RecipeListAddress } from '../../services/recipe-list-address';
+import { formatMinutes } from '../../utils/time-and-effort';
 import { recipePhotoUrl } from '../../utils/tools';
 import { BallRating } from '../ball-rating/ball-rating';
 import { CategoryIcon } from '../category-icon/category-icon';
-import { TimeAndEffort } from '../time-and-effort/time-and-effort';
+import { EffortSticker } from '../effort-sticker/effort-sticker';
 
 /** A titled row of recipe cards that scrolls sideways. */
 @Component({
   standalone: true,
   selector: 'app-recipe-row',
-  imports: [RouterLink, BallRating, CategoryIcon, TimeAndEffort],
+  imports: [RouterLink, BallRating, CategoryIcon, EffortSticker],
   templateUrl: './recipe-row.html',
   styleUrl: './recipe-row.css',
   host: { '(window:resize)': 'updateArrows()' },
@@ -78,4 +79,5 @@ export class RecipeRow {
   }
 
   protected readonly recipePhotoUrl = recipePhotoUrl;
+  protected readonly formatMinutes = formatMinutes;
 }

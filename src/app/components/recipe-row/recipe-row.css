@@ -96,6 +96,7 @@ h2 small {
 }
 
 .card {
+  position: relative;
   display: flex;
   flex: 0 0 240px;
   flex-direction: column;
@@ -141,7 +142,7 @@ h2 small {
   margin: 0 7px;
 }
 
-.card .plan {
+.card .time {
   margin: 0 7px;
 }
 

@@ -17,7 +17,10 @@
       <a #card class="card" [routerLink]="['/recipes', recipe.id]" (focus)="showWhole(card)">
         <span class="photo"><img [src]="recipePhotoUrl(recipe)" alt="" /></span>
         <h3>{{ recipe.name }}</h3>
-        <app-time-and-effort class="plan" [recipe]="recipe" />
+        <app-effort-sticker [value]="recipe.effort" />
+        @if (formatMinutes(recipe.totalMinutes); as time) {
+          <p class="time">{{ time }}</p>
+        }
         <app-ball-rating class="rating" [rating]="recipe.rating" />
         @if (categories(recipe)) {
           <p class="categories">{{ categories(recipe) }}</p>

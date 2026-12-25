@@ -24,7 +24,18 @@
   gap: 2rem;
 }
 
+.recipe-photo {
+  position: relative;
+}
+
+app-effort-sticker {
+  top: -12px;
+  right: -8px;
+  width: 96px;
+}
+
 .recipe-image {
+  display: block;
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -45,10 +56,6 @@
 .recipe-categories {
   margin: 0 0 0.4rem;
   color: var(--ink-soft);
-}
-
-app-time-and-effort {
-  margin: 0.4rem 0;
 }
 
 app-ball-rating {
