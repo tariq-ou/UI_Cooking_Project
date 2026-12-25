@@ -1,4 +1,6 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { IngredientForm } from './ingredient-form';
 
@@ -19,6 +21,79 @@ describe('IngredientForm', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('moving rows', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const names = () => [...page().querySelectorAll<HTMLInputElement>('.handle + input')].map(box => box.value);
+    const handles = () => [...page().querySelectorAll<HTMLButtonElement>('.handle')];
+    let changed: ReturnType<typeof vi.fn>;
+
+    beforeEach(async () => {
+      component.addRead([
+        { text: 'For the sauce', heading: true, unclear: false },
+        { text: '½ tsp salt', heading: false, unclear: false },
+        { text: '2 eggs', heading: false, unclear: false },
+      ]);
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      changed = vi.fn();
+      component.ingredientsChange.subscribe(changed);
+    });
+
+    async function press(key: string) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(event);
+      await fixture.whenStable();
+      return event;
+    }
+
+    it('should move a row where it is dropped, with its amount, unit and mark', async () => {
+      const list = fixture.debugElement.query(By.directive(CdkDropList));
+      list.triggerEventHandler('cdkDropListDropped', { previousIndex: 1, currentIndex: 2 });
+      await fixture.whenStable();
+
+      expect(names()).toEqual(['For the sauce', 'eggs', 'salt']);
+      expect(component.ingredients[2]).toEqual({ name: 'salt', amount: 0.5, unit: 'tsp' });
+      expect([...page().querySelectorAll('.ingredient-row')].map(row => row.classList.contains('unclear'))).toEqual([false, false, true]);
+      expect(changed).toHaveBeenCalledWith(component.ingredients);
+    });
+
+    it('should move a row with the arrow keys, and keep hold of it', async () => {
+      document.body.append(page());
+      handles()[0].focus();
+      const event = await press('ArrowDown');
+      expect(names()).toEqual(['salt', 'For the sauce', 'eggs']);
+      expect(event.defaultPrevented).toBe(true);
+
+      await press('ArrowDown');
+      expect(names()).toEqual(['salt', 'eggs', 'For the sauce']);
+      expect(document.activeElement).toBe(handles()[2]);
+
+      await press('ArrowUp');
+      expect(names()).toEqual(['salt', 'For the sauce', 'eggs']);
+    });
+
+    it('should count every press when they come quickly', async () => {
+      document.body.append(page());
+      handles()[0].focus();
+      void press('ArrowDown');
+      await press('ArrowDown');
+
+      expect(names()).toEqual(['salt', 'eggs', 'For the sauce']);
+      expect(document.activeElement).toBe(handles()[2]);
+    });
+
+    it('should stay put at either end', async () => {
+      document.body.append(page());
+      handles()[0].focus();
+      await press('ArrowUp');
+      handles()[2].focus();
+      await press('ArrowDown');
+
+      expect(names()).toEqual(['For the sauce', 'salt', 'eggs']);
+      expect(changed).not.toHaveBeenCalled();
+    });
   });
 
   describe('typing a heading into a row', () => {

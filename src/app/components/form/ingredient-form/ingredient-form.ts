@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {afterNextRender, Component, EventEmitter, inject, Injector, Input, Output} from '@angular/core';
+import {CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {FormsModule } from '@angular/forms';
 import {CommonModule} from '@angular/common';
 import {Ingredient, ReadLine} from '../../../models/recipe.models';
@@ -11,7 +12,7 @@ import {hasFraction} from '../../../utils/amounts';
   standalone: true,
   selector: 'app-ingredient-form',
   imports: [
-    FormsModule,CommonModule,AmountInput,
+    FormsModule,CommonModule,AmountInput,CdkDropList,CdkDrag,CdkDragHandle,
   ],
   templateUrl: './ingredient-form.html',
   styleUrl: './ingredient-form.css',
@@ -19,6 +20,7 @@ import {hasFraction} from '../../../utils/amounts';
 
 
 export class IngredientForm {
+  private injector = inject(Injector);
 
   @Input() ingredients: Ingredient[] = [];
   @Output() ingredientsChange = new EventEmitter<typeof this.ingredients>();
@@ -85,6 +87,26 @@ export class IngredientForm {
     ingredient.name = heading[1].trim();
     ingredient.unit = SECTION_UNIT;
     this.ingredientsChange.emit(this.ingredients);
+  }
+
+  move(from: number, to: number) {
+    if (from === to) return;
+    moveItemInArray(this.ingredients, from, to);
+    this.ingredientsChange.emit(this.ingredients);
+  }
+
+  moveWithKey(event: Event, ingredient: Ingredient, by: 1 | -1) {
+    // Or the page would scroll as well.
+    event.preventDefault();
+    // Looked up now, as the page may not have caught up with the last press yet.
+    const from = this.ingredients.indexOf(ingredient);
+    const to = from + by;
+    if (to < 0 || to >= this.ingredients.length) return;
+
+    const handle = event.currentTarget as HTMLElement;
+    this.move(from, to);
+    // Moving a row in the page takes the focus off it, which would stop a second press.
+    afterNextRender(() => handle.focus(), { injector: this.injector });
   }
 
   addIngredient() {

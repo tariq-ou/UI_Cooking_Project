@@ -68,6 +68,43 @@ textarea {
   margin-bottom: 0.6rem;
 }
 
+.handle {
+  flex: none;
+  width: 32px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+  cursor: grab;
+}
+
+/* The row being dragged, and the gap it would drop into */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.3);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drop-list-dragging .ingredient-row:not(.cdk-drag-placeholder),
+.cdk-drag-animating {
+  transition: transform 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drop-list-dragging .ingredient-row:not(.cdk-drag-placeholder),
+  .cdk-drag-animating {
+    transition: none;
+  }
+}
+
 .ingredient-row input {
   flex: 1;
   min-width: 0;
@@ -114,7 +151,7 @@ textarea {
     margin-bottom: 1.4rem;
   }
 
-  .ingredient-row input:first-child {
-    flex-basis: 100%;
+  .ingredient-row .handle + input {
+    flex-basis: calc(100% - 32px - 0.4rem);
   }
 }

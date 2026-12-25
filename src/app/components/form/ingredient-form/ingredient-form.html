@@ -18,12 +18,24 @@
 </div>
 <button type="button" class="btn add-pasted" (click)="addPasted()">Add to list</button>
 
+<div cdkDropList cdkDropListLockAxis="y" [cdkDropListAutoScrollStep]="8" (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)">
 <div
   *ngFor="let ingredient of ingredients; let i = index"
+  cdkDrag
   class="ingredient-row"
   [class.section-row]="isSectionName(ingredient)"
   [class.unclear]="isUnclear(ingredient)"
   (input)="markChecked(ingredient)">
+  <button
+    type="button"
+    class="handle"
+    cdkDragHandle
+    title="Drag to move, or use the up and down arrow keys"
+    [attr.aria-label]="'Move ' + (ingredient.name || 'this row') + ', ' + (i + 1) + ' of ' + ingredients.length + '. Use the up and down arrow keys.'"
+    (keydown.arrowUp)="moveWithKey($event, ingredient, -1)"
+    (keydown.arrowDown)="moveWithKey($event, ingredient, 1)">
+    <span aria-hidden="true">⠿</span>
+  </button>
   <input
     type="text"
     [placeholder]="isSectionName(ingredient) ? 'Heading' : 'Name'"
@@ -57,6 +69,7 @@
     Check this one, or leave it as it is.
     <button type="button" class="btn looks-right" (click)="markChecked(ingredient)">✓ Looks right</button>
   </p>
+</div>
 </div>
 
 <button type="button" class="btn" (click)="addIngredient()">Add Ingredient</button>
