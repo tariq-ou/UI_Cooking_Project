@@ -7,10 +7,11 @@
       <a routerLink="/recipes" class="btn primary">Browse Recipes</a>
       <button type="button" routerLink="/add-recipe" class="btn" [disabled]="saved.readOnly()">Add Your Own</button>
     </div>
-    <app-sync-status />
   </div>
 
   <div class="plate">
     <img src="assets/icon/spirit.webp" alt="No-Face sitting behind a feast" />
   </div>
+
+  <app-sync-status />
 </section>

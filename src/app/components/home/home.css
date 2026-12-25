@@ -26,8 +26,15 @@ p {
 }
 
 app-sync-status {
-  display: block;
-  margin-top: 1.8rem;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* On the Mac there is nothing to show, so leave no gap. */
+app-sync-status:empty {
+  display: none;
 }
 
 .plate {
