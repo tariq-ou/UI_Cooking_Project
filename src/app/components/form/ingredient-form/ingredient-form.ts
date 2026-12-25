@@ -8,6 +8,9 @@ import {isSectionName} from '../../../utils/ingredient-list';
 import {parseIngredients, SECTION_UNIT} from '../../../utils/ingredient-parser';
 import {hasFraction} from '../../../utils/amounts';
 
+/** "For the sauce:" */
+const TYPED_HEADING = /^(.*\S)\s*:\s*$/;
+
 @Component({
   standalone: true,
   selector: 'app-ingredient-form',
@@ -82,7 +85,7 @@ export class IngredientForm {
   makeHeadings() {
     let changed = false;
     for (const ingredient of this.ingredients) {
-      const heading = /^(.*\S)\s*:\s*$/.exec(ingredient.name);
+      const heading = TYPED_HEADING.exec(ingredient.name);
       if (!heading || ingredient.amount !== 0 || ingredient.unit.trim()) continue;
 
       ingredient.name = heading[1].trim();
@@ -92,16 +95,19 @@ export class IngredientForm {
     if (changed) this.ingredientsChange.emit(this.ingredients);
   }
 
-  leaveName(event: FocusEvent, ingredient: Ingredient) {
-    const wasHeading = isSectionName(ingredient);
+  leaveBox(event: FocusEvent, ingredient: Ingredient) {
+    if (isSectionName(ingredient)) return;
+    const row = event.currentTarget as HTMLElement;
+    // Deleting the 0 leaves an amount that can't be read, but there is nothing in it to lose.
+    const amount = row.querySelector<HTMLInputElement>('input[appAmount]');
+    if (amount?.value.trim() === '' && TYPED_HEADING.test(ingredient.name) && !ingredient.unit.trim()) ingredient.amount = 0;
     this.makeHeadings();
-    if (wasHeading || !isSectionName(ingredient)) return;
+    if (!isSectionName(ingredient)) return;
 
     // A heading has no amount or unit box. If one was next, stay in this row instead of losing the place.
-    const name = event.target as HTMLElement;
     const next = event.relatedTarget;
-    if (next instanceof HTMLInputElement && name.parentElement?.contains(next)) {
-      afterNextRender(() => name.focus(), { injector: this.injector });
+    if (next instanceof HTMLInputElement && row.contains(next)) {
+      afterNextRender(() => row.querySelector('input')?.focus(), { injector: this.injector });
     }
   }
 

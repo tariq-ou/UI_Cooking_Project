@@ -105,12 +105,13 @@ describe('IngredientForm', () => {
   describe('typing a heading into a row', () => {
     const boxes = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('.ingredient-row input')];
 
-    async function typeName(text: string, next: Element | null = null) {
-      boxes()[0].value = text;
-      boxes()[0].dispatchEvent(new Event('input', { bubbles: true }));
-      boxes()[0].dispatchEvent(new FocusEvent('blur', { relatedTarget: next }));
+    async function typeIn(box: number, text: string, next: Element | null = null) {
+      boxes()[box].value = text;
+      boxes()[box].dispatchEvent(new Event('input', { bubbles: true }));
+      boxes()[box].dispatchEvent(new FocusEvent('focusout', { relatedTarget: next, bubbles: true }));
       await fixture.whenStable();
     }
+    const typeName = (text: string, next: Element | null = null) => typeIn(0, text, next);
 
     async function show(name: string, amount: number, unit: string) {
       fixture.componentRef.setInput('ingredients', [{ name, amount, unit }]);
@@ -138,12 +139,32 @@ describe('IngredientForm', () => {
       expect(document.activeElement).toBe(document.body);
     });
 
+    it.each([[1, 0], [0, 1]])('should turn a row into a heading when its 0 was deleted, in either order', async (first, second) => {
+      await show('', 2, '');
+      const text = ['Dressing:', ''];
+      await typeIn(first, text[first]);
+      expect(boxes().length).toBe(3);
+      await typeIn(second, text[second]);
+
+      expect(boxes().map(box => box.value)).toEqual(['Dressing']);
+      expect(component.ingredients).toEqual([{ name: 'Dressing', amount: 0, unit: 'SubCategory' }]);
+      expect((fixture.nativeElement as HTMLElement).querySelector('.amount-error')).toBeNull();
+    });
+
+    it.each([['some', ''], ['', 'tsp']])('should keep the amount "%s" and unit "%s" that were typed', async (amount, unit) => {
+      await show('', 0, unit);
+      await typeIn(1, amount);
+      await typeName('Salt:');
+
+      expect(boxes().map(box => box.value)).toEqual(['Salt:', amount, unit]);
+      expect(component.ingredients[0].amount).toBeNaN();
+    });
+
     it.each([
       ['For the sauce', 0, ''],
       [':', 0, ''],
       ['Salt:', 2, ''],
       ['Salt:', 0, 'tsp'],
-      ['Salt:', NaN, ''],
     ])('should leave "%s" with amount %s and unit "%s" alone', async (name, amount, unit) => {
       await show('', amount, unit);
       await typeName(name);
