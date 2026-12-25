@@ -17,12 +17,13 @@ describe('SyncStatus', () => {
   const text = () => (fixture.nativeElement as HTMLElement).querySelector('[role=status]')?.textContent?.trim().replace(/\s+/g, ' ');
   const button = () => (fixture.nativeElement as HTMLElement).querySelector('button');
 
-  async function show(change: () => void = () => {}) {
+  async function show(change: () => void = () => {}, quiet = false) {
     change();
     TestBed.configureTestingModule({
       providers: [{ provide: SavedRecipes, useValue: recipes }, { provide: OfflineApp, useValue: offline }],
     });
     fixture = TestBed.createComponent(SyncStatus);
+    fixture.componentRef.setInput('quiet', quiet);
     await fixture.whenStable();
   }
 
@@ -57,6 +58,20 @@ describe('SyncStatus', () => {
     expect(button()!.textContent).toBe('Update');
     button()!.click();
     expect(offline.update).toHaveBeenCalledOnce();
+  });
+
+  it.each<[string | undefined, () => void]>([
+    [undefined, () => {}],
+    [undefined, () => { recipes.latest.set(false); recipes.busy.set(true); }],
+    [undefined, () => offline.version.set('checking')],
+    ['New version ready', () => offline.version.set('ready')],
+    ['New version ready', () => { offline.version.set('ready'); recipes.busy.set(true); }],
+    ['Updating the app…', () => offline.version.set('updating')],
+    ["Couldn't check your recipes", () => recipes.latest.set(false)],
+    ["Recipes up to date, but couldn't check the app", () => offline.version.set('unknown')],
+  ])('should show %s when quiet', async (message, change) => {
+    await show(change, true);
+    expect(text()).toBe(message);
   });
 
   it.each<[string, () => void]>([

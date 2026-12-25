@@ -25,6 +25,11 @@ p {
   gap: 0.8rem;
 }
 
+app-sync-status {
+  display: block;
+  margin-top: 1.8rem;
+}
+
 .plate {
   display: grid;
   place-items: center;

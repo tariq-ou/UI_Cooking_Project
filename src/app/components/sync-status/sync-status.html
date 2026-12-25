@@ -1,4 +1,4 @@
-@if (saved.enabled && !saved.readOnly()) {
+@if (shown()) {
   <div class="status">
     <span role="status">
       @if (app.version() === 'updating') {

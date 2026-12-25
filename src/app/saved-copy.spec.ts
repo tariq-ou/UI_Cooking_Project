@@ -76,6 +76,19 @@ describe('the app on a phone', () => {
     expect(notice()).toBe('');
   });
 
+  it('should say on the home page whether all is up to date, but not above the recipes', async () => {
+    const status = () => page().querySelector('app-sync-status [role=status]')?.textContent;
+    start([SOUP]);
+    await open('/');
+    await answer([SOUP]);
+    expect(status()).toContain('Up to date');
+
+    await open('/recipes');
+    http().match(request => request.url.endsWith('/GetRecipes')).filter(request => !request.cancelled).forEach(request => request.flush([SOUP]));
+    await fixture.whenStable();
+    expect(status()).toBeUndefined();
+  });
+
   it('should open a saved recipe for reading only when the Mac cannot be reached', async () => {
     start([SOUP]);
     await open('/recipes/7');
