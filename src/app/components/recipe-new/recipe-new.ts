@@ -230,6 +230,8 @@ export class RecipeNew implements OnInit {
 
   onSubmit() {
     if (this.saving() || this.readingPhoto() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
+    // Pressing Enter saves without leaving the box a heading was typed in.
+    this.ingredientForm().makeHeadings();
     const addedIngredients = this.ingredientForm().addPasted();
     const addedSteps = this.stepsForm().addPasted();
     this.checkFirst.set(addedIngredients || addedSteps);

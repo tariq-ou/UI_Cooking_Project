@@ -84,6 +84,12 @@ describe('IngredientForm', () => {
       expect(document.activeElement).toBe(handles()[2]);
     });
 
+    it('should take the arrow keys after a click, also in Safari', () => {
+      document.body.append(page());
+      handles()[1].click();
+      expect(document.activeElement).toBe(handles()[1]);
+    });
+
     it('should stay put at either end', async () => {
       document.body.append(page());
       handles()[0].focus();
@@ -99,10 +105,10 @@ describe('IngredientForm', () => {
   describe('typing a heading into a row', () => {
     const boxes = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('.ingredient-row input')];
 
-    async function typeName(text: string) {
+    async function typeName(text: string, next: Element | null = null) {
       boxes()[0].value = text;
       boxes()[0].dispatchEvent(new Event('input', { bubbles: true }));
-      boxes()[0].dispatchEvent(new Event('change', { bubbles: true }));
+      boxes()[0].dispatchEvent(new FocusEvent('blur', { relatedTarget: next }));
       await fixture.whenStable();
     }
 
@@ -117,6 +123,19 @@ describe('IngredientForm', () => {
 
       expect(boxes().map(box => box.value)).toEqual(['For the sauce']);
       expect(component.ingredients).toEqual([{ name: 'For the sauce', amount: 0, unit: 'SubCategory' }]);
+    });
+
+    it('should stay in the row when Tab would go to a box that disappears', async () => {
+      document.body.append(fixture.nativeElement);
+      await show('', 0, '');
+      const name = boxes()[0];
+      await typeName('For the sauce:', boxes()[1]);
+      expect(document.activeElement).toBe(name);
+
+      name.blur();
+      await show('', 0, '');
+      await typeName('For the sauce:');
+      expect(document.activeElement).toBe(document.body);
     });
 
     it.each([

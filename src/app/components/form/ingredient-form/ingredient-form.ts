@@ -78,15 +78,31 @@ export class IngredientForm {
     this.unclear.delete(ingredient);
   }
 
-  /** Turns a typed "For the sauce:" into a heading, unless it has an amount or unit that would be lost. */
-  makeHeading(ingredient: Ingredient) {
-    if (ingredient.amount !== 0 || ingredient.unit.trim()) return;
-    const heading = /^(.*\S)\s*:\s*$/.exec(ingredient.name);
-    if (!heading) return;
+  /** Turns every typed "For the sauce:" into a heading, unless it has an amount or unit that would be lost. */
+  makeHeadings() {
+    let changed = false;
+    for (const ingredient of this.ingredients) {
+      const heading = /^(.*\S)\s*:\s*$/.exec(ingredient.name);
+      if (!heading || ingredient.amount !== 0 || ingredient.unit.trim()) continue;
 
-    ingredient.name = heading[1].trim();
-    ingredient.unit = SECTION_UNIT;
-    this.ingredientsChange.emit(this.ingredients);
+      ingredient.name = heading[1].trim();
+      ingredient.unit = SECTION_UNIT;
+      changed = true;
+    }
+    if (changed) this.ingredientsChange.emit(this.ingredients);
+  }
+
+  leaveName(event: FocusEvent, ingredient: Ingredient) {
+    const wasHeading = isSectionName(ingredient);
+    this.makeHeadings();
+    if (wasHeading || !isSectionName(ingredient)) return;
+
+    // A heading has no amount or unit box. If one was next, stay in this row instead of losing the place.
+    const name = event.target as HTMLElement;
+    const next = event.relatedTarget;
+    if (next instanceof HTMLInputElement && name.parentElement?.contains(next)) {
+      afterNextRender(() => name.focus(), { injector: this.injector });
+    }
   }
 
   move(from: number, to: number) {

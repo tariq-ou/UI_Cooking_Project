@@ -127,6 +127,21 @@ describe('RecipeNew', () => {
       request.flush({});
     });
 
+    it('should save the ingredients in their new order, with a heading that was just typed', async () => {
+      await type('.ingredient-row input', 'For the sauce:');
+      [...page().querySelectorAll('button')].find(b => b.textContent === 'Add Ingredient')!.click();
+      await fixture.whenStable();
+      const names = page().querySelectorAll<HTMLInputElement>('.handle + input');
+      names[1].value = 'onion';
+      names[1].dispatchEvent(new Event('input', { bubbles: true }));
+      page().querySelectorAll('.handle')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      saveButton().click();
+
+      const saved = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/addrecipe')).request.body as FormData;
+      expect([saved.get('Ingredients[0].Name'), saved.get('Ingredients[1].Name')]).toEqual(['onion', 'For the sauce']);
+      expect(saved.get('Ingredients[1].Unit')).toBe('SubCategory');
+    });
+
     it('should not save while an amount cannot be read', async () => {
       await type('input[placeholder="Amount"]', 'some');
       expect(saveButton().disabled).toBe(true);

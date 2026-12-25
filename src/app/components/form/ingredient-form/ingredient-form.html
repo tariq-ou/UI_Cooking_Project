@@ -30,6 +30,8 @@
     type="button"
     class="handle"
     cdkDragHandle
+    #handle
+    (click)="handle.focus()"
     title="Drag to move, or use the up and down arrow keys"
     [attr.aria-label]="'Move ' + (ingredient.name || 'this row') + ', ' + (i + 1) + ' of ' + ingredients.length + '. Use the up and down arrow keys.'"
     (keydown.arrowUp)="moveWithKey($event, ingredient, -1)"
@@ -40,7 +42,7 @@
     type="text"
     [placeholder]="isSectionName(ingredient) ? 'Heading' : 'Name'"
     [(ngModel)]="ingredient.name"
-    (change)="makeHeading(ingredient)"
+    (blur)="leaveName($event, ingredient)"
     name="name{{i}}" />
 
   <ng-container *ngIf="!isSectionName(ingredient)">
