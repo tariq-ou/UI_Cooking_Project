@@ -44,10 +44,11 @@ describe('RecipeNew', () => {
 
   describe('editing a rated recipe', () => {
     let http: HttpTestingController;
+    let navigate: MockInstance;
     const page = () => fixture.nativeElement as HTMLElement;
 
     beforeEach(async () => {
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
+      navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       vi.spyOn(TestBed.inject(ActivatedRoute).snapshot.paramMap, 'get').mockReturnValue('7');
       http = TestBed.inject(HttpTestingController);
       component.ngOnInit();
@@ -64,6 +65,24 @@ describe('RecipeNew', () => {
       request.flush(null);
       return request.request.body;
     }
+
+    it('should open the recipe once the changes are saved', () => {
+      savedForm();
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/recipes', 7]);
+    });
+
+    it('should stay on the page, ready for another try, when saving fails', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const save = page().querySelector<HTMLButtonElement>('.submit-btn')!;
+      save.click();
+      http.expectOne(r => r.url.endsWith('/7/updaterecipe')).flush('', { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+
+      expect(navigate).not.toHaveBeenCalled();
+      expect(page().querySelector('.save-error')?.textContent).toContain('Your recipe was not saved.');
+      expect(page().querySelector<HTMLInputElement>('#name')!.value).toBe('Soup');
+      expect(save.disabled).toBe(false);
+    });
 
     it('should keep the rating when something else is edited', () => {
       expect(page().querySelector('app-ball-rating .value')?.textContent).toBe('3 out of 5');

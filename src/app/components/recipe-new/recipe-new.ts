@@ -1,6 +1,5 @@
 import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -296,12 +295,15 @@ export class RecipeNew implements OnInit {
 
     } else {
 
+      const id = this.editingId;
       this.recipeService
-        .updateRecipe(this.editingId, this.recipeAdd, this.selectedFile ?? undefined)
-        .pipe(finalize(() => this.saving.set(false)))
+        .updateRecipe(id, this.recipeAdd, this.selectedFile ?? undefined)
         .subscribe({
-          next: () => alert('Updated'),
-          error: err => this.showSaveError(err)
+          next: () => this.router.navigate(['/recipes', id]),
+          error: err => {
+            this.saving.set(false);
+            this.showSaveError(err);
+          }
         });
 
     }
