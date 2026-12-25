@@ -27,6 +27,11 @@
   height: 22px;
 }
 
+.chip img.alone {
+  width: 34px;
+  height: 34px;
+}
+
 .chip app-category-icon {
   width: 20px;
   height: 20px;

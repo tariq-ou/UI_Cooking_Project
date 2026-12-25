@@ -20,6 +20,16 @@ describe('sortRecipes', () => {
     expect(sortRecipes(RECIPES, sort).map(r => r.name.trim())).toEqual(expected);
   });
 
+  it('should sort by least work, then the quickest, with those that say nothing last', () => {
+    const planned = (name: string, effort?: number | null, totalMinutes?: number | null) => ({ ...recipe(1, name), effort, totalMinutes });
+    const recipes = [
+      planned('Pie'), planned('Ramen', 3, 20), planned('Stew', 1, 240), planned('Eggs', 1, 5), planned('Dal', 1), planned('Cake', 2, 90),
+      planned('Buns', 2, 90), planned('Quick but no slime', null, 1),
+    ];
+    expect(sortRecipes(recipes, 'least-work').map(r => r.name))
+      .toEqual(['Eggs', 'Stew', 'Dal', 'Buns', 'Cake', 'Ramen', 'Quick but no slime', 'Pie']);
+  });
+
   it('should leave the original list as it was', () => {
     sortRecipes(RECIPES, 'name');
     expect(RECIPES.map(r => r.id)).toEqual([1, 2, 3, 4, 5, 6]);

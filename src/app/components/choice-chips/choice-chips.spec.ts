@@ -19,6 +19,14 @@ describe('ChoiceChips', () => {
     expect(chips().map(chip => chip.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
   });
 
+  it('should show only the image, with its name for screen readers, when it has one', async () => {
+    fixture.componentRef.setInput('choices', [{ value: '1', image: '/slime.svg', imageName: 'Little work', count: 2 }]);
+    await fixture.whenStable();
+
+    expect(chips()[0].textContent?.trim()).toBe('2');
+    expect(chips()[0].querySelector('img')?.alt).toBe('Little work');
+  });
+
   it('should report the value that was pressed', () => {
     const pressed: string[] = [];
     fixture.componentInstance.toggled.subscribe(value => pressed.push(value));

@@ -1,20 +1,26 @@
 import { ParamMap, Params } from '@angular/router';
 import { Recipe } from '../models/recipe.models';
 
-export type RecipeSort = 'highest' | 'lowest' | 'name' | 'newest';
+export type RecipeSort = 'highest' | 'lowest' | 'least-work' | 'name' | 'newest';
 
 export const DEFAULT_SORT: RecipeSort = 'highest';
 
 export const SORTS: { value: RecipeSort; text: string }[] = [
   { value: 'highest', text: 'Highest rated' },
   { value: 'lowest', text: 'Lowest rated' },
+  { value: 'least-work', text: 'Least work first' },
   { value: 'name', text: 'A to Z' },
   { value: 'newest', text: 'Newest first' },
 ];
 
-/** A sorted copy. Recipes with the same rating go from A to Z, and those without one are always last. */
+/**
+ * A sorted copy. Recipes with the same rating go from A to Z, and those with the same effort from quickest to longest.
+ * Those without a rating, effort or time are always last.
+ */
 export function sortRecipes(recipes: Recipe[], sort: RecipeSort): Recipe[] {
   const byName = (a: Recipe, b: Recipe) => a.name.trim().localeCompare(b.name.trim());
+  const smallestFirst = (a: number | null | undefined, b: number | null | undefined) =>
+    (a || Number.MAX_VALUE) - (b || Number.MAX_VALUE);
   const byRating = (a: Recipe, b: Recipe) => {
     if (!a.rating || !b.rating) return Number(!a.rating) - Number(!b.rating);
     return sort === 'lowest' ? a.rating - b.rating : b.rating - a.rating;
@@ -23,6 +29,9 @@ export function sortRecipes(recipes: Recipe[], sort: RecipeSort): Recipe[] {
     if (sort === 'name') return byName(a, b);
     // Each new recipe gets a higher id.
     if (sort === 'newest') return Number(b.id) - Number(a.id);
+    if (sort === 'least-work') {
+      return smallestFirst(a.effort, b.effort) || smallestFirst(a.totalMinutes, b.totalMinutes) || byName(a, b);
+    }
     return byRating(a, b) || byName(a, b);
   });
 }

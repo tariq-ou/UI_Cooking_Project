@@ -28,6 +28,8 @@
         <app-choice-chips label="Type" [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
         <span class="filter-label" aria-hidden="true">Made with</span>
         <app-choice-chips label="Made with" [choices]="madeWithChoices()" [chosen]="filter().madeWith" (toggled)="toggleMadeWith($event)" />
+        <span class="filter-label" aria-hidden="true">Work</span>
+        <app-choice-chips label="How much work" [choices]="effortChoices()" [chosen]="chosenEfforts()" (toggled)="toggleEffort($event)" />
         <span class="filter-label" aria-hidden="true">Rating</span>
         <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
       </div>

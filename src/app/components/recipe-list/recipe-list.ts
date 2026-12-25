@@ -10,6 +10,7 @@ import { MADE_WITH, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-catego
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
+import { EFFORTS } from '../../utils/time-and-effort';
 import { toRows } from '../../utils/recipe-rows';
 import { DEFAULT_SORT, fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from '../../utils/recipe-sort';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
@@ -47,6 +48,9 @@ export class RecipeListComponent implements OnInit {
 
   typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, icon: value }, { types: [value] })));
   madeWithChoices = computed(() => MADE_WITH.map(value => this.withCount({ value }, { madeWith: [value] })));
+  chosenEfforts = computed(() => this.filter().efforts.map(String));
+  effortChoices = computed(() => EFFORTS.map(({ value, image, name }) =>
+    this.withCount({ value: String(value), image, imageName: name }, { efforts: [value] })));
   ratingChoices = computed(() => RATINGS.map(rating => this.withCount({
     value: String(rating),
     text: rating === 5 ? '5 only' : `${rating} or more`,
@@ -91,6 +95,10 @@ export class RecipeListComponent implements OnInit {
 
   toggleMadeWith(food: string) {
     this.apply({ madeWith: toggleChoice(MADE_WITH, this.filter().madeWith, food) });
+  }
+
+  toggleEffort(effort: string) {
+    this.apply({ efforts: toggleChoice(EFFORTS.map(({ value }) => String(value)), this.chosenEfforts(), effort).map(Number) });
   }
 
   toggleRating(rating: string) {

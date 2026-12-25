@@ -143,6 +143,29 @@ describe('RecipeListComponent', () => {
     expect(address()).toBe('/recipes?type=Main&with=Vegetarian&rating=4');
   });
 
+  it('should show only the easy recipes that are still on the menu', async () => {
+    const plain = { servings: 2, ingredients: [], steps: [] };
+    await open('/recipes', request => request.flush([
+      { id: 1, name: 'Stew', ...plain, types: ['On the menu'], effort: 1, totalMinutes: 240 },
+      { id: 2, name: 'Ramen', ...plain, types: ['On the menu'], effort: 3, totalMinutes: 60 },
+      { id: 3, name: 'Eggs', ...plain, types: ['Main'], effort: 1 },
+      { id: 4, name: 'Pie', ...plain, types: ['On the menu'] },
+    ]));
+    const slime = (name: string) => page().querySelector<HTMLImageElement>(`.chip img[alt="${name}"]`)!.closest('button')!;
+
+    await press(chip('On the menu'));
+    expect(slime('Little work').textContent?.trim()).toBe('1');
+    await press(slime('Little work'));
+
+    expect(names()).toEqual(['Stew']);
+    expect(address()).toBe('/recipes?type=On%20the%20menu&effort=1');
+
+    await press(slime('A lot of work'));
+    expect(names()).toEqual(['Ramen', 'Stew']);
+    await press(slime('Little work'));
+    expect(names()).toEqual(['Ramen']);
+  });
+
   it('should allow one rating at a time, and turn it off when pressed again', async () => {
     await open('/recipes');
 

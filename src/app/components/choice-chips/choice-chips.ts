@@ -7,6 +7,8 @@ export interface Choice {
   /** Shown instead of the value. */
   text?: string;
   image?: string;
+  /** Says what the image shows, for a button without words. */
+  imageName?: string;
   /** A recipe type, to show its drawing. */
   icon?: string;
   /** How many recipes choosing this would show. */

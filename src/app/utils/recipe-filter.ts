@@ -1,19 +1,21 @@
 import { ParamMap, Params } from '@angular/router';
 import { Recipe } from '../models/recipe.models';
 import { MADE_WITH, RECIPE_TYPES } from './recipe-categories';
+import { EFFORTS } from './time-and-effort';
 
-/** Within types or made with, any choice matches. Across the groups, a recipe must match them all. */
+/** Within types, made with or efforts, any choice matches. Across the groups, a recipe must match them all. */
 export interface RecipeFilter {
   name: string;
   types: string[];
   madeWith: string[];
   /** The lowest rating to show, or null for every recipe. */
   rating: number | null;
+  efforts: number[];
 }
 
 export const RATINGS = [5, 4, 3];
 
-export const NO_FILTER: RecipeFilter = { name: '', types: [], madeWith: [], rating: null };
+export const NO_FILTER: RecipeFilter = { name: '', types: [], madeWith: [], rating: null, efforts: [] };
 
 export function filterRecipes(recipes: Recipe[], filter: RecipeFilter): Recipe[] {
   const name = filter.name.trim().toLowerCase();
@@ -21,6 +23,7 @@ export function filterRecipes(recipes: Recipe[], filter: RecipeFilter): Recipe[]
     recipe.name.toLowerCase().includes(name)
     && matchesAny(recipe.types, filter.types)
     && matchesAny(recipe.madeWith, filter.madeWith)
+    && (filter.efforts.length === 0 || filter.efforts.includes(recipe.effort ?? 0))
     && (filter.rating === null || (recipe.rating ?? 0) >= filter.rating));
 }
 
@@ -30,7 +33,7 @@ function matchesAny(has: string[] | undefined, wanted: string[]): boolean {
 
 /** How many filter buttons are on. */
 export function countChosen(filter: RecipeFilter): number {
-  return filter.types.length + filter.madeWith.length + (filter.rating === null ? 0 : 1);
+  return filter.types.length + filter.madeWith.length + filter.efforts.length + (filter.rating === null ? 0 : 1);
 }
 
 /** The filter as it appears in the page address, such as ?type=Main&rating=4. */
@@ -40,6 +43,7 @@ export function toQueryParams(filter: RecipeFilter): Params {
     ...(filter.types.length && { type: filter.types }),
     ...(filter.madeWith.length && { with: filter.madeWith }),
     ...(filter.rating !== null && { rating: filter.rating }),
+    ...(filter.efforts.length && { effort: filter.efforts.map(String) }),
   };
 }
 
@@ -51,5 +55,6 @@ export function fromQueryParams(params: ParamMap): RecipeFilter {
     types: RECIPE_TYPES.filter(type => params.getAll('type').includes(type)),
     madeWith: MADE_WITH.filter(food => params.getAll('with').includes(food)),
     rating: RATINGS.includes(rating) ? rating : null,
+    efforts: EFFORTS.map(({ value }) => value).filter(effort => params.getAll('effort').includes(String(effort))),
   };
 }
