@@ -1,0 +1,24 @@
+@if (saved.enabled && !saved.readOnly()) {
+  <div class="status">
+    <span role="status">
+      @if (app.version() === 'updating') {
+        Updating the app…
+      } @else if (app.version() === 'ready') {
+        <strong>New version ready</strong>
+      } @else if (checking()) {
+        Checking your Mac…
+      } @else if (!saved.latest()) {
+        Couldn't check your recipes
+      } @else if (app.version() === 'unknown') {
+        Recipes up to date, but couldn't check the app
+      } @else {
+        <strong class="done">✓ Up to date</strong> at {{ checkedAt() }}
+      }
+    </span>
+    @if (app.version() === 'ready') {
+      <button type="button" class="btn primary" (click)="app.update()">Update</button>
+    } @else if (app.version() !== 'updating') {
+      <button type="button" class="check" [disabled]="checking()" (click)="check()">Check again</button>
+    }
+  </div>
+}

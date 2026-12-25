@@ -17,7 +17,12 @@ describe('the app on a phone', () => {
   const http = () => TestBed.inject(HttpTestingController);
   const notice = () => page().querySelector('app-saved-copy-notice')?.textContent?.replace(/\s+/g, ' ').trim();
   const button = (text: string) => [...page().querySelectorAll('button')].find(b => b.textContent?.trim() === text)!;
-  const list = () => http().expectOne(request => request.url.endsWith('/GetRecipes'));
+  /** The one request for the list that still counts, as asking again cancels the one before. */
+  const list = () => {
+    const waiting = http().match(request => request.url.endsWith('/GetRecipes')).filter(request => !request.cancelled);
+    expect(waiting).toHaveLength(1);
+    return waiting[0];
+  };
 
   async function open(address: string) {
     await TestBed.inject(Router).navigateByUrl(address);

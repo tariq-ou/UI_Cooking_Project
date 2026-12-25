@@ -1,0 +1,33 @@
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  min-height: 44px;
+  margin: -0.6rem 0 0.6rem;
+  color: var(--ink-soft);
+}
+
+strong {
+  color: var(--ink);
+}
+
+.done {
+  color: var(--green);
+}
+
+.check {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.2rem;
+  border: none;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.check:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

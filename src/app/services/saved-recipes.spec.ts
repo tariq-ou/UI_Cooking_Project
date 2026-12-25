@@ -57,6 +57,26 @@ describe('SavedRecipes', () => {
     expect(saved.readOnly()).toBe(false);
   });
 
+  it('should only be the latest after a refresh that worked, until something changes', () => {
+    const saved = openWithSoupSaved();
+    expect(saved.latest()).toBe(false);
+
+    saved.refresh();
+    expect(saved.latest()).toBe(false);
+    list().flush([SOUP]);
+    expect(saved.latest()).toBe(true);
+
+    saved.refresh();
+    list().flush('', { status: 500, statusText: 'Error' });
+    expect(saved.latest()).toBe(false);
+
+    saved.changeStarted();
+    saved.changeEnded();
+    expect(saved.latest()).toBe(false);
+    list().flush([SOUP, PIZZA]);
+    expect(saved.latest()).toBe(true);
+  });
+
   it.each([0, 404, 500, 502, 503, 504])('should keep the copy, for reading only, when the answer is %i', status => {
     const saved = openWithSoupSaved();
     saved.refresh();

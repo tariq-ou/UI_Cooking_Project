@@ -14,11 +14,12 @@ import { toRows } from '../../utils/recipe-rows';
 import { DEFAULT_SORT, fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from '../../utils/recipe-sort';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
 import { RecipeRow } from '../recipe-row/recipe-row';
+import { SyncStatus } from '../sync-status/sync-status';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [ChoiceChips, RecipeRow],
+  imports: [ChoiceChips, RecipeRow, SyncStatus],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })

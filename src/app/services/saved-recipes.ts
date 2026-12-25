@@ -33,6 +33,8 @@ export class SavedRecipes {
   /** Whether the Mac answered the last request. Null until the first answer. */
   readonly connected = signal<boolean | null>(null);
   readonly refreshing = signal(false);
+  /** Only true when the last refresh worked and nothing has changed since. */
+  readonly latest = signal(false);
   readonly readOnly = computed(() => this.enabled && !this.connected());
   /** True once there is no point in waiting for a recipe that isn't in the copy. */
   readonly checked = computed(() => this.connected() !== null && !this.refreshing());
@@ -60,6 +62,7 @@ export class SavedRecipes {
     if (!this.enabled) return;
     this.request?.unsubscribe();
     this.refreshing.set(true);
+    this.latest.set(false);
     const changesMade = this.changesMade;
     this.request = this.api.getAllRecipes().pipe(finalize(() => this.refreshing.set(false))).subscribe({
       next: recipes => {
@@ -79,6 +82,7 @@ export class SavedRecipes {
 
   changeStarted() {
     this.changesUnderWay++;
+    this.latest.set(false);
   }
 
   /** Refreshes even after a failure, as the change may have been made before the connection was lost. */
@@ -91,6 +95,7 @@ export class SavedRecipes {
   private save(recipes: Recipe[]) {
     const copy = { savedAt: new Date().toISOString(), recipes };
     this.copy.set(copy);
+    this.latest.set(true);
     try {
       localStorage.setItem(KEY, JSON.stringify(copy));
     } catch (error) {
