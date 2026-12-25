@@ -33,6 +33,8 @@ export class SavedRecipes {
   /** Whether the Mac answered the last request. Null until the first answer. */
   readonly connected = signal<boolean | null>(null);
   readonly refreshing = signal(false);
+  /** While a change or a refresh is under way, it is too early to say whether the copy is the latest. */
+  readonly busy = computed(() => this.refreshing() || this.changesUnderWay() > 0);
   /** Only true when the last refresh worked and nothing has changed since. */
   readonly latest = signal(false);
   readonly readOnly = computed(() => this.enabled && !this.connected());
@@ -41,7 +43,7 @@ export class SavedRecipes {
 
   private request?: Subscription;
   /** To ignore a list that may have been read before a change was made. */
-  private changesUnderWay = 0;
+  private changesUnderWay = signal(0);
   private changesMade = 0;
 
   constructor() {
@@ -70,7 +72,7 @@ export class SavedRecipes {
           this.connected.set(false);
           return;
         }
-        if (this.changesUnderWay === 0 && changesMade === this.changesMade) this.save(recipes);
+        if (this.changesUnderWay() === 0 && changesMade === this.changesMade) this.save(recipes);
       },
       error: error => {
         console.error('Error refreshing the saved recipes:', error);
@@ -81,13 +83,13 @@ export class SavedRecipes {
   }
 
   changeStarted() {
-    this.changesUnderWay++;
+    this.changesUnderWay.update(count => count + 1);
     this.latest.set(false);
   }
 
   /** Refreshes even after a failure, as the change may have been made before the connection was lost. */
   changeEnded() {
-    this.changesUnderWay--;
+    this.changesUnderWay.update(count => count - 1);
     this.changesMade++;
     this.refresh();
   }

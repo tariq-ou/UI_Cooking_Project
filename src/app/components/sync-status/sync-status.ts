@@ -14,7 +14,7 @@ export class SyncStatus {
   protected saved = inject(SavedRecipes);
   protected app = inject(OfflineApp);
 
-  protected checking = computed(() => this.saved.refreshing() || this.app.version() === 'checking');
+  protected checking = computed(() => this.saved.busy() || this.app.version() === 'checking');
   protected checkedAt = computed(() => {
     const copy = this.saved.copy();
     return copy && new Date(copy.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

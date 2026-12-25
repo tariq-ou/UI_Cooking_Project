@@ -126,6 +126,20 @@ describe('SavedRecipes', () => {
     expect(names(saved)).toEqual(['Soup', 'Pizza']);
   });
 
+  it('should be busy from the start of a change until the refresh after it is done', () => {
+    const saved = openWithSoupSaved();
+    saved.refresh();
+    list().flush([SOUP]);
+    expect(saved.busy()).toBe(false);
+
+    TestBed.inject(HttpClient).post('/api/v1/recipe/export', {}).subscribe();
+    expect([saved.busy(), saved.latest()]).toEqual([true, false]);
+    http().expectOne('/api/v1/recipe/export').flush({});
+    expect(saved.busy()).toBe(true);
+    list().flush([SOUP]);
+    expect([saved.busy(), saved.latest()]).toEqual([false, true]);
+  });
+
   it('should not allow changes after coming back to the app until the Mac answers', () => {
     const saved = openWithSoupSaved();
     saved.refresh();

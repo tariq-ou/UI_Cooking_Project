@@ -8,7 +8,7 @@ import { SyncStatus } from './sync-status';
 describe('SyncStatus', () => {
   let fixture: ComponentFixture<SyncStatus>;
   const saved = () => ({
-    enabled: true, readOnly: signal(false), refreshing: signal(false), latest: signal(true),
+    enabled: true, readOnly: signal(false), busy: signal(false), latest: signal(true),
     copy: signal({ savedAt: '2026-12-25T14:32:00', recipes: [] }), refresh: vi.fn(),
   });
   const app = () => ({ version: signal('latest'), check: vi.fn(), update: vi.fn() });
@@ -41,7 +41,7 @@ describe('SyncStatus', () => {
   });
 
   it.each<[string, () => void]>([
-    ['Checking your Mac…', () => recipes.refreshing.set(true)],
+    ['Checking your Mac…', () => recipes.busy.set(true)],
     ['Checking your Mac…', () => offline.version.set('checking')],
     ["Couldn't check your recipes", () => recipes.latest.set(false)],
     ["Recipes up to date, but couldn't check the app", () => offline.version.set('unknown')],
