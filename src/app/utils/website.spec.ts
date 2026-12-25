@@ -1,4 +1,4 @@
-import { toWebsite, websiteName } from './website';
+import { isSamePage, toWebsite, websiteName } from './website';
 
 it.each([
   ['https://example.com/soup', 'https://example.com/soup'],
@@ -19,4 +19,13 @@ it.each([
   [undefined, null],
 ])('should name the website of "%s" as %s', (address, name) => {
   expect(websiteName(address)).toBe(name);
+});
+
+it.each([
+  ['https://www.example.com/soup/?utm_source=x#steps', 'http://example.com/Soup', true],
+  ['https://example.com/soup', 'https://example.com/stew', false],
+  ['https://example.com/soup', 'https://example.org/soup', false],
+  [null, null, false],
+])('should compare the pages "%s" and "%s"', (one, other, same) => {
+  expect(isSamePage(one, other)).toBe(same);
 });

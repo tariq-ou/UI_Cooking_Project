@@ -1,0 +1,61 @@
+.link-reader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+
+.address,
+textarea {
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+}
+
+.address {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+}
+
+textarea {
+  width: 100%;
+  margin-top: 0.6rem;
+  resize: vertical;
+}
+
+a {
+  color: inherit;
+}
+
+details,
+.hint,
+.error,
+.note {
+  flex-basis: 100%;
+}
+
+summary {
+  cursor: pointer;
+}
+
+p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.hint,
+summary {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--red);
+}

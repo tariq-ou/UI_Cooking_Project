@@ -4,6 +4,7 @@ import { finalize, Subscription } from 'rxjs';
 
 import { ReadRecipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
+import { readErrorMessage } from '../../utils/read-error';
 
 /** Just under what the recipe server accepts. */
 const LARGEST_TOTAL = 95_000_000;
@@ -50,7 +51,7 @@ export class RecipePhoto {
       next: recipe => this.recipeRead.emit(recipe),
       error: (error: HttpErrorResponse) => {
         console.error('Error reading the photo:', error);
-        this.error.set(explain(error));
+        this.error.set(readErrorMessage(error, 'photo'));
       },
     });
   }
@@ -58,10 +59,4 @@ export class RecipePhoto {
   protected cancel() {
     this.request?.unsubscribe();
   }
-}
-
-function explain(error: HttpErrorResponse): string {
-  if (error.status === 422 && error.error?.detail) return error.error.detail;
-  if ([0, 502, 503, 504].includes(error.status)) return 'The recipe server did not answer, so the photo was not read. Please try again.';
-  return 'Something went wrong while reading the photo. Please try again.';
 }

@@ -22,6 +22,7 @@
 
 <div [class.with-photos]="photos().length">
 <form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form page-panel">
+  <app-recipe-link *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (pageRead)="fillInFromPage($event)" />
   <app-recipe-photo *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (recipeRead)="fillIn($event)" />
 
   <div class="form-group">
@@ -106,11 +107,11 @@
   <button
     type="submit"
     class="btn primary submit-btn"
-    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving() || readingPhoto() || !ready() || saved.readOnly()">
+    [disabled]="recipeForm.invalid || hasInvalidAmount() || saving() || reading() || !ready() || saved.readOnly()">
     {{ saving() ? 'Saving…' : 'Save Recipe' }}
   </button>
 
-  <p *ngIf="readingPhoto()" class="check-first">Still reading your photo. You can save once it's done.</p>
+  <p *ngIf="reading()" class="check-first">Still reading your recipe. You can save once it's done.</p>
   <p *ngIf="checkFirst()" class="check-first" role="status">
     Not saved yet. The text you pasted is now in the list. Check it, then press Save again.
   </p>

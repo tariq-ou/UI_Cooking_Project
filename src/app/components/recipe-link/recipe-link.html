@@ -1,0 +1,46 @@
+<div class="link-reader">
+  @if (reading()) {
+    <p role="status">Reading the page… This usually takes about 10 seconds.</p>
+    <button type="button" class="btn" (click)="cancel()">Cancel</button>
+  } @else {
+    <input
+      #address
+      class="address"
+      aria-label="Link to a recipe"
+      placeholder="Paste a link to a recipe"
+      inputmode="url"
+      autocapitalize="off"
+      autocomplete="off"
+      [value]="link()"
+      (input)="link.set(address.value)"
+      (keydown.enter)="read($event)" />
+    <button type="button" class="btn" [disabled]="disabled() || !(link().trim() || text().trim())" (click)="read()">Fill in from a link</button>
+    <details>
+      <summary>Website won't open? Paste its text</summary>
+      <textarea
+        #words
+        rows="5"
+        aria-label="Text of the page"
+        placeholder="On the page, select all and copy. Then paste it here."
+        [value]="text()"
+        (input)="text.set(words.value)"></textarea>
+    </details>
+    <p class="hint">The words on the page are sent to Claude to be read.</p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (alreadyAdded()) {
+    <p class="note" role="status">You already have this one: “{{ alreadyAdded() }}”. You can still add it again.</p>
+  }
+  @if (filledFrom() !== null) {
+    <p class="note" role="status">
+      @if (websiteName(filledFrom()); as website) {
+        Filled in from <a [href]="filledFrom()" target="_blank" rel="noopener noreferrer">{{ website }}</a>. Check it before you save.
+      } @else {
+        Filled in from your text. Check it before you save.
+      }
+    </p>
+  }
+</div>

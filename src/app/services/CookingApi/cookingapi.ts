@@ -116,6 +116,11 @@ export class CookingApi implements IRecipeService {
     return this.http.post<ReadRecipe>(`${environment.apiUrl}/api/v1/recipephoto`, formData);
   }
 
+  /** Reads a recipe from a web page, or from its text when that is given. Nothing is saved. */
+  readRecipePage(url: string | null, text: string): Observable<ReadRecipe> {
+    return this.http.post<ReadRecipe>(`${environment.apiUrl}/api/v1/recipepage`, { url, text });
+  }
+
   /** Saves only the rating. Null clears it. */
   rateRecipe(id: number, rating: number | null): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}/rating`, { rating });

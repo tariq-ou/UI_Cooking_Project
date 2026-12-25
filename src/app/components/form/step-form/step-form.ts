@@ -48,11 +48,11 @@ export class StepsForm implements OnChanges {
   }
 
   /** Adds lines read from a photo. */
-  addRead(lines: ReadLine[]) {
+  addRead(lines: ReadLine[], checkFractions = true) {
     for (const { text, heading, unclear } of lines) {
       const line: StepLine = { type: heading ? 'heading' : 'step', text };
       this.lines.push(line);
-      if (unclear || hasFraction(text)) this.unclear.add(line);
+      if (unclear || (checkFractions && hasFraction(text))) this.unclear.add(line);
     }
     this.sendChanges();
   }

@@ -90,7 +90,7 @@ export class IngredientForm {
   }
 
   /** Adds lines read from a photo. */
-  addRead(lines: ReadLine[]) {
+  addRead(lines: ReadLine[], checkFractions = true) {
     for (const line of lines) {
       const text = line.heading ? line.text.replace(/:?$/, ':') : line.text;
       const parsed = parseIngredients(text);
@@ -98,7 +98,7 @@ export class IngredientForm {
       if (parsed.length === 0) parsed.push({ ingredient: { name: line.text, amount: 1, unit: 'as needed' }, unclear: true });
       for (const { ingredient, unclear } of parsed) {
         this.ingredients.push(ingredient);
-        if (unclear || line.unclear || hasFraction(line.text)) this.unclear.add(ingredient);
+        if (unclear || line.unclear || (checkFractions && hasFraction(line.text))) this.unclear.add(ingredient);
       }
     }
     this.ingredientsChange.emit(this.ingredients);

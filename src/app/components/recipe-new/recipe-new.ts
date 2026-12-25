@@ -17,13 +17,14 @@ import { EFFORTS, readPrintedTime, toMinutes } from '../../utils/time-and-effort
 import { toWebsite } from '../../utils/website';
 import {saveErrorMessage} from '../../utils/save-error';
 import { PhotoViewer } from '../photo-viewer/photo-viewer';
+import { PageRead, RecipeLink } from '../recipe-link/recipe-link';
 import { RecipePhoto } from '../recipe-photo/recipe-photo';
 import { SavedRecipes } from '../../services/saved-recipes';
 
 @Component({
   standalone: true,
   selector: 'app-recipe-new',
-  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule, RecipePhoto, PhotoViewer],
+  imports: [FormsModule, IngredientForm, StepsForm, BallRating, ChoiceChips, CommonModule, RecipeLink, RecipePhoto, PhotoViewer],
   templateUrl: './recipe-new.html',
   styleUrl: './recipe-new.css',
 })
@@ -107,6 +108,7 @@ export class RecipeNew implements OnInit {
   private ingredientForm = viewChild.required(IngredientForm);
   private stepsForm = viewChild.required(StepsForm);
   private photoReader = viewChild(RecipePhoto);
+  private linkReader = viewChild(RecipeLink);
 
 
   ngOnInit() {
@@ -159,12 +161,18 @@ export class RecipeNew implements OnInit {
   }
 
   /** Saving now would leave out what is still being read. */
-  protected readingPhoto(): boolean {
-    return this.photoReader()?.reading() ?? false;
+  protected reading(): boolean {
+    return [this.photoReader(), this.linkReader()].some(reader => reader?.reading());
   }
 
-  /** Adds what was read from a photo, keeping anything already typed. */
-  protected fillIn(read: ReadRecipe) {
+  protected fillInFromPage({ recipe, url }: PageRead) {
+    if (!this.recipeAdd.sourceUrl?.trim()) this.recipeAdd.sourceUrl = url;
+    // The words on a page can't be misread like a small fraction in a photo.
+    this.fillIn(recipe, false);
+  }
+
+  /** Adds what was read, keeping anything already typed. */
+  protected fillIn(read: ReadRecipe, checkFractions = true) {
     if (!this.recipeAdd.name.trim()) this.recipeAdd.name = read.name;
 
     if (!this.servingsChanged && read.servings) {
@@ -185,8 +193,8 @@ export class RecipeNew implements OnInit {
       this.timeToCheck.set(read.time);
     }
 
-    this.ingredientForm().addRead(read.ingredients);
-    this.stepsForm().addRead(read.steps);
+    this.ingredientForm().addRead(read.ingredients, checkFractions);
+    this.stepsForm().addRead(read.steps, checkFractions);
     this.photos.update(photos => [...photos, ...read.photos]);
     this.cdr.markForCheck();
   }
@@ -268,7 +276,7 @@ export class RecipeNew implements OnInit {
   }
 
   onSubmit() {
-    if (this.saving() || this.readingPhoto() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
+    if (this.saving() || this.reading() || !this.ready() || this.saved.readOnly() || this.hasInvalidAmount() || Date.now() - this.pausedAt < 1000) return;
     // Pressing Enter saves without leaving the box a heading was typed in.
     this.ingredientForm().makeHeadings();
     const addedIngredients = this.ingredientForm().addPasted();
