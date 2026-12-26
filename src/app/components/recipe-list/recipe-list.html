@@ -78,14 +78,13 @@
       <section class="right-page menu">
         <p class="kicker">Still to cook</p>
         <h2>On the menu</h2>
-        @for (recipe of menu().slice(0, MENU_PREVIEW); track recipe.id) {
-          <app-recipe-line [recipe]="recipe" [chapter]="ON_THE_MENU" />
-        } @empty {
-          <p class="message">Nothing yet. Give a recipe the type “On the menu” and it shows up here.</p>
-        }
-        @if (menu().length > MENU_PREVIEW) {
-          <a class="see-all" routerLink="/recipes" [queryParams]="address.chapter(ON_THE_MENU)">See all {{ menu().length }}</a>
-        }
+        <div #menuList class="menu-list">
+          @for (recipe of menu(); track recipe.id) {
+            <app-recipe-line [recipe]="recipe" [chapter]="ON_THE_MENU" />
+          } @empty {
+            <p class="message">Nothing yet. Give a recipe the type “On the menu” and it shows up here.</p>
+          }
+        </div>
       </section>
     } @else {
       @for (spread of spreads(); track $index) {

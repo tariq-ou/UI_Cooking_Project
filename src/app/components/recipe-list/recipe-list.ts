@@ -1,4 +1,4 @@
-import { afterRenderEffect, Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -21,9 +21,6 @@ import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
 import { EffortBadge } from '../effort-badge/effort-badge';
 import { RecipeLine } from '../recipe-line/recipe-line';
 import { SyncStatus } from '../sync-status/sync-status';
-
-/** How many recipes on the menu the contents show. The rest are in their own chapter. */
-const MENU_PREVIEW = 7;
 
 /** The recipes as a book: its contents, a chapter for each type, or what was found with a search or filter. */
 @Component({
@@ -90,6 +87,8 @@ export class RecipeListComponent implements OnInit {
     image: buildImageUrl(`/rating/${rating}.webp`),
   }, { rating })));
 
+  /** What is on the menu, in the contents. On a computer it scrolls inside its page. */
+  private menuList = viewChild<ElementRef<HTMLElement>>('menuList');
   private typing?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -105,7 +104,8 @@ export class RecipeListComponent implements OnInit {
     // Once this page is being taken away it's too late to see how far down it was.
     this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
       this.address.left = {
-        address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
+        address: this.addressText(), top: document.documentElement.scrollTop, menuTop: this.menuList()?.nativeElement.scrollTop ?? 0,
+        showFilters: this.showFilters()
       };
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
@@ -130,6 +130,8 @@ export class RecipeListComponent implements OnInit {
       if (placed || !this.recipes()) return;
       placed = true;
       document.documentElement.scrollTop = left?.top ?? 0;
+      const menu = this.menuList()?.nativeElement;
+      if (menu) menu.scrollTop = left?.menuTop ?? 0;
     });
   }
 
@@ -207,7 +209,6 @@ export class RecipeListComponent implements OnInit {
     return { ...choice, count: filterRecipes(this.recipes() ?? [], { ...this.activeFilter(), ...only }).length };
   }
 
-  protected readonly MENU_PREVIEW = MENU_PREVIEW;
   protected readonly ON_THE_MENU = ON_THE_MENU;
   protected readonly chapterHeading = chapterHeading;
   protected readonly recipePhotoUrl = recipePhotoUrl;

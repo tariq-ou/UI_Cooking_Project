@@ -104,12 +104,15 @@ describe('RecipeListComponent', () => {
     expect(texts('.message')).toEqual(['No recipes in this chapter yet.']);
   });
 
-  it('should show part of a long menu in the contents, with a link to the rest', async () => {
+  it('should show the whole menu in the contents, and be as far down in it when returning', async () => {
     const menu = (count: number) => Array.from({ length: count }, (_, id) => ({ ...RECIPES[0], id, types: ['On the menu'] }));
-    await open('/recipes', request => request.flush(menu(8)));
-    expect(texts('.menu .name')).toHaveLength(7);
-    expect(texts('.see-all')).toEqual(['See all 8']);
-    expect(page().querySelector('.see-all')?.getAttribute('href')).toBe('/recipes?type=On%20the%20menu');
+    await open('/recipes', request => request.flush(menu(20)));
+    expect(texts('.menu .name')).toHaveLength(20);
+
+    page().querySelector('.menu-list')!.scrollTop = 500;
+    await openRecipe(RECIPES[1]);
+    await open('/recipes', request => request.flush(menu(20)));
+    expect(page().querySelector('.menu-list')!.scrollTop).toBe(500);
   });
 
   it('should say when a chapter is empty', async () => {
