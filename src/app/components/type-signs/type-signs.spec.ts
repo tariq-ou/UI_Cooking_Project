@@ -37,16 +37,16 @@ describe('TypeSigns', () => {
   it('should start where a chosen sign can be seen', async () => {
     fixture.componentRef.setInput('chosen', ['Soup']);
     // The test browser has no layout, so say where the sign is.
-    const place = (name: 'offsetLeft' | 'offsetWidth' | 'clientWidth', value: number) =>
+    const place = (name: 'offsetTop' | 'offsetHeight' | 'clientHeight', value: number) =>
       Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
-    const before = (['offsetLeft', 'offsetWidth', 'clientWidth'] as const).map(name =>
+    const before = (['offsetTop', 'offsetHeight', 'clientHeight'] as const).map(name =>
       [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const);
-    place('offsetLeft', 700);
-    place('offsetWidth', 100);
-    place('clientWidth', 300);
+    place('offsetTop', 700);
+    place('offsetHeight', 100);
+    place('clientHeight', 300);
     try {
       await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).querySelector('.signs')!.scrollLeft).toBe(600);
+      expect((fixture.nativeElement as HTMLElement).querySelector('.signs')!.scrollTop).toBe(600);
     } finally {
       for (const [name, was] of before) {
         if (was) Object.defineProperty(HTMLElement.prototype, name, was);

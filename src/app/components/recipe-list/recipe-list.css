@@ -61,6 +61,10 @@ app-sync-status:empty {
   cursor: pointer;
 }
 
+.chosen-types {
+  display: none;
+}
+
 .filter-groups:not([hidden]) {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
@@ -129,24 +133,24 @@ app-sync-status:empty {
     flex: 1;
     min-height: 0;
     margin-bottom: 1.2rem;
+    /* Above the search there would be a gap for the notes to show through */
+    padding-top: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
     /* So that a note reached with the keyboard isn't behind the search */
     scroll-padding: 5.5rem 0 1.5rem;
-    /* Above the search there would be a gap for the notes to show through */
-    padding-top: 0;
     scrollbar-color: var(--brass) transparent;
     background-attachment: local;
+  }
+
+  h1 {
+    margin-top: 1.4rem;
   }
 
   .tools {
     position: sticky;
     z-index: 2;
     top: 0;
-  h1 {
-    margin-top: 1.4rem;
-  }
-
     margin: 0 calc(-1 * var(--board-gap));
     padding: 0.7rem var(--board-gap);
     background: var(--green);
@@ -171,19 +175,26 @@ app-sync-status:empty {
 
 /* Two columns on a phone, where the whole page scrolls */
 @media (max-width: 640px) {
-  :host {
-    display: block;
-    /* So that the signs never cover the end of the board */
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  /* Keeps clear of the tabs on the right */
+  .board {
+    padding-right: 2.3rem;
   }
 
   .search {
     flex-basis: 100%;
   }
 
-  /* With Clear all there is no room for the sorting on the same line, so the count goes below it */
-  .tools:has(.clear) > :is([role="status"], .clear) {
+  .sort {
+    flex: 1 0 calc(100% - 8.5rem);
+  }
+
+  /* What is shown goes on a line of its own */
+  .tools > :is(.chosen-types, [role="status"], .clear) {
     order: 1;
+  }
+
+  .chosen-types {
+    display: inline;
   }
 
   .filter-groups:not([hidden]) {

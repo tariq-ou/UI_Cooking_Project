@@ -27,6 +27,9 @@
         Filters{{ chosenInPanel() ? ' (' + chosenInPanel() + ')' : '' }}
       </button>
 
+      @if (chosenTypes()) {
+        <strong class="chosen-types" aria-hidden="true">{{ chosenTypes() }}</strong>
+      }
       <span role="status">{{ isFiltered() ? shown().length + ' of ' : '' }}{{ all.length }} recipes</span>
       @if (isFiltered()) {
         <button type="button" class="clear on-board" (click)="clear(); search.focus()">Clear all</button>

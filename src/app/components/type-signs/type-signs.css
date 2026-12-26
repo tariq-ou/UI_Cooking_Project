@@ -79,22 +79,24 @@
   outline-color: var(--ink);
 }
 
-/* Within reach of a thumb, and swiped sideways */
+/* Small tabs sticking out from the right edge, within reach of a thumb. They scroll by themselves. */
 @media (max-width: 640px) {
   .signs {
     position: fixed;
     z-index: 3;
-    inset: auto 0 0;
-    margin: 0;
-    flex-wrap: nowrap;
+    inset: auto 0 calc(8px + env(safe-area-inset-bottom, 0px)) auto;
+    flex-flow: column nowrap;
     justify-content: flex-start;
-    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
-    border-top: var(--beam) solid var(--brass);
-    background: var(--page);
-    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.27);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding: 0 10px;
+    align-items: flex-end;
+    gap: 7px;
+    box-sizing: border-box;
+    width: 58px;
+    max-height: calc(100dvh - 125px - env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    padding: 4px 0;
+    border: none;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
   }
 
@@ -103,13 +105,58 @@
   }
 
   .sign {
+    justify-content: center;
+    box-sizing: border-box;
+    width: 46px;
     min-height: 48px;
-    margin-top: 14px;
-    padding: 0 11px;
+    margin: 0;
+    padding: 0;
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.35);
   }
 
   .sign::before,
   .sign::after {
-    height: 14px;
+    content: none;
+  }
+
+  .sign app-category-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  /* Still read out */
+  .name,
+  .sign small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sign.none {
+    border-style: solid;
+    background: #ddcfa9;
+    box-shadow: none;
+  }
+
+  .sign.none app-category-icon {
+    opacity: 0.45;
+  }
+
+  /* Pulled out further */
+  .sign[aria-pressed="true"] {
+    width: 56px;
+    border-right: none;
+  }
+
+  .sign:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .sign[aria-pressed="true"]:focus-visible {
+    outline-color: var(--panel);
   }
 }

@@ -179,6 +179,7 @@ describe('RecipeListComponent', () => {
     expect([count('Main'), count('Soup'), count('Bread')]).toEqual(['2', '1', '0']);
 
     await press(chip('Soup'));
+    expect(text(page().querySelector('.chosen-types')!)).toBe('On the menu + Soups');
     expect(kinds()).toEqual(['Soups: Ramen']);
     expect([count('On the menu'), count('Main')]).toEqual(['1', '2']);
 

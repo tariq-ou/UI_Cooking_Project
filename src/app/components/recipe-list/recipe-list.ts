@@ -47,6 +47,8 @@ export class RecipeListComponent implements OnInit {
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
   notes = computed(() => toNotes(sortRecipes(this.shown(), this.sort()), this.filter().types));
+  /** Written out on a phone, where the signs are only drawings. */
+  chosenTypes = computed(() => this.filter().types.map(typeName).join(' + '));
   chosenCount = computed(() => countChosen(this.filter()));
   /** Without the signs, which are always in view. */
   chosenInPanel = computed(() => this.chosenCount() - this.filter().types.length);

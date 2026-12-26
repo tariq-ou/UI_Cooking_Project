@@ -3,7 +3,7 @@ import { afterNextRender, Component, ElementRef, input, output, viewChild } from
 import { CategoryIcon } from '../category-icon/category-icon';
 import { Choice } from '../choice-chips/choice-chips';
 
-/** The recipe types as signs hanging from the beam. On a phone they hang at the bottom of the screen. */
+/** The recipe types as signs hanging from the beam. On a phone they are tabs down the right side, with only the drawing. */
 @Component({
   selector: 'app-type-signs',
   imports: [CategoryIcon],
@@ -22,7 +22,7 @@ export class TypeSigns {
     afterNextRender(() => {
       const signs = this.signs().nativeElement;
       const sign = signs.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (sign) signs.scrollLeft = sign.offsetLeft - (signs.clientWidth - sign.offsetWidth) / 2;
+      if (sign) signs.scrollTop = sign.offsetTop - (signs.clientHeight - sign.offsetHeight) / 2;
     });
   }
 }
