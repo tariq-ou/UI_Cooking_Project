@@ -1,0 +1,14 @@
+<a class="line" [routerLink]="['/recipes', recipe().id]">
+  <img class="photo" [src]="recipePhotoUrl(recipe())" alt="" loading="lazy" />
+  <span class="about">
+    <strong class="name">{{ recipe().name }}</strong>
+    @if (details()) {
+      <span class="details">{{ details() }}</span>
+    }
+  </span>
+  <i class="dots"></i>
+  <app-ball-rating [rating]="recipe().rating" />
+  @if (effort(); as effort) {
+    <img class="slime" [src]="effort.image" [alt]="effort.name" />
+  }
+</a>

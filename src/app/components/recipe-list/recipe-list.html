@@ -1,31 +1,39 @@
-<section class="recipe-list">
-  <h1 class="title">Recipe Logbook</h1>
-  <app-sync-status quiet />
+<app-book [open]="isContents() ? null : chapter() ?? undefined" [types]="types()">
+  <div class="left-page opening">
+    @if (chapter(); as type) {
+      <p class="kicker">Chapter {{ types().indexOf(type) + 1 }}</p>
+      <h1>{{ chapterHeading(type) }}</h1>
+    } @else if (isFiltered()) {
+      <p class="kicker">In the whole book</p>
+      <h1>Found</h1>
+    } @else {
+      <p class="kicker">Recipe Logbook</p>
+      <h1>Contents</h1>
+    }
+    <app-sync-status quiet />
 
-  @if (recipes(); as all) {
-    <div class="page-panel">
-      <input
-        #search
-        type="search"
-        class="search"
-        placeholder="Search by name"
-        aria-label="Search by name"
-        [value]="filter().name"
-        (input)="searchFor(search.value)"
-        (change)="apply({ name: search.value })" />
+    @if (recipes()) {
+      <div class="tools">
+        <input
+          #search
+          type="search"
+          class="search"
+          placeholder="Search the book"
+          aria-label="Search by name"
+          [value]="filter().name"
+          (input)="searchFor(search.value)"
+          (change)="apply({ name: search.value }, openPage())" />
+        <button
+          type="button"
+          class="btn filters-toggle"
+          aria-controls="filter-groups"
+          [attr.aria-expanded]="showFilters()"
+          (click)="showFilters.set(!showFilters())">
+          Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
+        </button>
+      </div>
 
-      <button
-        type="button"
-        class="btn filters-toggle"
-        aria-controls="filter-groups"
-        [attr.aria-expanded]="showFilters()"
-        (click)="showFilters.set(!showFilters())">
-        Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
-      </button>
-
-      <div id="filter-groups" class="filter-groups" [class.open]="showFilters()">
-        <span class="filter-label" aria-hidden="true">Type</span>
-        <app-choice-chips label="Type" [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
+      <div id="filter-groups" class="filter-groups" [hidden]="!showFilters()">
         <span class="filter-label" aria-hidden="true">Made with</span>
         <app-choice-chips label="Made with" [choices]="madeWithChoices()" [chosen]="filter().madeWith" (toggled)="toggleMadeWith($event)" />
         <span class="filter-label" aria-hidden="true">Work</span>
@@ -33,33 +41,98 @@
         <span class="filter-label" aria-hidden="true">Rating</span>
         <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
       </div>
-    </div>
 
-    <div class="summary">
-      <span role="status">{{ isFiltered() ? shown().length + ' of ' : '' }}{{ all.length }} recipes</span>
-      @if (isFiltered()) {
-        <button type="button" class="clear" (click)="clear(); search.focus()">Clear all</button>
-      }
-      <label class="sort">
-        Sort by
-        <select #sorting (change)="sortBy(sorting.value)">
-          @for (choice of sorts; track choice.value) {
-            <option [value]="choice.value" [selected]="choice.value === sort()">{{ choice.text }}</option>
-          }
-        </select>
-      </label>
-    </div>
-
-    <div class="rows">
-      @for (row of rows(); track row.heading) {
-        <app-recipe-row [heading]="row.heading" [type]="row.type" [recipes]="row.recipes" />
-      } @empty {
+      <div class="summary">
+        <span role="status">{{ isFiltered() ? shown().length + ' of ' : '' }}{{ total() }} {{ total() === 1 ? 'recipe' : 'recipes' }}</span>
         @if (isFiltered()) {
-          <p class="message">No recipes match. Turn off a filter, or clear them all.</p>
+          <button type="button" class="clear" (click)="clear(); search.focus()">Clear all</button>
         }
+        <label class="sort">
+          Sort by
+          <select #sorting (change)="sortBy(sorting.value)">
+            @for (choice of sorts; track choice.value) {
+              <option [value]="choice.value" [selected]="choice.value === sort()">{{ choice.text }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    } @else if (loadFailed()) {
+      <p class="message" role="alert">Your recipes could not be loaded. Check that the recipe server is running, then refresh the page.</p>
+    }
+  </div>
+
+  @if (recipes()) {
+    @if (isContents()) {
+      <ul class="left-page contents">
+        @for (chapter of contents(); track chapter.type) {
+          <li>
+            <a [class.empty]="!chapter.count" routerLink="/recipes" [queryParams]="address.chapter(chapter.type)">
+              <app-category-icon [type]="chapter.type" />
+              <span>{{ chapterHeading(chapter.type) }}</span>
+              <i class="dots"></i>
+              <b>{{ chapter.count }}</b>
+            </a>
+          </li>
+        }
+      </ul>
+      <section class="right-page menu">
+        <p class="kicker">Still to cook</p>
+        <h2>On the menu</h2>
+        @for (recipe of menu().slice(0, MENU_PREVIEW); track recipe.id) {
+          <app-recipe-line [recipe]="recipe" [chapter]="ON_THE_MENU" />
+        } @empty {
+          <p class="message">Nothing yet. Give a recipe the type “On the menu” and it shows up here.</p>
+        }
+        @if (menu().length > MENU_PREVIEW) {
+          <a class="see-all" routerLink="/recipes" [queryParams]="address.chapter(ON_THE_MENU)">See all {{ menu().length }}</a>
+        }
+      </section>
+    } @else {
+      @for (spread of spreads(); track $index) {
+        <div class="left-page lines" [class.turned]="$index !== openPage()">
+          @if ($first && first(); as recipe) {
+            <a class="first" [routerLink]="['/recipes', recipe.id]">
+              <span class="photo">
+                <img [src]="recipePhotoUrl(recipe)" alt="" />
+                <app-effort-badge [value]="recipe.effort" />
+              </span>
+              <h2>{{ recipe.name }}</h2>
+              <app-ball-rating [rating]="recipe.rating" />
+              @if (sort() === 'highest' && recipe.rating) {
+                <span class="note">Your highest rated {{ isFiltered() ? 'match' : 'in this chapter' }}</span>
+              }
+            </a>
+          }
+          @for (line of spread.left; track $index) {
+            @if (line.recipe) {
+              <app-recipe-line [recipe]="line.recipe" [chapter]="chapter()" />
+            } @else {
+              <h2 class="kind">{{ line.heading }}</h2>
+            }
+          }
+          @if (!shown().length) {
+            <p class="message">
+              {{ isFiltered() ? 'No recipes match. Turn off a filter, or clear them all.' : 'No recipes in this chapter yet.' }}
+            </p>
+          }
+        </div>
+        <div class="right-page lines" [class.turned]="$index !== openPage()">
+          @for (line of spread.right; track $index) {
+            @if (line.recipe) {
+              <app-recipe-line [recipe]="line.recipe" [chapter]="chapter()" />
+            } @else {
+              <h2 class="kind">{{ line.heading }}</h2>
+            }
+          }
+        </div>
       }
-    </div>
-  } @else if (loadFailed()) {
-    <p class="message" role="alert">Your recipes could not be loaded. Check that the recipe server is running, then refresh the page.</p>
+      @if (spreads().length > 1) {
+        <nav class="turning" aria-label="Pages">
+          <button type="button" class="btn" [disabled]="openPage() === 0" (click)="turn(-1)">← Back a page</button>
+          <span role="status">Page {{ openPage() + 1 }} of {{ spreads().length }}</span>
+          <button type="button" class="btn" [disabled]="openPage() === spreads().length - 1" (click)="turn(1)">Turn the page →</button>
+        </nav>
+      }
+    }
   }
-</section>
+</app-book>

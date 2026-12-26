@@ -10,13 +10,20 @@
   --brass: #b8923f;
   --red: #a63a24;
   --warning: #f6dfa4;
+  --cover: #6d2a1b;      /* the leather around the pages */
+  --leather: #822f1e;
+  --gold: #f0d593;       /* writing on the leather */
+  --tab: #dcc894;
+  --shade: #d9cba6;      /* where the pages meet */
   --heading: 'Grenze Gotisch', Georgia, serif;
   --body: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  background: var(--page);
+  min-height: 100vh;
+  /* The book lies on a green table */
+  background: radial-gradient(1100px 700px at 50% 340px, #3d6049, transparent), var(--green-dark);
   color: var(--ink);
   font: 500 1rem/1.55 var(--body);
 }
@@ -35,14 +42,35 @@ button, input, select, textarea {
   outline-offset: 2px;
 }
 
-/* A page of the guide: a thin line drawn just inside the edge */
+/* A single page in a leather cover */
 .page-panel {
   padding: 1.5rem;
-  border: 1px solid var(--line);
-  outline: 1px solid var(--line);
-  outline-offset: -6px;
-  border-radius: 6px;
+  border: 10px solid var(--cover);
+  border-radius: 14px;
   background: var(--panel);
+  box-shadow: 0 0 0 2px var(--brass), 0 18px 40px rgb(0 0 0 / 0.4);
+}
+
+/* The two pages of an open book. Used inside app-book, which puts them side by side. */
+.left-page,
+.right-page {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2rem 2.4rem;
+}
+
+.left-page {
+  grid-column: 1;
+}
+
+.right-page {
+  grid-area: 1 / 2 / span 2;
+}
+
+.kicker {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  color: var(--red);
 }
 
 .btn {
@@ -88,8 +116,16 @@ button, input, select, textarea {
   cursor: not-allowed;
 }
 
+@media (max-width: 1099px) {
+  .left-page,
+  .right-page {
+    padding: 1.3rem 1.1rem;
+  }
+}
+
 @media (max-width: 640px) {
   .page-panel {
     padding: 1.1rem;
+    border-width: 7px;
   }
 }

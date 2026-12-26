@@ -17,9 +17,12 @@ const RECIPES = [
 describe('RecipeListComponent', () => {
   let harness: RouterTestingHarness;
   const page = () => harness.routeNativeElement!;
-  /** The recipes on the page, once each, as one with two types is in two rows. */
-  const names = () => [...new Set([...page().querySelectorAll('.card h3')].map(name => name.textContent))];
-  const headings = () => [...page().querySelectorAll('app-recipe-row h2')].map(h => h.textContent?.trim());
+  const texts = (selector: string) => [...page().querySelectorAll(selector)].map(element => element.textContent?.replace(/\s+/g, ' ').trim());
+  /** The recipes in reading order. */
+  const names = () => texts('.first h2, .right-page .name, .left-page .name');
+  const title = () => page().querySelector('h1')?.textContent;
+  const link = (start: string) =>
+    [...page().querySelectorAll<HTMLAnchorElement>('.contents a, .tab')].find(a => a.textContent?.trim().startsWith(start))!;
   const chip = (start: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('.chip')].find(c => c.textContent?.trim().startsWith(start))!;
   const summary = () => page().querySelector('.summary [role="status"]')?.textContent;
@@ -33,7 +36,7 @@ describe('RecipeListComponent', () => {
     await harness.fixture.whenStable();
   }
 
-  async function press(button: HTMLButtonElement) {
+  async function press(button: HTMLElement) {
     button.click();
     await harness.fixture.whenStable();
   }
@@ -58,17 +61,84 @@ describe('RecipeListComponent', () => {
     sessionStorage.clear();
   });
 
-  it('should show the recipes in a row for each type', async () => {
+  it('should open at the contents, with a count for each chapter and what is on the menu', async () => {
+    await open('/recipes', request => request.flush([...RECIPES, { ...RECIPES[0], id: 10, name: 'Ramen', types: ['On the menu'] }]));
+
+    expect(title()).toBe('Contents');
+    expect(summary()).toBe('4 recipes');
+    expect(texts('.contents a').filter(text => !text?.endsWith('0'))).toEqual(['On the menu1', 'Mains2', 'Salads1', 'Not sorted yet1']);
+    expect(texts('.menu .name')).toEqual(['Ramen']);
+  });
+
+  it('should open a chapter from the contents or its tab', async () => {
     await open('/recipes');
 
-    expect(headings()).toEqual(['Mains 2', 'Salads 1', 'Not sorted yet 1']);
-    expect(names()).toEqual(['Pasta salad', 'Curry', 'Pizza']);
-    expect(summary()).toBe('3 recipes');
+    await press(link('Mains'));
+    expect(title()).toBe('Mains');
+    expect(page().querySelector('.first')?.getAttribute('href')).toBe('/recipes/9');
+    expect(names()).toEqual(['Pasta salad', 'Curry']);
+    expect(address()).toBe('/recipes?type=Main');
+
+    await press([...page().querySelectorAll<HTMLElement>('.tab')].at(-1)!);
+    expect(title()).toBe('Not sorted yet');
+    expect(names()).toEqual(['Pizza']);
+    expect(page().querySelector('.tab[aria-current]')?.textContent?.trim()).toBe('Not sorted yet');
+  });
+
+  it('should open the first chapter of an address with several', async () => {
+    await open('/recipes?type=Salad&type=Main');
+    expect([title(), summary()]).toEqual(['Mains', '2 recipes']);
+  });
+
+  it('should say when a chapter is empty', async () => {
+    await open('/recipes?type=Bread');
+    expect(texts('.message')).toEqual(['No recipes in this chapter yet.']);
+  });
+
+  describe('turning pages', () => {
+    const many = Array.from({ length: 20 }, (_, index) => ({ ...RECIPES[1], id: index + 1, name: `Pie ${String(index + 1).padStart(2, '0')}` }));
+    const shown = () => texts('.lines:not(.turned) .first h2, .lines:not(.turned) .name');
+    const turning = () => [...page().querySelectorAll<HTMLButtonElement>('.turning button')];
+    const openMany = (url: string) => open(url, request => request.flush(many));
+
+    it('should show a few recipes at a time, and keep the page in the address', async () => {
+      await openMany('/recipes?type=Main');
+      expect([shown()[0], shown().at(-1), shown().length]).toEqual(['Pie 01', 'Pie 09', 9]);
+      expect(turning().map(button => button.disabled)).toEqual([true, false]);
+
+      await press(turning()[1]);
+      expect([shown()[0], shown().at(-1)]).toEqual(['Pie 10', 'Pie 20']);
+      expect(turning().map(button => button.disabled)).toEqual([false, true]);
+      expect(texts('.turning span')).toEqual(['Page 2 of 2']);
+      expect(address()).toBe('/recipes?type=Main&page=2');
+      expect(TestBed.inject(RecipeListAddress).queryParams).toEqual({ type: ['Main'], page: 2 });
+    });
+
+    it('should open at the page in the address, or the last one there is', async () => {
+      await openMany('/recipes?type=Main&page=9');
+      expect(shown()[0]).toBe('Pie 10');
+    });
+
+    it.each(['0', '-2', 'x', '1.5'])('should open at the first page for page=%s', async page => {
+      await openMany(`/recipes?type=Main&page=${page}`);
+      expect(shown()[0]).toBe('Pie 01');
+    });
+
+    it('should go back to the first page when a filter or the sorting changes', async () => {
+      await openMany('/recipes?type=Main&page=2');
+      await press(chip('Chicken'));
+      expect(address()).toBe('/recipes?type=Main&with=Chicken');
+      expect(shown()[0]).toBe('Pie 01');
+    });
+
+    it('should have nothing to turn when it all fits', async () => {
+      await open('/recipes?type=Main');
+      expect(turning()).toEqual([]);
+    });
   });
 
   describe('sorting', () => {
     const sorting = () => page().querySelector<HTMLSelectElement>('.sort select')!;
-    const mains = () => [...page().querySelector('app-recipe-row')!.querySelectorAll('.card h3')].map(name => name.textContent);
 
     async function sortBy(sort: string) {
       sorting().value = sort;
@@ -76,17 +146,17 @@ describe('RecipeListComponent', () => {
       await harness.fixture.whenStable();
     }
 
-    it('should start with the highest rated in each row, until another choice is made', async () => {
-      await open('/recipes');
+    it('should start with the highest rated in a chapter, until another choice is made', async () => {
+      await open('/recipes?type=Main');
       expect(sorting().value).toBe('highest');
-      expect(mains()).toEqual(['Pasta salad', 'Curry']);
+      expect(names()).toEqual(['Pasta salad', 'Curry']);
 
       await sortBy('lowest');
-      expect(mains()).toEqual(['Curry', 'Pasta salad']);
-      expect(address()).toBe('/recipes?sort=lowest');
+      expect(names()).toEqual(['Curry', 'Pasta salad']);
+      expect(address()).toBe('/recipes?type=Main&sort=lowest');
 
       await sortBy('highest');
-      expect(address()).toBe('/recipes');
+      expect(address()).toBe('/recipes?type=Main');
     });
 
     it('should work together with the filters, and stay when they are cleared', async () => {
@@ -94,12 +164,13 @@ describe('RecipeListComponent', () => {
       expect(sorting().value).toBe('name');
       expect(summary()).toBe('3 recipes');
 
-      await press(chip('Main'));
-      expect(mains()).toEqual(['Curry', 'Pasta salad']);
-      expect(address()).toBe('/recipes?type=Main&sort=name');
+      await press(link('Mains'));
+      expect(names()).toEqual(['Curry', 'Pasta salad']);
+      await press(chip('4 or more'));
+      expect(address()).toBe('/recipes?type=Main&rating=4&sort=name');
 
       await press(page().querySelector<HTMLButtonElement>('.clear')!);
-      expect(address()).toBe('/recipes?sort=name');
+      expect(address()).toBe('/recipes?type=Main&sort=name');
       expect(sorting().value).toBe('name');
     });
 
@@ -110,36 +181,18 @@ describe('RecipeListComponent', () => {
     });
   });
 
-  it('should show the drawing of each type, in its button and beside its row', async () => {
-    await open('/recipes');
-
-    expect(page().querySelectorAll('.chip app-category-icon path').length).toBeGreaterThan(0);
-    expect([...page().querySelectorAll('app-recipe-row')].map(row => row.querySelectorAll('.medal svg').length)).toEqual([1, 1, 0]);
-  });
-
-  it('should keep the rows when filtering, with only the recipes that match', async () => {
-    await open('/recipes');
-
-    await press(chip('Vegetarian'));
-    expect(headings()).toEqual(['Mains 1', 'Salads 1']);
-
-    await press(chip('Main'));
-    expect(headings()).toEqual(['Mains 1']);
-    expect(names()).toEqual(['Pasta salad']);
-  });
-
   it('should filter with the buttons, update the counts and keep it all in the address', async () => {
     await open('/recipes');
 
-    await press(chip('Main'));
+    await press(link('Mains'));
     await press(chip('Vegetarian'));
     await press(chip('4 or more'));
 
     expect(names()).toEqual(['Pasta salad']);
-    expect(summary()).toBe('1 of 3 recipes');
+    expect(summary()).toBe('1 of 2 recipes');
     expect(chip('Chicken').querySelector('small')?.textContent).toBe('1');
     expect(chip('Beef').querySelector('small')?.textContent).toBe('0');
-    expect(page().querySelector('.filters-toggle')?.textContent?.trim()).toBe('Filters (3)');
+    expect(page().querySelector('.filters-toggle')?.textContent?.trim()).toBe('Filters (2)');
     expect(address()).toBe('/recipes?type=Main&with=Vegetarian&rating=4');
   });
 
@@ -153,7 +206,7 @@ describe('RecipeListComponent', () => {
     ]));
     const slime = (name: string) => page().querySelector<HTMLImageElement>(`.chip img[alt="${name}"]`)!.closest('button')!;
 
-    await press(chip('On the menu'));
+    await press(link('On the menu'));
     expect(slime('Little work').textContent?.trim()).toBe('1');
     await press(slime('Little work'));
 
@@ -166,30 +219,23 @@ describe('RecipeListComponent', () => {
     expect(names()).toEqual(['Ramen']);
   });
 
-  it('should keep the other headings for what is on the menu, without the recipes already cooked', async () => {
+  it('should say what kind of dishes are on the menu, without the recipes already cooked', async () => {
     const plain = { servings: 2, ingredients: [], steps: [] };
-    await open('/recipes', request => request.flush([
+    await open('/recipes?type=On%20the%20menu', request => request.flush([
       { id: 1, name: 'Stew', ...plain, types: ['On the menu', 'Main'] },
       { id: 2, name: 'Ramen', ...plain, types: ['On the menu', 'Main', 'Soup'] },
       { id: 3, name: 'Eggs', ...plain, types: ['Main'] },
-      { id: 4, name: 'Naan', ...plain, types: ['Bread'] },
     ]));
-    const count = (type: string) => chip(type).querySelector('small')?.textContent;
 
-    await press(chip('On the menu'));
-    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
-    expect(summary()).toBe('2 of 4 recipes');
-    expect([count('Main'), count('Soup'), count('Bread')]).toEqual(['2', '1', '0']);
+    expect(texts('.kind, .name')).toEqual(['Mains', 'Ramen', 'Stew', 'Soups', 'Ramen']);
+    expect(summary()).toBe('2 recipes');
+  });
 
-    await press(chip('Soup'));
-    expect(headings()).toEqual(['On the menu 1', 'Soups 1']);
-    expect([count('On the menu'), count('Main')]).toEqual(['1', '2']);
-
-    await press(chip('Main'));
-    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
-
-    await press(chip('On the menu'));
-    expect(headings()).toEqual(['Mains 3', 'Soups 1']);
+  it('should keep the filters in another chapter', async () => {
+    await open('/recipes?type=Salad&with=Vegetarian');
+    await press(link('Mains'));
+    expect(names()).toEqual(['Pasta salad']);
+    expect(address()).toBe('/recipes?with=Vegetarian&type=Main');
   });
 
   it('should allow one rating at a time, and turn it off when pressed again', async () => {
@@ -197,10 +243,10 @@ describe('RecipeListComponent', () => {
 
     await press(chip('4 or more'));
     await press(chip('5 only'));
-    expect(names()).toEqual(['Pasta salad']);
+    expect([title(), ...names()]).toEqual(['Found', 'Pasta salad']);
 
     await press(chip('5 only'));
-    expect(names()).toHaveLength(3);
+    expect(title()).toBe('Contents');
     expect(address()).toBe('/recipes');
   });
 
@@ -215,6 +261,23 @@ describe('RecipeListComponent', () => {
     search().dispatchEvent(new Event('change'));
     await harness.fixture.whenStable();
     expect(address()).toBe('/recipes?name=PASTA');
+  });
+
+  it('should search the whole book from a chapter, without losing the box, then return to the chapter', async () => {
+    await open('/recipes?type=Salad');
+    const box = search();
+
+    async function type(text: string) {
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+      await harness.fixture.whenStable();
+    }
+
+    await type('curry');
+    expect([title(), summary(), ...names()]).toEqual(['Found', '1 of 3 recipes', 'Curry']);
+    expect(search()).toBe(box);
+    await type('');
+    expect(title()).toBe('Salads');
   });
 
   it('should put the name in the address after a pause in typing', async () => {
@@ -239,37 +302,56 @@ describe('RecipeListComponent', () => {
   });
 
   it('should say when nothing matches, and clear everything', async () => {
-    await open('/recipes?type=Bread&name=x');
+    await open('/recipes?name=x&rating=4');
     expect(names()).toEqual([]);
     expect(page().querySelector('.message')?.textContent).toContain('No recipes match');
     expect(search().value).toBe('x');
 
     await press(page().querySelector<HTMLButtonElement>('.clear')!);
 
-    expect(names()).toHaveLength(3);
+    expect(title()).toBe('Contents');
     expect(search().value).toBe('');
     expect(address()).toBe('/recipes');
   });
 
-  it('should show every recipe again when the Recipes button opens the plain address', async () => {
+  it('should show the contents again when the Recipes button opens the plain address', async () => {
     await open('/recipes?type=Salad');
     expect(names()).toEqual(['Pasta salad']);
 
     await harness.navigateByUrl('/recipes');
     await harness.fixture.whenStable();
 
-    expect(names()).toHaveLength(3);
+    expect(title()).toBe('Contents');
   });
 
-  it('should return to the same filters from a recipe', async () => {
+  it('should return to the same chapter from a recipe', async () => {
     await open('/recipes');
-    await press(chip('Salad'));
+    await press(link('Salads'));
 
     await harness.navigateByUrl('/recipes/9');
     TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/9/recipeid')).flush(RECIPES[2]);
     await harness.fixture.whenStable();
 
     expect(page().querySelector('.back-link')?.getAttribute('href')).toBe('/recipes?type=Salad');
+    expect(page().querySelector('.back-link')?.textContent).toBe('← Back to Salads');
+    expect(page().querySelector('.tab[aria-current]')?.textContent?.trim()).toBe('Salads');
+  });
+
+  it('should be as far down as before when returning to a chapter, and start other pages at the top', async () => {
+    const top = () => document.documentElement.scrollTop;
+    await open('/recipes?type=Main');
+    // As in a real browser, the page can't be scrolled any more once the list is gone.
+    let position = 300;
+    vi.spyOn(document.documentElement, 'scrollTop', 'get').mockImplementation(() => document.querySelector('app-book') ? position : 0);
+    vi.spyOn(document.documentElement, 'scrollTop', 'set').mockImplementation(to => position = to);
+    await harness.navigateByUrl('/recipes/9');
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/9/recipeid')).flush(RECIPES[2]);
+    expect(top()).toBe(0);
+
+    await open('/recipes?type=Main');
+    expect(top()).toBe(300);
+    await press(link('Salads'));
+    expect(top()).toBe(0);
   });
 
   it('should remember the filters when a recipe page is refreshed', async () => {

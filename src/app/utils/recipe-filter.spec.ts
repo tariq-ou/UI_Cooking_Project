@@ -35,7 +35,7 @@ describe('the filter in the page address', () => {
     const filter = { name: 'stew & dumplings', types: ['Main', 'Starter & snack'], madeWith: ['Beef'], rating: 3, efforts: [1, 3] };
 
     expect(fromQueryParams(convertToParamMap(toQueryParams(filter)))).toEqual(filter);
-    expect(countChosen(filter)).toBe(6);
+    expect(countChosen(filter), 'the types are chapters, not filters').toBe(4);
   });
 
   it('should leave the address clean without a filter', () => {

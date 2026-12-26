@@ -1,0 +1,15 @@
+<nav #tabs class="tabs" aria-label="Chapters">
+  <a class="tab" routerLink="/recipes" [queryParams]="address.chapter(null)" [attr.aria-current]="open() === null ? 'page' : null">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1Zm0 0v14" />
+    </svg>
+    <span>Contents</span>
+  </a>
+  @for (type of types(); track type) {
+    <a class="tab" routerLink="/recipes" [queryParams]="address.chapter(type)" [attr.aria-current]="open() === type ? 'page' : null">
+      <app-category-icon [type]="type" />
+      <span>{{ chapterHeading(type) }}</span>
+    </a>
+  }
+</nav>
+<div class="pages"><ng-content /></div>
