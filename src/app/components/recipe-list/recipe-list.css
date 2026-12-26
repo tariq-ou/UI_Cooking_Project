@@ -87,37 +87,91 @@ app-sync-status:empty {
   text-align: center;
 }
 
+.groups,
 .notes {
   display: grid;
-  margin-top: 1.4rem;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 1.2rem 1.5rem;
 }
 
-/* Each note hangs a little differently */
-.cell { --tilt: -1.6deg; }
-.cell:nth-child(8n + 2) { --tilt: 1.2deg; }
-.cell:nth-child(8n + 3) { --tilt: -0.7deg; }
-.cell:nth-child(8n + 4) { --tilt: 1.7deg; }
-.cell:nth-child(8n + 5) { --tilt: 1deg; }
-.cell:nth-child(8n + 6) { --tilt: -1.2deg; }
-.cell:nth-child(8n + 7) { --tilt: 1.5deg; }
-.cell:nth-child(8n) { --tilt: -0.8deg; }
-
-.kind {
-  box-sizing: border-box;
-  height: 34px;
-  margin: 0 0 0.8rem;
-  padding-left: 4px;
-  border-bottom: 2px solid var(--brass);
-  color: var(--panel);
-  font: 600 1.6rem/1 var(--heading);
+.groups {
+  margin-top: 1.4rem;
 }
 
-/* Joins the line to the note before it */
-.cell:not(:nth-child(4n + 1)) .kind.more {
-  margin-left: -1.5rem;
+/* As wide as its recipes, so that small groups hang side by side */
+.notes {
+  grid-column: span var(--across, 4);
+  grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));
+}
+
+/* Each note hangs a little differently */
+app-recipe-note { --tilt: -1.6deg; }
+app-recipe-note:nth-of-type(8n + 2) { --tilt: 1.2deg; }
+app-recipe-note:nth-of-type(8n + 3) { --tilt: -0.7deg; }
+app-recipe-note:nth-of-type(8n + 4) { --tilt: 1.7deg; }
+app-recipe-note:nth-of-type(8n + 5) { --tilt: 1deg; }
+app-recipe-note:nth-of-type(8n + 6) { --tilt: -1.2deg; }
+app-recipe-note:nth-of-type(8n + 7) { --tilt: 1.5deg; }
+app-recipe-note:nth-of-type(8n) { --tilt: -0.8deg; }
+
+/* An enamel plaque on a brass rail, as long as its group is wide */
+.kind {
+  container-type: inline-size;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  margin: 0.6rem 4px 0;
+  font: 600 1.85rem/1 var(--heading);
+}
+
+.kind::before,
+.kind::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  background: linear-gradient(#e2c277, var(--brass));
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
+.plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px 12px;
+  border: 3px solid var(--brass);
+  border-radius: 10px;
+  background: linear-gradient(#24382c, #16241b);
+  box-shadow: 0 5px 9px rgb(0 0 0 / 0.45), inset 0 0 0 2px #16241b, inset 0 0 0 3px rgb(184 146 63 / 0.55);
+  color: #f3d58c;
+  white-space: nowrap;
+}
+
+.plaque app-category-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.plaque small {
+  font: 700 0.9rem/1 var(--body);
+}
+
+/* Over a single narrow note there is only room for the name */
+@container (max-width: 270px) {
+  .plaque {
+    padding: 8px 12px 10px;
+    font-size: 1.5rem;
+  }
+
+  .plaque small {
+    display: none;
+  }
+}
+
+@container (max-width: 170px) {
+  .plaque app-category-icon {
+    display: none;
+  }
 }
 
 /* The page stays still and the board scrolls inside its frame, with the search on top. A low window scrolls as a whole. */
@@ -158,18 +212,15 @@ app-sync-status:empty {
     box-shadow: inset 3px 0 var(--brass), inset -3px 0 var(--brass), 0 8px 10px -8px rgb(0 0 0 / 0.5);
   }
 
-  .notes {
+  .groups {
     margin-top: 0.8rem;
   }
 }
 
 @media (max-width: 1000px) {
+  .groups,
   .notes {
     column-gap: 0.9rem;
-  }
-
-  .cell:not(:nth-child(4n + 1)) .kind.more {
-    margin-left: -0.9rem;
   }
 }
 
@@ -212,24 +263,13 @@ app-sync-status:empty {
     margin-top: 0.5rem;
   }
 
+  .groups,
   .notes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem 0.7rem;
   }
 
-  .cell {
-    display: contents;
-  }
-
-  .kind {
+  .notes {
     grid-column: 1 / -1;
-  }
-
-  .kind {
-    margin: 0.3rem 0 0;
-  }
-
-  .kind.more {
-    display: none;
   }
 }

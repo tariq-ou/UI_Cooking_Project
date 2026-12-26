@@ -7,13 +7,14 @@ import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { SavedRecipes } from '../../services/saved-recipes';
 import { buildImageUrl } from '../../utils/tools';
-import { toNotes } from '../../utils/boards';
+import { toGroups } from '../../utils/boards';
 import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES, toggleChoice, typeName } from '../../utils/recipe-categories';
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
 import { EFFORTS } from '../../utils/time-and-effort';
 import { DEFAULT_SORT, fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from '../../utils/recipe-sort';
+import { CategoryIcon } from '../category-icon/category-icon';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
 import { RecipeNote } from '../recipe-note/recipe-note';
 import { SyncStatus } from '../sync-status/sync-status';
@@ -23,7 +24,7 @@ import { TypeSigns } from '../type-signs/type-signs';
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [ChoiceChips, RecipeNote, SyncStatus, TypeSigns],
+  imports: [CategoryIcon, ChoiceChips, RecipeNote, SyncStatus, TypeSigns],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
   // Before a refresh. The browser can't find the place again itself, as the recipes arrive too late for it.
@@ -46,7 +47,7 @@ export class RecipeListComponent implements OnInit {
   showFilters = signal(false);
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
-  notes = computed(() => toNotes(sortRecipes(this.shown(), this.sort()), this.filter().types));
+  groups = computed(() => toGroups(sortRecipes(this.shown(), this.sort()), this.filter().types));
   /** Written out on a phone, where the signs are only drawings. */
   chosenTypes = computed(() => this.filter().types.map(typeName).join(' + '));
   chosenCount = computed(() => countChosen(this.filter()));

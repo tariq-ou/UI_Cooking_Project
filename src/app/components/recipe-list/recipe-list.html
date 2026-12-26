@@ -51,17 +51,24 @@
       <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
     </div>
 
-    <div class="notes">
-      @for (note of notes(); track (note.kind ?? '') + note.recipe.id) {
-        <div class="cell">
-          @if (note.startsKind) {
-            <h2 class="kind">{{ note.kind }}</h2>
-          } @else if (note.kind) {
-            <!-- Carries on the line -->
-            <p class="kind more"></p>
+    <div class="groups">
+      @for (group of groups(); track group.kind) {
+        <section class="notes" [style.--across]="group.kind && group.recipes.length < 4 ? group.recipes.length : null">
+          @if (group.kind) {
+            <h2 class="kind">
+              <span class="plaque">
+                @if (group.type) {
+                  <app-category-icon [type]="group.type" />
+                }
+                <span class="kind-name">{{ group.kind }}</span>&ngsp;
+                <small>{{ group.recipes.length }} {{ group.recipes.length === 1 ? 'recipe' : 'recipes' }}</small>
+              </span>
+            </h2>
           }
-          <app-recipe-note [recipe]="note.recipe" />
-        </div>
+          @for (recipe of group.recipes; track recipe.id) {
+            <app-recipe-note [recipe]="recipe" />
+          }
+        </section>
       } @empty {
         <p class="message">{{ isFiltered() ? 'No recipes match. Turn off a sign or filter, or clear them all.' : 'No recipes yet. Add your first one.' }}</p>
       }

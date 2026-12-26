@@ -19,9 +19,9 @@ describe('RecipeListComponent', () => {
   const page = () => harness.routeNativeElement!;
   const text = (element: Element) => element.textContent?.trim();
   const names = (board: Element = page()) => [...board.querySelectorAll('app-recipe-note h3')].map(text);
-  /** The notes with the heading above them, if they have one. */
-  const kinds = () => [...page().querySelectorAll('.cell')].map(cell =>
-    [cell.querySelector('h2.kind'), cell.querySelector('h3')].filter(part => !!part).map(text).join(': '));
+  /** The groups of notes, with the name on the plaque if they have one. */
+  const kinds = () => [...page().querySelectorAll('.notes')].map(group =>
+    [...group.querySelectorAll('.kind-name')].map(name => `${text(name)}: `).join('') + names(group).join(', '));
   const chip = (start: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('.chip, .sign')].find(c => c.textContent?.trim().startsWith(start))!;
   const summary = () => page().querySelector('.tools [role="status"]')?.textContent;
@@ -174,7 +174,9 @@ describe('RecipeListComponent', () => {
     const count = (type: string) => chip(type).querySelector('small')?.textContent;
 
     await press(chip('On the menu'));
-    expect(kinds()).toEqual(['Mains: Ramen', 'Stew', 'Soups: Ramen']);
+    expect(kinds()).toEqual(['Mains: Ramen, Stew', 'Soups: Ramen']);
+    expect([...page().querySelectorAll('h2.kind small')].map(text)).toEqual(['2 recipes', '1 recipe']);
+    expect(page().querySelectorAll('h2.kind svg')).toHaveLength(2);
     expect(summary()).toBe('2 of 4 recipes');
     expect([count('Main'), count('Soup'), count('Bread')]).toEqual(['2', '1', '0']);
 
@@ -184,10 +186,10 @@ describe('RecipeListComponent', () => {
     expect([count('On the menu'), count('Main')]).toEqual(['1', '2']);
 
     await press(chip('Main'));
-    expect(kinds()).toEqual(['Mains: Ramen', 'Stew', 'Soups: Ramen']);
+    expect(kinds()).toEqual(['Mains: Ramen, Stew', 'Soups: Ramen']);
 
     await press(chip('On the menu'));
-    expect(kinds()).toEqual(['Eggs', 'Ramen', 'Stew']);
+    expect(kinds()).toEqual(['Eggs, Ramen, Stew']);
   });
 
   it('should allow one rating at a time, and turn it off when pressed again', async () => {
