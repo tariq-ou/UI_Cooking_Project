@@ -2,6 +2,13 @@ import { Injectable } from '@angular/core';
 import { Params } from '@angular/router';
 
 const KEY = 'recipe-list-filters';
+const PLACE_KEY = 'recipe-list-place';
+
+interface Place {
+  address: string;
+  top: number;
+  showFilters: boolean;
+}
 
 /**
  * Remembers the filters and board last used on the recipes page, so that "Back to the board" can return to them.
@@ -10,7 +17,14 @@ const KEY = 'recipe-list-filters';
 @Injectable({ providedIn: 'root' })
 export class RecipeListAddress {
   /** How the recipes page was left: how far down, and with the filter buttons open or not, as they push the notes down. */
-  left?: { address: string; top: number; showFilters: boolean };
+  get left(): Place | undefined {
+    return JSON.parse(sessionStorage.getItem(PLACE_KEY) ?? 'null') ?? undefined;
+  }
+
+  set left(place: Place | undefined) {
+    if (place) sessionStorage.setItem(PLACE_KEY, JSON.stringify(place));
+    else sessionStorage.removeItem(PLACE_KEY);
+  }
 
   get queryParams(): Params {
     return this.saved;

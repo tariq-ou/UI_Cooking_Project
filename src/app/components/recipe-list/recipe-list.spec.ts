@@ -336,6 +336,31 @@ describe('RecipeListComponent', () => {
       expect(address()).toBe('/recipes?type=Soup');
     });
 
+    it('should stay on the same board when the search box is left', async () => {
+      await openMany('/recipes?name=recipe&board=2');
+      search().dispatchEvent(new Event('change'));
+      await harness.fixture.whenStable();
+      expect(position()).toBe('Board 2 of 3');
+      expect(address()).toBe('/recipes?name=recipe&board=2');
+    });
+
+    it('should be as far down after a refresh', async () => {
+      await openMany('/recipes?board=2');
+      document.documentElement.scrollTop = 500;
+      window.dispatchEvent(new Event('pagehide'));
+
+      // The refreshed page starts at the top, with nothing left in memory.
+      harness.fixture.destroy();
+      document.documentElement.scrollTop = 0;
+      TestBed.inject(RecipeListAddress).queryParams = {};
+      const again = TestBed.createComponent(RecipeListComponent);
+      await again.whenStable();
+      TestBed.inject(HttpTestingController).expectOne(request => request.url.endsWith('/GetRecipes')).flush(MANY);
+      await again.whenStable();
+
+      expect(document.documentElement.scrollTop).toBe(500);
+    });
+
     it.each(['99', '-1', 'x', '1.5'])('should open a real board for the address board=%s', async board => {
       await openMany(`/recipes?board=${board}`);
       expect(position()).toBe(board === '99' ? 'Board 3 of 3' : 'Board 1 of 3');

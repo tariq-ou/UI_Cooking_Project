@@ -166,6 +166,14 @@ app-sync-status:empty {
     gap: 0.5rem;
   }
 
+  .filter-label {
+    padding-top: 0;
+  }
+
+  .filter-label:not(:first-child) {
+    margin-top: 0.5rem;
+  }
+
   .boards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

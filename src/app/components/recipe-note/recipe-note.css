@@ -1,6 +1,7 @@
 :host {
   --paper: var(--note);
   --ball: 20px;
+  --slime: 40px;
   display: block;
   min-width: 0;
 }
@@ -57,18 +58,16 @@ h3 {
 }
 
 .slime {
-  width: 40px;
+  width: var(--slime);
   margin-left: auto;
 }
 
 /* A rubber stamp: a double border, with specks where the ink is worn */
 .stamp {
   margin: 4px 0 4px 5px;
-  padding: 3px 9px 5px;
-  border: 2.5px solid var(--red);
-  border-radius: 4px;
-  outline: 1.5px solid var(--red);
-  outline-offset: 2px;
+  padding: 1px 7px 3px;
+  border: 6px double var(--red);
+  border-radius: 6px;
   color: var(--red);
   font: 600 1.4rem/1 var(--heading);
   letter-spacing: 0.06em;
@@ -82,6 +81,7 @@ h3 {
 @media (max-width: 1000px) {
   :host {
     --ball: 16px;
+    --slime: 32px;
   }
 
   .note {
@@ -100,13 +100,17 @@ h3 {
     font-size: 0.8rem;
   }
 
-  .slime {
-    width: 32px;
-  }
-
   .stamp {
-    padding: 2px 7px 4px;
+    padding: 0 5px 2px;
     font-size: 1.25rem;
+  }
+}
+
+/* Notes as narrow as these need five balls and a slime to fit side by side */
+@media (min-width: 640.02px) and (max-width: 740px), (max-width: 350px) {
+  :host {
+    --ball: 13px;
+    --slime: 26px;
   }
 }
 

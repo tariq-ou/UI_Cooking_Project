@@ -1,6 +1,6 @@
 <aside class="beside" aria-label="Your photos">
   @for (photo of photos(); track $index) {
-    <button type="button" class="photo" (click)="open()">
+    <button type="button" class="photo on-board" (click)="open()">
       <img [src]="photo" [alt]="'Photo ' + ($index + 1) + ' of the recipe'" />
     </button>
   }

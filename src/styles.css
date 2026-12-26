@@ -66,6 +66,7 @@ button, input, select, textarea {
 /* The offline notice comes between the header and the signs, so they need something else to hang from */
 app-saved-copy-notice:not(:empty) ~ app-recipe-list {
   --rail: 6px;
+  --rail-gap: 1rem;
 }
 
 /* A paper on the board. It is drawn behind what's on it, so the torn edge never cuts off an outline. */

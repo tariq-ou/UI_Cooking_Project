@@ -193,20 +193,24 @@ app-effort-badge {
   }
 }
 
-@media (max-width: 480px) {
+/* Where the photo would leave the name too little room */
+@media (max-width: 480px), (min-width: 900.02px) and (max-width: 1200px) {
   .recipe-top {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .recipe-photo {
     width: 78%;
+    max-width: 300px;
     box-sizing: border-box;
   }
 
   .recipe-image {
     aspect-ratio: 4 / 3;
   }
+}
 
+@media (max-width: 480px) {
   .ingredient-list li {
     grid-template-columns: 5rem minmax(0, 1fr);
   }

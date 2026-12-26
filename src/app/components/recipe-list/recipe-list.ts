@@ -26,6 +26,8 @@ import { TypeSigns } from '../type-signs/type-signs';
   imports: [ChoiceChips, RecipeNote, SyncStatus, TypeSigns],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
+  // Before a refresh. The browser can't find the place again itself, as the recipes arrive too late for it.
+  host: { '(window:pagehide)': 'rememberPlace()' },
 })
 export class RecipeListComponent implements OnInit {
   private recipeService = inject(CookingApi);
@@ -81,11 +83,7 @@ export class RecipeListComponent implements OnInit {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.typing));
 
     // Once this page is being taken away it's too late to see how far down it was.
-    this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
-      this.address.left = {
-        address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
-      };
-    });
+    this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => this.rememberPlace());
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const filter = fromQueryParams(params);
       // The address leaves out a space at the end, which someone still typing needs for the next word.
@@ -168,6 +166,12 @@ export class RecipeListComponent implements OnInit {
     this.filter.update(filter => ({ ...filter, ...change }));
     this.address.queryParams = this.toAddress();
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });
+  }
+
+  protected rememberPlace() {
+    this.address.left = {
+      address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
+    };
   }
 
   private toAddress() {
