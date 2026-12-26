@@ -39,16 +39,6 @@ button, input, select, textarea {
   outline-offset: 2px;
 }
 
-/* A page of the guide: a thin line drawn just inside the edge */
-.page-panel {
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  outline: 1px solid var(--line);
-  outline-offset: -6px;
-  border-radius: 6px;
-  background: var(--panel);
-}
-
 /* The notice board: green cloth in a wooden frame */
 .board {
   --board-gap: 1.6rem;
@@ -167,9 +157,5 @@ app-saved-copy-notice:not(:empty) ~ app-recipe-list {
 
   .paper {
     padding: 2rem 1rem 2.2rem;
-  }
-
-  .page-panel {
-    padding: 1.1rem;
   }
 }

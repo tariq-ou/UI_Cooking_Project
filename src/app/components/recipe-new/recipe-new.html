@@ -16,12 +16,11 @@
 
 <!--  <button type="submit">Save</button>-->
 <!--</form>-->
-<h2 class="form-title">
-  {{ editingId ? 'Edit Recipe' : 'Create Recipe' }}
-</h2>
+<div class="board">
+<h1>{{ editingId ? 'Edit Recipe' : 'Create Recipe' }}</h1>
 
 <div [class.with-photos]="photos().length">
-<form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form page-panel">
+<form (ngSubmit)="onSubmit()" #recipeForm="ngForm" class="recipe-form paper">
   <app-recipe-link *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (pageRead)="fillInFromPage($event)" />
   <app-recipe-photo *ngIf="!editingId" [disabled]="saving() || saved.readOnly()" (recipeRead)="fillIn($event)" />
 
@@ -125,4 +124,5 @@
 </form>
 
 <app-photo-viewer *ngIf="photos().length" [photos]="photos()" />
+</div>
 </div>

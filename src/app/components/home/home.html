@@ -1,5 +1,8 @@
-<section class="home-container">
-  <div>
+<section class="board">
+  <div class="paper">
+    <div class="picture">
+      <img src="assets/icon/spirit.webp" alt="No-Face sitting behind a feast" />
+    </div>
     <h1>BaBadoosh</h1>
     <p>Zipi zapadi zoo lets go</p>
 
@@ -7,10 +10,6 @@
       <a routerLink="/recipes" class="btn primary">Browse Recipes</a>
       <button type="button" routerLink="/add-recipe" class="btn" [disabled]="saved.readOnly()">Add Your Own</button>
     </div>
-  </div>
-
-  <div class="plate">
-    <img src="assets/icon/spirit.webp" alt="No-Face sitting behind a feast" />
   </div>
 
   <app-sync-status />

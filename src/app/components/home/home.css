@@ -1,20 +1,38 @@
-.home-container {
+.board {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: 2.5rem;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 3.5rem 2rem;
+  justify-items: center;
+  gap: 1.6rem;
+  padding-block: 2.4rem;
+}
+
+.paper {
+  width: 100%;
+  max-width: 620px;
+  padding: 2.8rem 1rem 3.2rem;
+  text-align: center;
+  transform: rotate(-1deg);
+}
+
+/* The picture has empty space above and below it, so show only the middle */
+.picture {
+  max-width: 340px;
+  margin: 0 auto 0.8rem;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 h1 {
   margin: 0;
-  font: 600 clamp(2.6rem, 7vw, 4rem)/1 var(--heading);
+  font: 600 clamp(3rem, 12vw, 4rem)/1 var(--heading);
 }
 
 p {
-  margin: 1rem 0 1.8rem;
+  margin: 0.6rem 0 1.4rem;
   font-size: 1.1rem;
   color: var(--ink-soft);
 }
@@ -22,42 +40,20 @@ p {
 .button-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
+  justify-content: center;
+  gap: 0.7rem 0.6rem;
 }
 
 app-sync-status {
-  grid-column: 1 / -1;
-  justify-self: center;
+  box-sizing: border-box;
   width: 100%;
   max-width: 420px;
+  padding: 0.9rem 1rem 0.3rem;
+  border-radius: 8px;
+  background: var(--panel);
 }
 
 /* On the Mac there is nothing to show, so leave no gap. */
 app-sync-status:empty {
   display: none;
-}
-
-.plate {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 420px;
-  aspect-ratio: 1;
-  margin: 0 auto;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 10px var(--panel), inset 0 0 0 11px var(--line);
-}
-
-.plate img {
-  width: 78%;
-}
-
-@media (max-width: 700px) {
-  .home-container {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 2rem 1rem;
-  }
 }

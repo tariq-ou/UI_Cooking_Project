@@ -5,7 +5,7 @@
 .beside p {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ink-soft);
+  color: var(--panel);
 }
 
 .photo {

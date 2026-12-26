@@ -23,4 +23,11 @@ describe('HomeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should lead to the board and to the form, on one paper', () => {
+    const paper = (fixture.nativeElement as HTMLElement).querySelector('.board > .paper')!;
+    expect(paper.querySelector('h1')?.textContent).toBe('BaBadoosh');
+    expect(paper.querySelector('a')?.getAttribute('href')).toBe('/recipes');
+    expect(paper.querySelector('button')?.textContent).toBe('Add Your Own');
+  });
 });
