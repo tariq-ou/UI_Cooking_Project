@@ -112,8 +112,11 @@ export class RecipeListComponent implements OnInit {
       const filter = fromQueryParams(params);
       // Another chapter starts at its top, which matters on a phone.
       if (filter.types[0] !== this.filter().types[0]) document.documentElement.scrollTop = 0;
+      // The address leaves out a space at the end, which someone still typing needs for the next word.
+      const typed = this.filter().name;
+      const name = typed.trim() === filter.name ? typed : filter.name;
       // Only one chapter can be open. An older address can have several types.
-      this.filter.set({ ...filter, types: filter.types.slice(0, 1) });
+      this.filter.set({ ...filter, name, types: filter.types.slice(0, 1) });
       this.page.set(Math.max(Math.floor(Number(params.get('page'))) - 1, 0) || 0);
       this.sort.set(fromSortParams(params));
       this.address.queryParams = this.toAddress();

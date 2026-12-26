@@ -327,6 +327,16 @@ describe('RecipeListComponent', () => {
     await vi.waitFor(() => expect(address()).toBe('/recipes?name=pasta'));
   });
 
+  it('should keep a space at the end of the search after a pause in typing', async () => {
+    await open('/recipes');
+    search().value = 'pasta ';
+    search().dispatchEvent(new Event('input'));
+
+    await vi.waitFor(() => expect(address()).toBe('/recipes?name=pasta'));
+    await harness.fixture.whenStable();
+    expect(search().value).toBe('pasta ');
+  });
+
   it('should not come back to this page after leaving it while typing', async () => {
     await open('/recipes');
     search().value = 'pasta';
