@@ -26,7 +26,7 @@
 .photo {
   display: block;
   width: 100%;
-  height: 135px;
+  height: 175px;
   margin-bottom: 0.5rem;
   object-fit: cover;
 }
@@ -89,7 +89,7 @@ h3 {
   }
 
   .photo {
-    height: 120px;
+    height: 150px;
   }
 
   h3 {
@@ -103,6 +103,12 @@ h3 {
   .stamp {
     padding: 0 5px 2px;
     font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .photo {
+    height: 120px;
   }
 }
 
