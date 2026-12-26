@@ -125,6 +125,9 @@ export class RecipeDetail implements OnInit {
     // };
 
 
+    // A phone would otherwise stay as far down as it was on the board.
+    document.documentElement.scrollTop = 0;
+
     const idParam = this.route.snapshot.paramMap.get('id');
     const id =  idParam ? parseInt(idParam, 10) : null;
     if (id != null) {this.idNotNull = id;}

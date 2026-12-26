@@ -66,6 +66,15 @@ describe('RecipeDetail', () => {
     expect(link()).toBeNull();
   });
 
+  it('should start at the top, with the steps on a paper of their own', () => {
+    const papers = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.paper')];
+    expect(papers.map(paper => [...paper.querySelectorAll('h1, h2')].map(heading => heading.textContent))).toEqual([['Soup', 'Ingredients'], ['Steps']]);
+
+    document.documentElement.scrollTop = 900;
+    TestBed.createComponent(RecipeDetail).detectChanges();
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
   it('should show its categories', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.recipe-categories')?.textContent).toBe('Main · Soup · Vegetarian');
   });

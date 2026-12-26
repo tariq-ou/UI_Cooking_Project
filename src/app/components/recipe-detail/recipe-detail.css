@@ -1,60 +1,63 @@
-.recipe-detail-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 3rem;
+.message {
+  color: var(--panel);
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-bottom: 0.6rem;
-  color: var(--ink);
+  margin: -0.5rem 0 0.4rem;
+  color: var(--panel);
   text-underline-offset: 4px;
 }
 
-.back-link:hover {
-  color: var(--green);
-}
-
-.recipe-flex {
+/* The ingredients on one paper, with the steps on another beside it */
+.papers {
   display: grid;
-  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: start;
-  gap: 2rem;
+  gap: 1.6rem;
 }
 
+.recipe-top {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem 1.6rem;
+}
+
+/* A photograph stuck on the paper */
 .recipe-photo {
   position: relative;
-}
-
-app-effort-badge {
-  top: -16px;
-  right: -6px;
-  width: 84px;
+  padding: 8px 8px 20px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 0.2);
+  transform: rotate(-2deg);
 }
 
 .recipe-image {
   display: block;
-  box-sizing: border-box;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  padding: 7px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
+  aspect-ratio: 1;
   object-fit: cover;
+}
+
+app-effort-badge {
+  top: auto;
+  right: -18px;
+  bottom: -14px;
+  width: 68px;
 }
 
 .recipe-title {
   margin: 0 0 0.6rem;
-  font: 600 clamp(2.2rem, 5vw, 3rem)/1.05 var(--heading);
+  font: 600 clamp(2.1rem, 5vw, 2.8rem)/1.05 var(--heading);
   overflow-wrap: anywhere;
 }
 
 .recipe-subtitle,
 .recipe-categories {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.3rem;
   color: var(--ink-soft);
 }
 
@@ -68,9 +71,8 @@ app-effort-badge {
   color: inherit;
 }
 
-app-ball-rating {
-  display: block;
-  margin-top: 0.8rem;
+.recipe-rating {
+  grid-column: 1 / -1;
 }
 
 .rating-error,
@@ -80,13 +82,11 @@ app-ball-rating {
 }
 
 /* Sections */
-.recipe-section {
-  margin-top: 1.6rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line);
+.recipe-top + .recipe-section {
+  margin-top: 1.4rem;
 }
 
-.recipe-section h3 {
+.recipe-section h2 {
   margin: 0 0 0.6rem;
   font: 600 1.9rem/1 var(--heading);
 }
@@ -105,7 +105,7 @@ app-ball-rating {
   gap: 1rem;
 }
 
-.ingredients-heading h3 {
+.ingredients-heading h2 {
   margin: 0;
 }
 
@@ -186,14 +186,21 @@ app-ball-rating {
   margin-top: 2rem;
 }
 
-@media (max-width: 760px) {
-  .recipe-detail-container {
-    padding: 1rem 1rem 2rem;
+@media (max-width: 900px) {
+  .papers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .recipe-top {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .recipe-flex {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.2rem;
+  .recipe-photo {
+    width: 78%;
+    box-sizing: border-box;
   }
 
   .recipe-image {

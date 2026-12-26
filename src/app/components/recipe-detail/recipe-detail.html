@@ -1,52 +1,53 @@
 <!-- Loading state -->
-<div *ngIf="loading" class="recipe-detail-container">
-  <p>Loading recipe...</p>
-</div>
+<div *ngIf="loading" class="board"><p class="message">Loading recipe...</p></div>
 
 <!-- Recipe exists -->
-<div class="recipe-detail-container" *ngIf="!loading && recipe">
+<div *ngIf="!loading && recipe" class="board">
+  <a class="back-link on-board" routerLink="/recipes" [queryParams]="listAddress.queryParams">← Back to the board</a>
 
-  <a class="back-link" routerLink="/recipes" [queryParams]="listAddress.queryParams">
-    ← Back to Recipes
-  </a>
+  <div class="papers">
+    <div class="paper recipe-content">
+      <div class="recipe-top">
+        <div class="recipe-photo">
+          <img
+            [src]="recipePhotoUrl(recipe)"
+            [alt]="recipe.name"
+            class="recipe-image"
+          />
+          <app-effort-badge [value]="recipe.effort" />
+        </div>
 
-  <div class="recipe-flex">
-    <div class="recipe-photo">
-      <img
-        [src]="recipePhotoUrl(recipe)"
-        [alt]="recipe.name"
-        class="recipe-image"
-      />
-      <app-effort-badge [value]="recipe.effort" />
-    </div>
+        <div class="recipe-about">
+          <h1 class="recipe-title">{{ recipe.name }}</h1>
 
-    <div class="recipe-content page-panel">
-      <h2 class="recipe-title">{{ recipe.name }}</h2>
+          <p class="recipe-subtitle">
+            <strong>Servings:</strong> {{ recipe.servings }}
+          </p>
+          <p *ngIf="formatMinutes(recipe.totalMinutes) as time" class="recipe-subtitle">
+            <strong>Total time:</strong> {{ time }}
+          </p>
+          <p *ngIf="categories.length" class="recipe-categories">{{ categories.join(' · ') }}</p>
+          <p *ngIf="websiteName(recipe.sourceUrl) as website" class="recipe-source">
+            From <a [href]="recipe.sourceUrl" target="_blank" rel="noopener noreferrer">{{ website }}</a>
+          </p>
+        </div>
 
-      <p class="recipe-subtitle">
-        <strong>Servings:</strong> {{ recipe.servings }}
-      </p>
-      <p *ngIf="formatMinutes(recipe.totalMinutes) as time" class="recipe-subtitle">
-        <strong>Total time:</strong> {{ time }}
-      </p>
-      <p *ngIf="categories.length" class="recipe-categories">{{ categories.join(' · ') }}</p>
-      <p *ngIf="websiteName(recipe.sourceUrl) as website" class="recipe-source">
-        From <a [href]="recipe.sourceUrl" target="_blank" rel="noopener noreferrer">{{ website }}</a>
-      </p>
-
-      <app-ball-rating [rating]="rating()" [editable]="!saved.readOnly()" (rated)="rate($event)" />
-      <p *ngIf="ratingError()" class="rating-error" role="alert">{{ ratingError() }}</p>
+        <div class="recipe-rating">
+          <app-ball-rating [rating]="rating()" [editable]="!saved.readOnly()" (rated)="rate($event)" />
+          <p *ngIf="ratingError()" class="rating-error" role="alert">{{ ratingError() }}</p>
+        </div>
+      </div>
 
       <div class="recipe-section">
         <div class="ingredients-heading">
-          <h3>Ingredients</h3>
+          <h2>Ingredients</h2>
           <button *ngIf="ingredientSections.length" type="button" class="btn copy-btn" aria-live="polite" (click)="copyIngredients()">
             {{ copied() ? 'Copied' : 'Copy' }}
           </button>
         </div>
         <p *ngIf="copyFailed()" class="copy-error" role="alert">The ingredients could not be copied. Please try again.</p>
         <ng-container *ngFor="let section of ingredientSections">
-          <h4 *ngIf="section.title" class="section-title">{{ section.title }}</h4>
+          <h3 *ngIf="section.title" class="section-title">{{ section.title }}</h3>
           <ul *ngIf="section.lines.length" class="ingredient-list">
             <li *ngFor="let line of section.lines">
               <span class="ingredient-amount">{{ line.amount }}</span>&ngsp;
@@ -62,11 +63,13 @@
           </p>
         </ng-container>
       </div>
+    </div>
 
+    <div class="paper">
       <div class="recipe-section">
-        <h3>Steps</h3>
+        <h2>Steps</h2>
         <ng-container *ngFor="let section of stepSections">
-          <h4 *ngIf="section.title" class="section-title">{{ section.title }}</h4>
+          <h3 *ngIf="section.title" class="section-title">{{ section.title }}</h3>
           <ol *ngIf="section.steps.length" class="step-list">
             <li *ngFor="let step of section.steps">
               {{ step.text }}
@@ -88,14 +91,9 @@
           Delete
         </button>
       </div>
-
     </div>
   </div>
 </div>
 
 <!-- Recipe not found -->
-<div *ngIf="!loading && !recipe" class="recipe-detail-container">
-  <p>Recipe not found.</p>
-</div>
-
-
+<div *ngIf="!loading && !recipe" class="board"><p class="message">Recipe not found.</p></div>
