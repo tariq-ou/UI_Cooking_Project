@@ -110,6 +110,11 @@ h3 {
   .photo {
     height: 120px;
   }
+
+  /* Clear of the tabs that overlap the edge of the board */
+  .slime {
+    margin-right: 10px;
+  }
 }
 
 /* Notes as narrow as these need five balls and a slime to fit side by side */

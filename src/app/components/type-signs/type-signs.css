@@ -90,7 +90,7 @@
     align-items: flex-end;
     gap: 7px;
     box-sizing: border-box;
-    width: 58px;
+    width: 50px;
     max-height: calc(100dvh - 125px - env(safe-area-inset-bottom, 0px));
     margin: 0;
     padding: 4px 0;
@@ -107,7 +107,7 @@
   .sign {
     justify-content: center;
     box-sizing: border-box;
-    width: 46px;
+    width: 40px;
     min-height: 48px;
     margin: 0;
     padding: 0;
@@ -148,7 +148,7 @@
 
   /* Pulled out further */
   .sign[aria-pressed="true"] {
-    width: 56px;
+    width: 48px;
     border-right: none;
   }
 

@@ -175,9 +175,11 @@ app-sync-status:empty {
 
 /* Two columns on a phone, where the whole page scrolls */
 @media (max-width: 640px) {
-  /* Keeps clear of the tabs on the right */
-  .board {
-    padding-right: 2.3rem;
+  /* The tabs on the right overlap the notes a little, but nothing that has to be read or pressed */
+  .board > h1,
+  .tools,
+  .filter-groups {
+    margin-right: 1.1rem;
   }
 
   .search {
