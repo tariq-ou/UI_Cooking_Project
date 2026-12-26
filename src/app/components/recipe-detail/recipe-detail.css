@@ -207,7 +207,7 @@ app-effort-badge {
   margin-top: 2rem;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .recipe-photo {
     margin-top: 0.6rem;
   }

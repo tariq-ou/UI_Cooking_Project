@@ -37,6 +37,12 @@ describe('Book', () => {
     expect(current()).toEqual([]);
   });
 
+  it('should say that a recipe is in the chapter, rather than being its page', async () => {
+    fixture.componentRef.setInput('current', 'true');
+    await open('Main');
+    expect(tab('Mains').getAttribute('aria-current')).toBe('true');
+  });
+
   it('should keep the sorting and filters for another chapter, but not the page or search', async () => {
     TestBed.inject(RecipeListAddress).queryParams = { type: ['Main'], name: 'pie', page: 2, rating: 4, sort: 'name' };
     await open('Main');

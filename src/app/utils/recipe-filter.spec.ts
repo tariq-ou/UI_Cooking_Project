@@ -24,9 +24,15 @@ describe('filterRecipes', () => {
     ['either of two slimes', { efforts: [1, 2] }, ['Green salad', 'Roast chicken', 'Beef stew']],
     ['only what matches the type and slime', { types: ['Main'], efforts: [1] }, ['Beef stew']],
     ['part of a name, in any case', { name: ' SALAD ' }, ['Green salad', 'Halloumi Salad']],
+    ['recipes without a type', { types: ['Not sorted yet'] }, ['Not sorted']],
     ['nothing when no recipe matches', { types: ['Bread'] }, []],
   ])('should show %s', (_, filter, expected) => {
     expect(filterRecipes(RECIPES, { ...NO_FILTER, ...filter }).map(r => r.name)).toEqual(expected);
+  });
+
+  it('should count a recipe as not sorted when this website does not know its type', () => {
+    const recipes = [recipe('Tagine', ['Clay pot'], [], null), recipe('Hotpot', ['Clay pot', 'Main'], [], null)];
+    expect(filterRecipes(recipes, { ...NO_FILTER, types: ['Not sorted yet'] }).map(r => r.name)).toEqual(['Tagine']);
   });
 });
 

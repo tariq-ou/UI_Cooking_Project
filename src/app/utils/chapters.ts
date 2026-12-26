@@ -1,5 +1,5 @@
 import { Recipe } from '../models/recipe.models';
-import { ON_THE_MENU, RECIPE_TYPES, UNSORTED } from './recipe-categories';
+import { chaptersOf, ON_THE_MENU, RECIPE_TYPES, UNSORTED } from './recipe-categories';
 
 /** One line on a page: a recipe, or a heading above the ones that follow. */
 export type Line = { heading: string; recipe?: undefined } | { heading?: undefined; recipe: Recipe };
@@ -21,7 +21,7 @@ const HEADINGS: Record<string, string> = {
 
 /** How many recipes fit on each page. The left one also has the heading and the search box. */
 export const LEFT_PAGE = 6;
-export const RIGHT_PAGE = 8;
+const RIGHT_PAGE = 8;
 /** A heading takes less room than a recipe. */
 const HEADING = 0.5;
 
@@ -32,7 +32,7 @@ export function chapterHeading(type: string): string {
 
 /** The chapters of the book. The one for recipes without a type is only there when it's needed. */
 export function chapterTypes(recipes: Recipe[]): string[] {
-  return recipes.some(recipe => !recipe.types?.length) ? [...RECIPE_TYPES, UNSORTED] : RECIPE_TYPES;
+  return recipes.some(recipe => chaptersOf(recipe).includes(UNSORTED)) ? [...RECIPE_TYPES, UNSORTED] : RECIPE_TYPES;
 }
 
 /**

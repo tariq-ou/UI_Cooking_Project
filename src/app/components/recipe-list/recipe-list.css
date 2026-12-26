@@ -224,7 +224,7 @@ app-sync-status:not(:empty) {
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .lines {
     padding-bottom: 0;
   }

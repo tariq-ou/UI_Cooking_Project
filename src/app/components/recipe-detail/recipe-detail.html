@@ -2,7 +2,7 @@
 <app-book *ngIf="loading"><p class="left-page">Loading recipe...</p></app-book>
 
 <!-- Recipe exists -->
-<app-book *ngIf="!loading && recipe" [open]="chapter">
+<app-book *ngIf="!loading && recipe" [open]="chapter" [types]="chapters" current="true">
   <div class="left-page recipe-content">
     <a class="back-link" routerLink="/recipes" [queryParams]="listAddress.queryParams">← Back to {{ backTo }}</a>
 

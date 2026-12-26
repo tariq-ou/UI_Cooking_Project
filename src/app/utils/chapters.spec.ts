@@ -13,6 +13,7 @@ describe('chapterTypes', () => {
   it('should only have a chapter for recipes without a type when there are some', () => {
     expect(chapterTypes([recipe('Pie', ['Main'])])).not.toContain('Not sorted yet');
     expect(chapterTypes([recipe('Pie', ['Main']), recipe('Jam', []), recipe('Toast')]).at(-1)).toBe('Not sorted yet');
+    expect(chapterTypes([recipe('Tagine', ['Clay pot'])]).at(-1)).toBe('Not sorted yet');
   });
 });
 

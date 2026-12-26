@@ -5,7 +5,8 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
-import { chapterHeading } from '../../utils/chapters';
+import { chapterHeading, chapterTypes } from '../../utils/chapters';
+import { chaptersOf } from '../../utils/recipe-categories';
 import { formatMinutes } from '../../utils/time-and-effort';
 import {recipePhotoUrl} from '../../utils/tools';
 import { websiteName } from '../../utils/website';
@@ -38,6 +39,7 @@ export class RecipeDetail implements OnInit {
   categories: string[] = [];
   /** Its tab: the chapter it was opened from, or else its own first one. */
   chapter?: string;
+  chapters: string[] = [];
   /** Where the link back leads. */
   backTo = 'Contents';
   loading = true;
@@ -170,7 +172,9 @@ export class RecipeDetail implements OnInit {
     this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
     const { name, type, with: madeWith, rating, effort } = this.listAddress.queryParams;
     const from: string | undefined = [type].flat()[0];
-    this.chapter = !name && from && recipe.types?.includes(from) ? from : recipe.types?.[0];
+    this.chapters = chapterTypes([recipe]);
+    const own = chaptersOf(recipe);
+    this.chapter = !name && from && own.includes(from) ? from : own[0];
     this.backTo = name || (!from && (madeWith || rating || effort)) ? 'what you found' : from ? chapterHeading(from) : 'Contents';
     this.loading = false;
   }

@@ -62,7 +62,12 @@ export class RecipeListComponent implements OnInit {
   isFiltered = computed(() => this.chosenCount() > 0 || this.isSearching());
   isContents = computed(() => !this.chapter() && !this.isFiltered());
 
-  types = computed(() => chapterTypes(this.recipes() ?? []));
+  types = computed(() => {
+    const types = chapterTypes(this.recipes() ?? []);
+    const open = this.chapter();
+    // An address can open the chapter for recipes without a type when there are none, or before they have loaded.
+    return !open || types.includes(open) ? types : [...types, open];
+  });
   contents = computed(() => this.types().map(type => ({ type, count: this.inChapter(type).length })));
   menu = computed(() => sortRecipes(this.inChapter(ON_THE_MENU), this.sort()));
   /** The recipe a chapter opens with. What is on the menu usually has no photo yet, so it starts with the list. */
@@ -99,7 +104,9 @@ export class RecipeListComponent implements OnInit {
 
     // Once this page is being taken away it's too late to see how far down it was.
     this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
-      this.address.scrolled = { address: this.addressText(), top: document.documentElement.scrollTop };
+      this.address.left = {
+        address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
+      };
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const filter = fromQueryParams(params);
@@ -112,13 +119,14 @@ export class RecipeListComponent implements OnInit {
       this.address.queryParams = this.toAddress();
     });
 
-    const left = this.address.scrolled;
-    this.address.scrolled = undefined;
+    const left = this.address.left?.address === this.addressText() ? this.address.left : undefined;
+    this.address.left = undefined;
+    this.showFilters.set(left?.showFilters ?? false);
     let placed = false;
     afterRenderEffect(() => {
       if (placed || !this.recipes()) return;
       placed = true;
-      document.documentElement.scrollTop = left?.address === this.addressText() ? left.top : 0;
+      document.documentElement.scrollTop = left?.top ?? 0;
     });
   }
 

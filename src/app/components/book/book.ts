@@ -21,6 +21,8 @@ export class Book {
   /** The type whose chapter is open, null for the contents, or nothing when it's neither. */
   open = input<string | null>();
   types = input(RECIPE_TYPES);
+  /** What a screen reader hears about the open tab: that it is this page, or that this page is somewhere in it. */
+  current = input<'page' | 'true'>('page');
 
   private tabs = viewChild.required<ElementRef<HTMLElement>>('tabs');
 
@@ -28,6 +30,7 @@ export class Book {
     // On a phone the tabs scroll sideways, so bring the open one into view.
     afterRenderEffect(() => {
       this.open();
+      this.types();
       const tabs = this.tabs().nativeElement;
       const current = tabs.querySelector<HTMLElement>('[aria-current]');
       if (current) tabs.scrollLeft = current.offsetLeft - (tabs.clientWidth - current.offsetWidth) / 2;

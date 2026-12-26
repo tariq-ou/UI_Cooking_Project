@@ -116,7 +116,7 @@ button, input, select, textarea {
   cursor: not-allowed;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .left-page,
   .right-page {
     padding: 1.3rem 1.1rem;

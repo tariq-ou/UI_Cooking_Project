@@ -41,6 +41,13 @@ describe('RecipeListComponent', () => {
     await harness.fixture.whenStable();
   }
 
+  async function openRecipe(recipe: { id: number }) {
+    await harness.navigateByUrl(`/recipes/${recipe.id}`);
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith(`/${recipe.id}/recipeid`)).flush(recipe);
+    await harness.fixture.whenStable();
+  }
+  const backLink = () => page().querySelector('.back-link');
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
@@ -90,6 +97,21 @@ describe('RecipeListComponent', () => {
     expect([title(), summary()]).toEqual(['Mains', '2 recipes']);
   });
 
+  it('should have the chapter for recipes without a type while it is open, even when it is empty', async () => {
+    await open('/recipes?type=Not%20sorted%20yet', request => request.flush([RECIPES[1]]));
+    expect([title(), ...texts('.kicker')]).toEqual(['Not sorted yet', 'Chapter 12']);
+    expect(page().querySelector('.tab[aria-current]')?.textContent?.trim()).toBe('Not sorted yet');
+    expect(texts('.message')).toEqual(['No recipes in this chapter yet.']);
+  });
+
+  it('should show part of a long menu in the contents, with a link to the rest', async () => {
+    const menu = (count: number) => Array.from({ length: count }, (_, id) => ({ ...RECIPES[0], id, types: ['On the menu'] }));
+    await open('/recipes', request => request.flush(menu(8)));
+    expect(texts('.menu .name')).toHaveLength(7);
+    expect(texts('.see-all')).toEqual(['See all 8']);
+    expect(page().querySelector('.see-all')?.getAttribute('href')).toBe('/recipes?type=On%20the%20menu');
+  });
+
   it('should say when a chapter is empty', async () => {
     await open('/recipes?type=Bread');
     expect(texts('.message')).toEqual(['No recipes in this chapter yet.']);
@@ -129,6 +151,22 @@ describe('RecipeListComponent', () => {
       await press(chip('Chicken'));
       expect(address()).toBe('/recipes?type=Main&with=Chicken');
       expect(shown()[0]).toBe('Pie 01');
+
+      await press(turning()[1]);
+      const sorting = page().querySelector<HTMLSelectElement>('.sort select')!;
+      sorting.value = 'name';
+      sorting.dispatchEvent(new Event('change'));
+      await harness.fixture.whenStable();
+      expect(address()).toBe('/recipes?type=Main&with=Chicken&sort=name');
+      expect(shown()[0]).toBe('Pie 01');
+    });
+
+    it('should return to the same page from a recipe', async () => {
+      await openMany('/recipes?type=Main&page=2');
+      await openRecipe(many[9]);
+      expect(backLink()?.getAttribute('href')).toBe('/recipes?type=Main&page=2');
+      await openMany('/recipes?type=Main&page=2');
+      expect(shown()[0]).toBe('Pie 10');
     });
 
     it('should have nothing to turn when it all fits', async () => {
@@ -335,6 +373,33 @@ describe('RecipeListComponent', () => {
     expect(page().querySelector('.back-link')?.getAttribute('href')).toBe('/recipes?type=Salad');
     expect(page().querySelector('.back-link')?.textContent).toBe('← Back to Salads');
     expect(page().querySelector('.tab[aria-current]')?.textContent?.trim()).toBe('Salads');
+  });
+
+  it('should return to what was found from a recipe', async () => {
+    await open('/recipes?rating=4');
+    await openRecipe(RECIPES[2]);
+    expect(backLink()?.textContent).toBe('← Back to what you found');
+    expect(backLink()?.getAttribute('href')).toBe('/recipes?rating=4');
+  });
+
+  it('should have a tab for a recipe without a type', async () => {
+    await open('/recipes');
+    await openRecipe(RECIPES[0]);
+    const tab = page().querySelector('.tab[aria-current]')!;
+    expect([tab.textContent?.trim(), tab.getAttribute('aria-current')]).toEqual(['Not sorted yet', 'true']);
+  });
+
+  it('should have the filter buttons open again when returning to a chapter, but not in another one', async () => {
+    const toggle = () => page().querySelector<HTMLButtonElement>('.filters-toggle')!;
+    await open('/recipes?type=Main');
+    await press(toggle());
+    await openRecipe(RECIPES[2]);
+    await open('/recipes?type=Main');
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+
+    await openRecipe(RECIPES[2]);
+    await open('/recipes?type=Salad');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('should be as far down as before when returning to a chapter, and start other pages at the top', async () => {

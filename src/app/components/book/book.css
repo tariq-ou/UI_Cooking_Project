@@ -70,7 +70,7 @@
 }
 
 /* One page wide, with the tabs along the top */
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   :host {
     display: block;
     max-width: 700px;
