@@ -1,5 +1,6 @@
 import { ParamMap, Params } from '@angular/router';
 import { Recipe } from '../models/recipe.models';
+import { ON_THE_MENU } from './recipe-categories';
 
 export type RecipeSort = 'highest' | 'lowest' | 'least-work' | 'name' | 'newest';
 
@@ -15,14 +16,16 @@ export const SORTS: { value: RecipeSort; text: string }[] = [
 
 /**
  * A sorted copy. Recipes with the same rating go from A to Z, and those with the same effort from quickest to longest.
- * Those without a rating, effort or time are always last.
+ * Those without a rating, effort or time are always last. By rating, what still has to be cooked comes after those.
  */
 export function sortRecipes(recipes: Recipe[], sort: RecipeSort): Recipe[] {
   const byName = (a: Recipe, b: Recipe) => a.name.trim().localeCompare(b.name.trim());
   const smallestFirst = (a: number | null | undefined, b: number | null | undefined) =>
     (a || Number.MAX_VALUE) - (b || Number.MAX_VALUE);
+  // Rated, cooked but not rated, or still to cook.
+  const stage = ({ rating, types }: Recipe) => rating ? 0 : types?.includes(ON_THE_MENU) ? 2 : 1;
   const byRating = (a: Recipe, b: Recipe) => {
-    if (!a.rating || !b.rating) return Number(!a.rating) - Number(!b.rating);
+    if (!a.rating || !b.rating) return stage(a) - stage(b);
     return sort === 'lowest' ? a.rating - b.rating : b.rating - a.rating;
   };
   return [...recipes].sort((a, b) => {

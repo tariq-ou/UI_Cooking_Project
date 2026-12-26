@@ -20,6 +20,18 @@ describe('sortRecipes', () => {
     expect(sortRecipes(RECIPES, sort).map(r => r.name.trim())).toEqual(expected);
   });
 
+  it.each<[RecipeSort, string[]]>([
+    ['highest', ['Naan', 'Loaf', 'Paratha', 'Wraps', 'Carrot bread', 'Crêpes']],
+    ['lowest', ['Loaf', 'Naan', 'Paratha', 'Wraps', 'Carrot bread', 'Crêpes']],
+  ])('should put what still has to be cooked last by %s rating, unless it has one', (sort, expected) => {
+    const menu = (recipe: Recipe) => ({ ...recipe, types: ['On the menu', 'Bread'] });
+    const recipes = [
+      menu(recipe(1, 'Crêpes')), recipe(2, 'Wraps'), menu(recipe(3, 'Carrot bread', null)), recipe(4, 'Loaf', 1),
+      recipe(5, 'Paratha', null), menu(recipe(6, 'Naan', 4)),
+    ];
+    expect(sortRecipes(recipes, sort).map(r => r.name)).toEqual(expected);
+  });
+
   it('should sort by least work, then the quickest, with those that say nothing last', () => {
     const planned = (name: string, effort?: number | null, totalMinutes?: number | null) => ({ ...recipe(1, name), effort, totalMinutes });
     const recipes = [
