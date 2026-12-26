@@ -190,6 +190,16 @@ app-sync-status:not(:empty) {
   color: var(--ink-soft);
 }
 
+/* Scrolls inside its page. It fades out where there is more. */
+.menu-list {
+  margin-left: -4px;
+  padding: 2px 8px 2rem 4px;
+  overflow-y: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+}
+
 .kind {
   padding: 0.7rem 0 0.1rem;
   font-size: 1.5rem;
@@ -207,16 +217,10 @@ app-sync-status:not(:empty) {
     padding-bottom: 0;
   }
 
-  /* As tall as the contents beside it, however many recipes there are. It fades out where there is more. */
+  /* As tall as the contents beside it, however many recipes there are. */
   .menu-list {
     flex: 1;
     contain: size;
-    margin-left: -4px;
-    padding: 2px 8px 2rem 4px;
-    overflow-y: auto;
-    scrollbar-color: var(--line) transparent;
-    scrollbar-width: thin;
-    mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
   }
 
   .turned {
@@ -252,10 +256,52 @@ app-sync-status:not(:empty) {
   }
 
   .menu {
+    padding-bottom: 0;
     border-top: 1px solid var(--line);
+  }
+
+  .menu-list {
+    max-height: 65vh;
+    max-height: 65dvh;
   }
 
   .first .photo > img {
     height: min(56vw, 330px);
+  }
+}
+
+/* On a phone held upright, the large photo stays in view while the list scrolls under it */
+@media (max-width: 1099.98px) and (min-height: 600px) {
+  .opener {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .opening + .opener {
+    padding-top: 0.8rem;
+  }
+
+  .first {
+    scroll-margin: 0;
+  }
+
+  .first .photo {
+    margin-block: 0.4rem 0.8rem;
+  }
+
+  .first .photo > img {
+    height: min(46vw, 28vh);
+  }
+
+  .first h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 0.3rem;
+    font-size: 1.7rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }
