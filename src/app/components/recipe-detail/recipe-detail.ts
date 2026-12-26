@@ -5,11 +5,13 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Recipe} from '../../models/recipe.models';
 import {CommonModule} from '@angular/common';
 import {CookingApi} from '../../services/CookingApi/cookingapi';
+import { chapterHeading } from '../../utils/chapters';
 import { formatMinutes } from '../../utils/time-and-effort';
 import {recipePhotoUrl} from '../../utils/tools';
 import { websiteName } from '../../utils/website';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
+import {Book} from '../book/book';
 import {EffortBadge} from '../effort-badge/effort-badge';
 import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
@@ -22,7 +24,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './recipe-detail.html',
   styleUrls: ['./recipe-detail.css'],
   standalone: true,
-  imports: [CommonModule, RouterLink, BallRating, EffortBadge]
+  imports: [CommonModule, RouterLink, BallRating, Book, EffortBadge]
 })
 
 export class RecipeDetail implements OnInit {
@@ -34,6 +36,10 @@ export class RecipeDetail implements OnInit {
   stepSections: StepSection[] = [];
   /** What kind of dish it is, then what it's made with. */
   categories: string[] = [];
+  /** Its tab: the chapter it was opened from, or else its own first one. */
+  chapter?: string;
+  /** Where the link back leads. */
+  backTo = 'Contents';
   loading = true;
   idNotNull: number = -1;
 
@@ -125,6 +131,9 @@ export class RecipeDetail implements OnInit {
     // };
 
 
+    // A phone would otherwise stay as far down as it was in the list.
+    document.documentElement.scrollTop = 0;
+
     const idParam = this.route.snapshot.paramMap.get('id');
     const id =  idParam ? parseInt(idParam, 10) : null;
     if (id != null) {this.idNotNull = id;}
@@ -159,6 +168,10 @@ export class RecipeDetail implements OnInit {
     this.ingredientSections = toIngredientSections(recipe.ingredients);
     this.stepSections = toStepSections(recipe.steps);
     this.categories = [...recipe.types ?? [], ...recipe.madeWith ?? []];
+    const { name, type, with: madeWith, rating, effort } = this.listAddress.queryParams;
+    const from: string | undefined = [type].flat()[0];
+    this.chapter = !name && from && recipe.types?.includes(from) ? from : recipe.types?.[0];
+    this.backTo = name || (!from && (madeWith || rating || effort)) ? 'what you found' : from ? chapterHeading(from) : 'Contents';
     this.loading = false;
   }
 
