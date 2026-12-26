@@ -53,8 +53,7 @@ button, input, select, textarea {
 .board {
   --board-gap: 1.6rem;
   box-sizing: border-box;
-  max-width: 1290px;
-  margin: 1.2rem auto 2rem;
+  margin: 1.2rem max(1.5rem, 50% - 645px) 2rem;
   padding: 1.4rem var(--board-gap) 1.8rem;
   border: 14px solid var(--wood);
   border-radius: 10px;
@@ -72,6 +71,11 @@ button, input, select, textarea {
 .board > :focus-visible,
 .on-board:focus-visible {
   outline-color: var(--panel);
+}
+
+/* The offline notice comes between the header and the signs, so they need something else to hang from */
+app-saved-copy-notice:not(:empty) ~ app-recipe-list {
+  --rail: 6px;
 }
 
 /* A paper on the board. It is drawn behind what's on it, so the torn edge never cuts off an outline. */

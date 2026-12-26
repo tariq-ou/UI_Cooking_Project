@@ -4,13 +4,13 @@ import { Params } from '@angular/router';
 const KEY = 'recipe-list-filters';
 
 /**
- * Remembers the filters last used on the recipes page, so that "Back to Recipes" can return to them.
+ * Remembers the filters and board last used on the recipes page, so that "Back to the board" can return to them.
  * They are kept for as long as the browser tab is open, so refreshing a recipe doesn't lose them.
  */
 @Injectable({ providedIn: 'root' })
 export class RecipeListAddress {
-  /** How far along each row was, by its heading, and the recipes it had. */
-  rowPositions: Record<string, { ids: string; left: number }> = {};
+  /** How the recipes page was left: how far down, and with the filter buttons open or not, as they push the notes down. */
+  left?: { address: string; top: number; showFilters: boolean };
 
   get queryParams(): Params {
     return this.saved;

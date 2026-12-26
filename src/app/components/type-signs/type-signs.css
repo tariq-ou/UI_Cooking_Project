@@ -1,0 +1,114 @@
+.signs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  max-width: 1290px;
+  margin: 0 auto;
+  padding: 0 0.6rem;
+  border-top: var(--rail, 0) solid var(--brass);
+}
+
+.sign {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 17px;
+  padding: 0 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px 4px 12px 12px;
+  background: var(--panel);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The two strings it hangs from */
+.sign::before,
+.sign::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 14px;
+  height: 17px;
+  border-left: 2px solid var(--brass-dark);
+}
+
+.sign::after {
+  right: 14px;
+  left: auto;
+}
+
+.sign:hover {
+  border-color: var(--green);
+}
+
+.sign app-category-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sign small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.sign.none {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.sign[aria-pressed="true"] {
+  border: 1.5px solid var(--red);
+  background: var(--red);
+  color: var(--panel);
+}
+
+.sign[aria-pressed="true"] small {
+  color: var(--panel);
+}
+
+.sign[aria-pressed="true"]:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Within reach of a thumb, and swiped sideways */
+@media (max-width: 640px) {
+  .signs {
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: var(--beam) solid var(--brass);
+    background: var(--page);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.27);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding: 0 10px;
+    scrollbar-width: none;
+  }
+
+  .signs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sign {
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 0 11px;
+  }
+
+  .sign::before,
+  .sign::after {
+    height: 14px;
+  }
+}

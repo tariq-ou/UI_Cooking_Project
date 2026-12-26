@@ -1,64 +1,80 @@
-<section class="recipe-list">
-  <h1 class="title">Recipe Logbook</h1>
+@if (recipes()) {
+  <app-type-signs [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
+}
+
+<section class="board">
+  <h1>What shall we cook?</h1>
   <app-sync-status quiet />
 
   @if (recipes(); as all) {
-    <div class="page-panel">
+    <div class="tools">
       <input
         #search
         type="search"
-        class="search"
+        class="search on-board"
         placeholder="Search by name"
         aria-label="Search by name"
         [value]="filter().name"
         (input)="searchFor(search.value)"
-        (change)="apply({ name: search.value })" />
+        (change)="apply({ name: search.value }, openBoard())" />
 
       <button
         type="button"
-        class="btn filters-toggle"
+        class="btn filters-toggle on-board"
         aria-controls="filter-groups"
         [attr.aria-expanded]="showFilters()"
         (click)="showFilters.set(!showFilters())">
-        Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
+        Filters{{ chosenInPanel() ? ' (' + chosenInPanel() + ')' : '' }}
       </button>
 
-      <div id="filter-groups" class="filter-groups" [class.open]="showFilters()">
-        <span class="filter-label" aria-hidden="true">Type</span>
-        <app-choice-chips label="Type" [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
-        <span class="filter-label" aria-hidden="true">Made with</span>
-        <app-choice-chips label="Made with" [choices]="madeWithChoices()" [chosen]="filter().madeWith" (toggled)="toggleMadeWith($event)" />
-        <span class="filter-label" aria-hidden="true">Work</span>
-        <app-choice-chips label="How much work" [choices]="effortChoices()" [chosen]="chosenEfforts()" (toggled)="toggleEffort($event)" />
-        <span class="filter-label" aria-hidden="true">Rating</span>
-        <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
-      </div>
-    </div>
-
-    <div class="summary">
       <span role="status">{{ isFiltered() ? shown().length + ' of ' : '' }}{{ all.length }} recipes</span>
       @if (isFiltered()) {
-        <button type="button" class="clear" (click)="clear(); search.focus()">Clear all</button>
+        <button type="button" class="clear on-board" (click)="clear(); search.focus()">Clear all</button>
       }
-      <label class="sort">
-        Sort by
-        <select #sorting (change)="sortBy(sorting.value)">
-          @for (choice of sorts; track choice.value) {
-            <option [value]="choice.value" [selected]="choice.value === sort()">{{ choice.text }}</option>
-          }
-        </select>
-      </label>
+
+      <select #sorting class="sort on-board" aria-label="Sort by" (change)="sortBy(sorting.value)">
+        @for (choice of sorts; track choice.value) {
+          <option [value]="choice.value" [selected]="choice.value === sort()">{{ choice.text }}</option>
+        }
+      </select>
     </div>
 
-    <div class="rows">
-      @for (row of rows(); track row.heading) {
-        <app-recipe-row [heading]="row.heading" [type]="row.type" [recipes]="row.recipes" />
+    <div id="filter-groups" class="filter-groups" [hidden]="!showFilters()">
+      <span class="filter-label" aria-hidden="true">Made with</span>
+      <app-choice-chips label="Made with" [choices]="madeWithChoices()" [chosen]="filter().madeWith" (toggled)="toggleMadeWith($event)" />
+      <span class="filter-label" aria-hidden="true">Work</span>
+      <app-choice-chips label="How much work" [choices]="effortChoices()" [chosen]="chosenEfforts()" (toggled)="toggleEffort($event)" />
+      <span class="filter-label" aria-hidden="true">Rating</span>
+      <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
+    </div>
+
+    <div class="boards">
+      @for (board of boards(); track $index) {
+        <div class="notes" [class.turned]="$index !== openBoard()">
+          @for (note of board; track (note.kind ?? '') + note.recipe.id) {
+            <div class="cell">
+              @if (note.startsKind) {
+                <h2 class="kind">{{ note.kind }}</h2>
+              } @else if (note.kind) {
+                <!-- Carries on the line, and says the kind again on a new board -->
+                <p class="kind more">{{ $first ? note.kind : '' }}</p>
+              }
+              <app-recipe-note [recipe]="note.recipe" />
+            </div>
+          }
+        </div>
       } @empty {
-        @if (isFiltered()) {
-          <p class="message">No recipes match. Turn off a filter, or clear them all.</p>
-        }
+        <p class="message">{{ isFiltered() ? 'No recipes match. Turn off a sign or filter, or clear them all.' : 'No recipes yet. Add your first one.' }}</p>
       }
     </div>
+
+    @if (boards().length > 1) {
+      <nav class="turning" aria-label="Boards">
+        <button type="button" class="btn on-board" [disabled]="openBoard() === 0" (click)="turn(-1)">← Back</button>
+        <span role="status">Board {{ openBoard() + 1 }} of {{ boards().length }}</span>
+        <button type="button" class="btn on-board" [disabled]="openBoard() === boards().length - 1" (click)="turn(1)">More recipes →</button>
+      </nav>
+    }
   } @else if (loadFailed()) {
     <p class="message" role="alert">Your recipes could not be loaded. Check that the recipe server is running, then refresh the page.</p>
   }

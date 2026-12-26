@@ -17,12 +17,14 @@ const RECIPES = [
 describe('RecipeListComponent', () => {
   let harness: RouterTestingHarness;
   const page = () => harness.routeNativeElement!;
-  /** The recipes on the page, once each, as one with two types is in two rows. */
-  const names = () => [...new Set([...page().querySelectorAll('.card h3')].map(name => name.textContent))];
-  const headings = () => [...page().querySelectorAll('app-recipe-row h2')].map(h => h.textContent?.trim());
+  const text = (element: Element) => element.textContent?.trim();
+  const names = (board: Element = page()) => [...board.querySelectorAll('app-recipe-note h3')].map(text);
+  /** The notes with the heading above them, if they have one. */
+  const kinds = () => [...page().querySelectorAll('.cell')].map(cell =>
+    [cell.querySelector('h2.kind'), cell.querySelector('h3')].filter(part => !!part).map(text).join(': '));
   const chip = (start: string) =>
-    [...page().querySelectorAll<HTMLButtonElement>('.chip')].find(c => c.textContent?.trim().startsWith(start))!;
-  const summary = () => page().querySelector('.summary [role="status"]')?.textContent;
+    [...page().querySelectorAll<HTMLButtonElement>('.chip, .sign')].find(c => c.textContent?.trim().startsWith(start))!;
+  const summary = () => page().querySelector('.tools [role="status"]')?.textContent;
   const search = () => page().querySelector<HTMLInputElement>('.search')!;
   const address = () => TestBed.inject(Router).url;
 
@@ -58,17 +60,15 @@ describe('RecipeListComponent', () => {
     sessionStorage.clear();
   });
 
-  it('should show the recipes in a row for each type', async () => {
+  it('should pin every recipe to the board once, whatever its type', async () => {
     await open('/recipes');
 
-    expect(headings()).toEqual(['Mains 2', 'Salads 1', 'Not sorted yet 1']);
     expect(names()).toEqual(['Pasta salad', 'Curry', 'Pizza']);
     expect(summary()).toBe('3 recipes');
   });
 
   describe('sorting', () => {
-    const sorting = () => page().querySelector<HTMLSelectElement>('.sort select')!;
-    const mains = () => [...page().querySelector('app-recipe-row')!.querySelectorAll('.card h3')].map(name => name.textContent);
+    const sorting = () => page().querySelector<HTMLSelectElement>('select.sort')!;
 
     async function sortBy(sort: string) {
       sorting().value = sort;
@@ -76,13 +76,13 @@ describe('RecipeListComponent', () => {
       await harness.fixture.whenStable();
     }
 
-    it('should start with the highest rated in each row, until another choice is made', async () => {
+    it('should start with the highest rated, until another choice is made', async () => {
       await open('/recipes');
       expect(sorting().value).toBe('highest');
-      expect(mains()).toEqual(['Pasta salad', 'Curry']);
+      expect(names()).toEqual(['Pasta salad', 'Curry', 'Pizza']);
 
       await sortBy('lowest');
-      expect(mains()).toEqual(['Curry', 'Pasta salad']);
+      expect(names()).toEqual(['Curry', 'Pasta salad', 'Pizza']);
       expect(address()).toBe('/recipes?sort=lowest');
 
       await sortBy('highest');
@@ -95,7 +95,7 @@ describe('RecipeListComponent', () => {
       expect(summary()).toBe('3 recipes');
 
       await press(chip('Main'));
-      expect(mains()).toEqual(['Curry', 'Pasta salad']);
+      expect(names()).toEqual(['Curry', 'Pasta salad']);
       expect(address()).toBe('/recipes?type=Main&sort=name');
 
       await press(page().querySelector<HTMLButtonElement>('.clear')!);
@@ -110,22 +110,19 @@ describe('RecipeListComponent', () => {
     });
   });
 
-  it('should show the drawing of each type, in its button and beside its row', async () => {
+  it('should show only the types whose sign is on, with several at once', async () => {
     await open('/recipes');
 
-    expect(page().querySelectorAll('.chip app-category-icon path').length).toBeGreaterThan(0);
-    expect([...page().querySelectorAll('app-recipe-row')].map(row => row.querySelectorAll('.medal svg').length)).toEqual([1, 1, 0]);
-  });
-
-  it('should keep the rows when filtering, with only the recipes that match', async () => {
-    await open('/recipes');
-
-    await press(chip('Vegetarian'));
-    expect(headings()).toEqual(['Mains 1', 'Salads 1']);
-
-    await press(chip('Main'));
-    expect(headings()).toEqual(['Mains 1']);
+    await press(chip('Salads'));
     expect(names()).toEqual(['Pasta salad']);
+
+    await press(chip('Mains'));
+    expect(names()).toEqual(['Pasta salad', 'Curry']);
+    expect(address()).toBe('/recipes?type=Main&type=Salad');
+
+    await press(chip('Mains'));
+    await press(chip('Salads'));
+    expect(names()).toHaveLength(3);
   });
 
   it('should filter with the buttons, update the counts and keep it all in the address', async () => {
@@ -139,7 +136,7 @@ describe('RecipeListComponent', () => {
     expect(summary()).toBe('1 of 3 recipes');
     expect(chip('Chicken').querySelector('small')?.textContent).toBe('1');
     expect(chip('Beef').querySelector('small')?.textContent).toBe('0');
-    expect(page().querySelector('.filters-toggle')?.textContent?.trim()).toBe('Filters (3)');
+    expect(page().querySelector('.filters-toggle')?.textContent?.trim()).toBe('Filters (2)');
     expect(address()).toBe('/recipes?type=Main&with=Vegetarian&rating=4');
   });
 
@@ -166,7 +163,7 @@ describe('RecipeListComponent', () => {
     expect(names()).toEqual(['Ramen']);
   });
 
-  it('should keep the other headings for what is on the menu, without the recipes already cooked', async () => {
+  it('should group what is on the menu by kind of dish, without the recipes already cooked', async () => {
     const plain = { servings: 2, ingredients: [], steps: [] };
     await open('/recipes', request => request.flush([
       { id: 1, name: 'Stew', ...plain, types: ['On the menu', 'Main'] },
@@ -177,19 +174,19 @@ describe('RecipeListComponent', () => {
     const count = (type: string) => chip(type).querySelector('small')?.textContent;
 
     await press(chip('On the menu'));
-    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
+    expect(kinds()).toEqual(['Mains: Ramen', 'Stew', 'Soups: Ramen']);
     expect(summary()).toBe('2 of 4 recipes');
     expect([count('Main'), count('Soup'), count('Bread')]).toEqual(['2', '1', '0']);
 
     await press(chip('Soup'));
-    expect(headings()).toEqual(['On the menu 1', 'Soups 1']);
+    expect(kinds()).toEqual(['Soups: Ramen']);
     expect([count('On the menu'), count('Main')]).toEqual(['1', '2']);
 
     await press(chip('Main'));
-    expect(headings()).toEqual(['On the menu 2', 'Mains 2', 'Soups 1']);
+    expect(kinds()).toEqual(['Mains: Ramen', 'Stew', 'Soups: Ramen']);
 
     await press(chip('On the menu'));
-    expect(headings()).toEqual(['Mains 3', 'Soups 1']);
+    expect(kinds()).toEqual(['Eggs', 'Ramen', 'Stew']);
   });
 
   it('should allow one rating at a time, and turn it off when pressed again', async () => {
@@ -279,6 +276,85 @@ describe('RecipeListComponent', () => {
     const afterRefresh = TestBed.runInInjectionContext(() => new RecipeListAddress());
 
     expect(afterRefresh.queryParams).toEqual({ type: ['Salad'] });
+  });
+
+  describe('boards', () => {
+    const MANY = Array.from({ length: 20 }, (_, n) => ({
+      id: n + 1, name: `Recipe ${String(n + 1).padStart(2, '0')}`, servings: 2, ingredients: [], steps: [],
+      types: n < 10 ? ['On the menu', 'Main'] : ['Main', 'Soup'],
+    }));
+    const openMany = (url: string) => open(url, request => request.flush(MANY));
+    const openBoard = () => names(page().querySelector('.notes:not(.turned)')!);
+    const buttons = () => [...page().querySelectorAll<HTMLButtonElement>('.turning button')];
+    const position = () => page().querySelector('.turning [role="status"]')?.textContent;
+
+    /** Opens a recipe and comes back with the link on its page. */
+    async function visitRecipe() {
+      await harness.navigateByUrl('/recipes/9');
+      TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/9/recipeid')).flush(MANY[8]);
+      await harness.fixture.whenStable();
+      await openMany(page().querySelector('.back-link')!.getAttribute('href')!);
+    }
+
+    it('should have nothing to turn when all recipes fit', async () => {
+      await open('/recipes');
+      expect(buttons()).toEqual([]);
+    });
+
+    it('should turn between boards of eight, and keep the open one in the address', async () => {
+      await openMany('/recipes');
+      expect(openBoard()).toHaveLength(8);
+      expect(position()).toBe('Board 1 of 3');
+      expect(buttons().map(button => button.disabled)).toEqual([true, false]);
+
+      await press(buttons()[1]);
+      await press(buttons()[1]);
+      expect(openBoard()).toEqual(['Recipe 17', 'Recipe 18', 'Recipe 19', 'Recipe 20']);
+      expect(buttons().map(button => button.disabled)).toEqual([false, true]);
+      expect(address()).toBe('/recipes?board=3');
+
+      await press(buttons()[0]);
+      expect(position()).toBe('Board 2 of 3');
+    });
+
+    it('should go back to the first board when the recipes on it change', async () => {
+      await openMany('/recipes?board=2');
+      expect(openBoard()[0]).toBe('Recipe 09');
+
+      await press(chip('Soups'));
+      expect(position()).toBe('Board 1 of 2');
+      expect(address()).toBe('/recipes?type=Soup');
+    });
+
+    it.each(['99', '-1', 'x', '1.5'])('should open a real board for the address board=%s', async board => {
+      await openMany(`/recipes?board=${board}`);
+      expect(position()).toBe(board === '99' ? 'Board 3 of 3' : 'Board 1 of 3');
+    });
+
+    it('should say the kind of dish again where it carries on over a new board', async () => {
+      await openMany('/recipes?type=On%20the%20menu&board=2');
+      expect(openBoard()).toEqual(['Recipe 09', 'Recipe 10']);
+      expect([...page().querySelectorAll('.notes:not(.turned) .kind')].map(text)).toEqual(['Mains', '']);
+    });
+
+    it('should return from a recipe to the same board, as far down, with the filters open', async () => {
+      await openMany('/recipes?board=2');
+      await press(page().querySelector<HTMLButtonElement>('.filters-toggle')!);
+      document.documentElement.scrollTop = 640;
+
+      await visitRecipe();
+
+      expect(position()).toBe('Board 2 of 3');
+      expect(document.documentElement.scrollTop).toBe(640);
+      expect(page().querySelector('.filter-groups')?.hasAttribute('hidden')).toBe(false);
+    });
+
+    it('should start at the top when a sign is pressed further down', async () => {
+      await openMany('/recipes');
+      document.documentElement.scrollTop = 640;
+      await press(chip('Soups'));
+      expect(document.documentElement.scrollTop).toBe(0);
+    });
   });
 
   it('should say when the recipes cannot be loaded', async () => {

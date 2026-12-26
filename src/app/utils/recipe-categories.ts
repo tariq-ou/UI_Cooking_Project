@@ -8,6 +8,21 @@ export const RECIPE_TYPES = [
 
 export const MADE_WITH = ['Chicken', 'Beef', 'Lamb', 'Pork', 'Fish & seafood', 'Vegetarian'];
 
+const NAMES: Record<string, string> = {
+  'Main': 'Mains',
+  'Breakfast & lunch': 'Breakfast',
+  'Side': 'Sides',
+  'Starter & snack': 'Snacks',
+  'Salad': 'Salads',
+  'Soup': 'Soups',
+  'Dessert & baking': 'Desserts',
+};
+
+/** A short name for a type, to fit on a sign or a note. */
+export function typeName(type: string): string {
+  return NAMES[type] ?? type;
+}
+
 /** Adds the choice, or removes it if it was already chosen. Keeps the order of the list. */
 export function toggleChoice(all: string[], chosen: string[], choice: string): string[] {
   return all.filter(each => chosen.includes(each) !== (each === choice));

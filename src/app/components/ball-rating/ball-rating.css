@@ -54,8 +54,8 @@
 }
 
 .display img {
-  width: 28px;
-  height: 28px;
+  width: var(--ball, 28px);
+  height: var(--ball, 28px);
 }
 
 /* Out of sight, but still there for the keyboard and screen readers */

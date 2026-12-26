@@ -1,0 +1,121 @@
+:host {
+  --paper: var(--note);
+  --ball: 20px;
+  display: block;
+  min-width: 0;
+}
+
+.note {
+  display: block;
+  padding: 11px 11px 16px;
+  color: inherit;
+  text-decoration: none;
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.note:focus-visible {
+  outline-color: var(--panel);
+}
+
+.on-the-menu {
+  --pin: var(--brass);
+  --pin-light: #fbe3a2;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 135px;
+  margin-bottom: 0.5rem;
+  object-fit: cover;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.note:hover h3 {
+  text-decoration: underline 2px var(--red);
+  text-underline-offset: 3px;
+}
+
+.details {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+}
+
+.slime {
+  width: 40px;
+  margin-left: auto;
+}
+
+/* A rubber stamp: a double border, with specks where the ink is worn */
+.stamp {
+  margin: 4px 0 4px 5px;
+  padding: 3px 9px 5px;
+  border: 2.5px solid var(--red);
+  border-radius: 4px;
+  outline: 1.5px solid var(--red);
+  outline-offset: 2px;
+  color: var(--red);
+  font: 600 1.4rem/1 var(--heading);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.9;
+  mask: radial-gradient(circle at 22% 30%, rgb(0 0 0 / 0.33) 0 1.5px, transparent 2px) 0 0 / 13px 11px, linear-gradient(#000, #000);
+  mask-composite: exclude;
+}
+
+@media (max-width: 1000px) {
+  :host {
+    --ball: 16px;
+  }
+
+  .note {
+    padding: 8px 8px 14px;
+  }
+
+  .photo {
+    height: 120px;
+  }
+
+  h3 {
+    font-size: 0.92rem;
+  }
+
+  .details {
+    font-size: 0.8rem;
+  }
+
+  .slime {
+    width: 32px;
+  }
+
+  .stamp {
+    padding: 2px 7px 4px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .note {
+    transition: transform 0.2s;
+  }
+
+  .note:hover {
+    transform: rotate(0deg);
+  }
+}

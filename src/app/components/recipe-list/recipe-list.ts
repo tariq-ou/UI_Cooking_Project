@@ -1,26 +1,29 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { Recipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { SavedRecipes } from '../../services/saved-recipes';
 import { buildImageUrl } from '../../utils/tools';
-import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES, toggleChoice } from '../../utils/recipe-categories';
+import { toBoards, toNotes } from '../../utils/boards';
+import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES, toggleChoice, typeName } from '../../utils/recipe-categories';
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
 } from '../../utils/recipe-filter';
 import { EFFORTS } from '../../utils/time-and-effort';
-import { toRows } from '../../utils/recipe-rows';
 import { DEFAULT_SORT, fromSortParams, RecipeSort, sortRecipes, SORTS, toSortParams } from '../../utils/recipe-sort';
 import { Choice, ChoiceChips } from '../choice-chips/choice-chips';
-import { RecipeRow } from '../recipe-row/recipe-row';
+import { RecipeNote } from '../recipe-note/recipe-note';
 import { SyncStatus } from '../sync-status/sync-status';
+import { TypeSigns } from '../type-signs/type-signs';
 
+/** The recipes as notes on a board, with a sign for each type. */
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [ChoiceChips, RecipeRow, SyncStatus],
+  imports: [ChoiceChips, RecipeNote, SyncStatus, TypeSigns],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -37,16 +40,22 @@ export class RecipeListComponent implements OnInit {
   filter = signal<RecipeFilter>(NO_FILTER);
   sort = signal<RecipeSort>(DEFAULT_SORT);
   readonly sorts = SORTS;
-  /** On a phone, the filter buttons stay folded away until asked for. */
+  /** The board that is open, from 0. A phone shows them all below each other. */
+  board = signal(0);
+  /** The filter buttons stay folded away until asked for. */
   showFilters = signal(false);
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
-  rows = computed(() => toRows(sortRecipes(this.shown(), this.sort()), this.filter().types));
+  boards = computed(() => toBoards(toNotes(sortRecipes(this.shown(), this.sort()), this.filter().types)));
+  /** Filtering can leave fewer boards than the address asks for. */
+  openBoard = computed(() => Math.max(Math.min(this.board(), this.boards().length - 1), 0));
   chosenCount = computed(() => countChosen(this.filter()));
+  /** Without the signs, which are always in view. */
+  chosenInPanel = computed(() => this.chosenCount() - this.filter().types.length);
   isFiltered = computed(() => this.chosenCount() > 0 || this.filter().name.trim() !== '');
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
 
-  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, icon: value }, {
+  typeChoices = computed(() => RECIPE_TYPES.map(value => this.withCount({ value, text: typeName(value) }, {
     types: [value, ...this.filter().types.filter(type => value === ON_THE_MENU || type === ON_THE_MENU)],
   })));
   madeWithChoices = computed(() => MADE_WITH.map(value => this.withCount({ value }, { madeWith: [value] })));
@@ -70,10 +79,28 @@ export class RecipeListComponent implements OnInit {
     }
     // Otherwise a search typed just before leaving would bring the user back to this page.
     inject(DestroyRef).onDestroy(() => clearTimeout(this.typing));
+
+    // Once this page is being taken away it's too late to see how far down it was.
+    this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
+      this.address.left = {
+        address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
+      };
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       this.filter.set(fromQueryParams(params));
+      this.board.set(Math.max(Math.floor(Number(params.get('board'))) - 1, 0) || 0);
       this.sort.set(fromSortParams(params));
       this.address.queryParams = this.toAddress();
+    });
+
+    const left = this.address.left?.address === this.addressText() ? this.address.left : undefined;
+    this.address.left = undefined;
+    this.showFilters.set(left?.showFilters ?? false);
+    let placed = false;
+    afterRenderEffect(() => {
+      if (placed || !this.recipes()) return;
+      placed = true;
+      document.documentElement.scrollTop = left?.top ?? 0;
     });
   }
 
@@ -93,6 +120,8 @@ export class RecipeListComponent implements OnInit {
 
   toggleType(type: string) {
     this.apply({ types: toggleChoice(RECIPE_TYPES, this.filter().types, type) });
+    // On a phone the signs are in reach from anywhere, but the new notes start at the top.
+    document.documentElement.scrollTop = 0;
   }
 
   toggleMadeWith(food: string) {
@@ -110,6 +139,7 @@ export class RecipeListComponent implements OnInit {
   /** Filters while typing. The address waits for a pause, as browsers limit how often it can change. */
   searchFor(name: string) {
     this.filter.update(filter => ({ ...filter, name }));
+    this.board.set(0);
     clearTimeout(this.typing);
     this.typing = setTimeout(() => this.apply({}), 300);
   }
@@ -124,16 +154,25 @@ export class RecipeListComponent implements OnInit {
     this.apply(NO_FILTER);
   }
 
+  turn(boards: -1 | 1) {
+    this.apply({}, this.openBoard() + boards);
+  }
+
   /** Changes the filter and puts it in the page address, so it survives going back or refreshing. */
-  apply(change: Partial<RecipeFilter>) {
+  apply(change: Partial<RecipeFilter>, board = 0) {
     clearTimeout(this.typing);
+    this.board.set(board);
     this.filter.update(filter => ({ ...filter, ...change }));
     this.address.queryParams = this.toAddress();
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });
   }
 
   private toAddress() {
-    return { ...toQueryParams(this.filter()), ...toSortParams(this.sort()) };
+    return { ...toQueryParams(this.filter()), ...toSortParams(this.sort()), ...(this.board() && { board: this.board() + 1 }) };
+  }
+
+  private addressText() {
+    return JSON.stringify(this.address.queryParams);
   }
 
   /** Counts what the choice would show together with the filters in the other groups. */

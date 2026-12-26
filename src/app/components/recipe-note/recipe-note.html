@@ -1,0 +1,15 @@
+<a class="note paper" [class.on-the-menu]="onTheMenu()" [routerLink]="['/recipes', recipe().id]">
+  <img class="photo" [src]="recipePhotoUrl(recipe())" alt="" />
+  <h3>{{ recipe().name }}</h3>
+  <p class="details">{{ details() }}</p>
+  <div class="foot">
+    @if (isNew()) {
+      <span class="stamp">New</span>
+    } @else {
+      <app-ball-rating [rating]="recipe().rating" />
+    }
+    @if (effort(); as effort) {
+      <img class="slime" [src]="effort.image" [alt]="effort.name" />
+    }
+  </div>
+</a>

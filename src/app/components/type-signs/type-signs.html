@@ -1,0 +1,14 @@
+<div #signs class="signs" role="group" aria-label="Type">
+  @for (choice of choices(); track choice.value) {
+    <button
+      type="button"
+      class="sign"
+      [class.none]="choice.count === 0"
+      [attr.aria-pressed]="chosen().includes(choice.value)"
+      (click)="toggled.emit(choice.value)">
+      <app-category-icon [type]="choice.value" />
+      {{ choice.text ?? choice.value }}
+      <small>{{ choice.count }}</small>
+    </button>
+  }
+</div>

@@ -1,51 +1,42 @@
-.recipe-list {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2.5rem 2rem 3rem;
+/* On green, so the writing is pale */
+.tools,
+.turning,
+.message {
+  color: var(--panel);
 }
 
-.title {
-  margin: 0 0 1.4rem;
-  font: 600 clamp(2.4rem, 6vw, 3.2rem)/1 var(--heading);
+app-sync-status {
+  display: block;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem 0.3rem;
+  border-radius: 8px;
+  background: var(--panel);
 }
 
-.search {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 46px;
-  padding: 0.5rem 0.9rem;
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  background: var(--page);
-}
-
-.search::placeholder {
-  color: var(--ink-soft);
-}
-
-.filter-groups {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  gap: 0.9rem 0.8rem;
-  margin-top: 1rem;
-}
-
-.filter-label {
-  padding-top: 0.6rem;
-  font-weight: 700;
-}
-
-.filters-toggle {
+app-sync-status:empty {
   display: none;
 }
 
-.summary {
+.tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.2rem 1rem;
-  min-height: 44px;
-  margin: 0.8rem 0;
+  gap: 0.6rem;
+}
+
+.search {
+  flex: 1 1 16rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.search::placeholder {
   color: var(--ink-soft);
 }
 
@@ -54,57 +45,150 @@
   padding: 0 0.2rem;
   border: none;
   background: none;
-  color: var(--ink);
+  color: inherit;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .sort {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-left: auto;
-}
-
-.sort select {
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 2.1rem 0 0.8rem;
   appearance: none;
   border: 1.5px solid var(--line);
-  border-radius: 6px;
-  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%236b5a3a' stroke-width='2'/%3E%3C/svg%3E") right 0.7rem center / 0.75rem no-repeat;
+  border-radius: 10px;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%236b5a3a' stroke-width='2'/%3E%3C/svg%3E") right 0.7rem center / 0.75rem no-repeat;
   color: var(--ink);
+  font-weight: 700;
   cursor: pointer;
 }
 
+.filter-groups:not([hidden]) {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.9rem 0.8rem;
+  margin-top: 0.8rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.filter-label {
+  padding-top: 0.6rem;
+  font-weight: 700;
+}
+
 .message {
+  margin: 0;
   padding: 2rem 1rem;
   text-align: center;
 }
 
-.rows {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+.boards {
+  margin-top: 1.4rem;
 }
 
+.notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.2rem 1.5rem;
+}
+
+/* Each note hangs a little differently */
+.cell { --tilt: -1.6deg; }
+.cell:nth-child(8n + 2) { --tilt: 1.2deg; }
+.cell:nth-child(8n + 3) { --tilt: -0.7deg; }
+.cell:nth-child(8n + 4) { --tilt: 1.7deg; }
+.cell:nth-child(8n + 5) { --tilt: 1deg; }
+.cell:nth-child(8n + 6) { --tilt: -1.2deg; }
+.cell:nth-child(8n + 7) { --tilt: 1.5deg; }
+.cell:nth-child(8n) { --tilt: -0.8deg; }
+
+.kind {
+  box-sizing: border-box;
+  height: 34px;
+  margin: 0 0 0.8rem;
+  padding-left: 4px;
+  border-bottom: 2px solid var(--brass);
+  color: var(--panel);
+  font: 600 1.6rem/1 var(--heading);
+}
+
+/* Joins the line to the note before it */
+.cell:not(:nth-child(4n + 1)) .kind.more {
+  margin-left: -1.5rem;
+}
+
+.turning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.1rem;
+  margin-top: 1.4rem;
+}
+
+@media (min-width: 640.02px) {
+  .notes.turned {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .notes {
+    column-gap: 0.9rem;
+  }
+
+  .cell:not(:nth-child(4n + 1)) .kind.more {
+    margin-left: -0.9rem;
+  }
+}
+
+/* A phone shows all the boards as one, to scroll */
 @media (max-width: 640px) {
-  .recipe-list {
-    padding: 2rem 1rem;
+  :host {
+    display: block;
+    /* So that the signs never cover the end of the board */
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 
-  .filters-toggle {
-    display: flex;
-    width: 100%;
-    margin-top: 0.8rem;
+  .search {
+    flex-basis: 100%;
   }
 
-  .filter-groups {
+  /* With Clear all there is no room for the sorting on the same line, so the count goes below it */
+  .tools:has(.clear) > :is([role="status"], .clear) {
+    order: 1;
+  }
+
+  .filter-groups:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
 
-  .filter-groups:not(.open) {
+  .boards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem 0.7rem;
+  }
+
+  .notes,
+  .cell {
+    display: contents;
+  }
+
+  .message,
+  .kind {
+    grid-column: 1 / -1;
+  }
+
+  .kind {
+    margin: 0.3rem 0 0;
+  }
+
+  .kind.more,
+  .turning {
     display: none;
   }
 }

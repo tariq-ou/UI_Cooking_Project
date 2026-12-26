@@ -69,10 +69,10 @@ describe('the app on a phone', () => {
   it('should list the saved recipes at once, then the new ones', async () => {
     start([SOUP]);
     await open('/recipes');
-    expect(page().querySelector('.card h3')?.textContent).toBe('Soup');
+    expect(page().querySelector('app-recipe-note h3')?.textContent).toBe('Soup');
 
     await answer([{ ...SOUP, name: 'Better soup' }]);
-    expect(page().querySelector('.card h3')?.textContent).toBe('Better soup');
+    expect(page().querySelector('app-recipe-note h3')?.textContent).toBe('Better soup');
     expect(notice()).toBe('');
   });
 
