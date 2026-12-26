@@ -133,6 +133,8 @@ app-sync-status:empty {
     overscroll-behavior: contain;
     /* So that a note reached with the keyboard isn't behind the search */
     scroll-padding: 5.5rem 0 1.5rem;
+    /* Above the search there would be a gap for the notes to show through */
+    padding-top: 0;
     scrollbar-color: var(--brass) transparent;
     background-attachment: local;
   }
@@ -141,10 +143,15 @@ app-sync-status:empty {
     position: sticky;
     z-index: 2;
     top: 0;
+  h1 {
+    margin-top: 1.4rem;
+  }
+
     margin: 0 calc(-1 * var(--board-gap));
     padding: 0.7rem var(--board-gap);
     background: var(--green);
-    box-shadow: 0 8px 10px -8px rgb(0 0 0 / 0.5);
+    /* With the brass edge of the board, which it covers */
+    box-shadow: inset 3px 0 var(--brass), inset -3px 0 var(--brass), 0 8px 10px -8px rgb(0 0 0 / 0.5);
   }
 
   .notes {
