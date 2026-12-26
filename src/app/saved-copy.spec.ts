@@ -68,11 +68,11 @@ describe('the app on a phone', () => {
 
   it('should list the saved recipes at once, then the new ones', async () => {
     start([SOUP]);
-    await open('/recipes');
-    expect(page().querySelector('.card h3')?.textContent).toBe('Soup');
+    await open('/recipes?type=Soup');
+    expect(page().querySelector('.first h2')?.textContent).toBe('Soup');
 
     await answer([{ ...SOUP, name: 'Better soup' }]);
-    expect(page().querySelector('.card h3')?.textContent).toBe('Better soup');
+    expect(page().querySelector('.first h2')?.textContent).toBe('Better soup');
     expect(notice()).toBe('');
   });
 
@@ -157,7 +157,7 @@ describe('the app on a phone', () => {
     expect(button('Save Recipe').disabled).toBe(true);
   });
 
-  it.each([['/', 'Add Your Own'], ['/add-recipe', 'Save Recipe']])('should allow adding at %s once the Mac answers', async (address, name) => {
+  it.each([['/', 'Add a recipe'], ['/add-recipe', 'Save Recipe']])('should allow adding at %s once the Mac answers', async (address, name) => {
     start([SOUP]);
     TestBed.inject(OfflineApp);
     await open(address);

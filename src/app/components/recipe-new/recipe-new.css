@@ -1,6 +1,7 @@
 .form-title {
-  margin: 2.5rem 1rem 1.4rem;
+  margin: 0.8rem 1rem 1.4rem;
   font: 600 clamp(2.4rem, 6vw, 3.2rem)/1 var(--heading);
+  color: var(--panel);
   text-align: center;
 }
 

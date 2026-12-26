@@ -1,16 +1,16 @@
 <section class="home-container">
-  <div>
+  <div class="cover">
     <h1>BaBadoosh</h1>
     <p>Zipi zapadi zoo lets go</p>
 
-    <div class="button-group">
-      <a routerLink="/recipes" class="btn primary">Browse Recipes</a>
-      <button type="button" routerLink="/add-recipe" class="btn" [disabled]="saved.readOnly()">Add Your Own</button>
+    <div class="plate">
+      <img src="assets/icon/spirit.webp" alt="No-Face sitting behind a feast" />
     </div>
-  </div>
 
-  <div class="plate">
-    <img src="assets/icon/spirit.webp" alt="No-Face sitting behind a feast" />
+    <div class="button-group">
+      <a routerLink="/recipes" class="btn primary">Open the book</a>
+      <button type="button" routerLink="/add-recipe" class="btn" [disabled]="saved.readOnly()">Add a recipe</button>
+    </div>
   </div>
 
   <app-sync-status />
