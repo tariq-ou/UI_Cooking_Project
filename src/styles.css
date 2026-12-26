@@ -10,6 +10,10 @@
   --brass: #b8923f;
   --red: #a63a24;
   --warning: #f6dfa4;
+  --note: #f6dfa4;       /* the paper of a recipe on the board */
+  --wood: #7a5426;
+  --brass-dark: #8f6f2c;
+  --beam: 16px;
   --heading: 'Grenze Gotisch', Georgia, serif;
   --body: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
 }
@@ -43,6 +47,63 @@ button, input, select, textarea {
   outline-offset: -6px;
   border-radius: 6px;
   background: var(--panel);
+}
+
+/* The notice board: green cloth in a wooden frame */
+.board {
+  --board-gap: 1.6rem;
+  box-sizing: border-box;
+  max-width: 1290px;
+  margin: 1.2rem auto 2rem;
+  padding: 1.4rem var(--board-gap) 1.8rem;
+  border: 14px solid var(--wood);
+  border-radius: 10px;
+  background: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1.5px) 0 0 / 7px 7px, var(--green);
+  box-shadow: inset 0 0 0 3px var(--brass), inset 0 0 50px rgb(0 0 0 / 0.45), 0 14px 26px rgb(0 0 0 / 0.25);
+}
+
+.board > h1 {
+  margin: 0 0 1rem;
+  font: 600 clamp(2.2rem, 6vw, 2.9rem)/1 var(--heading);
+  color: var(--panel);
+  text-align: center;
+}
+
+.board > :focus-visible,
+.on-board:focus-visible {
+  outline-color: var(--panel);
+}
+
+/* A paper on the board. It is drawn behind what's on it, so the torn edge never cuts off an outline. */
+.paper {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: 2.4rem 2rem 2.6rem;
+}
+
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper, var(--panel));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 92% 100%, 81% calc(100% - 6px), 69% 100%, 57% calc(100% - 4px),
+    44% 100%, 31% calc(100% - 6px), 18% 100%, 8% calc(100% - 4px), 0 100%);
+}
+
+/* The pin that holds it */
+.paper::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--pin-light, #f0866e), var(--pin, var(--red)) 60%);
+  box-shadow: 0 4px 5px rgb(0 0 0 / 0.4);
+  pointer-events: none;
 }
 
 .btn {
@@ -89,6 +150,21 @@ button, input, select, textarea {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --beam: 9px;
+  }
+
+  .board {
+    --board-gap: 0.6rem;
+    margin: 0.9rem 0.5rem 1.4rem;
+    padding: 1.1rem var(--board-gap) 1.4rem;
+    border-width: 8px;
+  }
+
+  .paper {
+    padding: 2rem 1rem 2.2rem;
+  }
+
   .page-panel {
     padding: 1.1rem;
   }

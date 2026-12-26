@@ -1,18 +1,9 @@
+/* Ends in a brass beam, which the signs of the recipes page hang from */
 .header {
   position: relative;
-  margin-bottom: 14px;
-  border-bottom: 4px solid var(--brass);
-  background: var(--green);
-  color: var(--panel);
-}
-
-/* Castle battlements under the header */
-.header::after {
-  content: '';
-  position: absolute;
-  inset: calc(100% + 4px) 0 auto;
-  height: 14px;
-  background: repeating-linear-gradient(90deg, var(--green) 0 26px, transparent 26px 44px);
+  z-index: 1;
+  border-bottom: var(--beam) solid var(--brass);
+  box-shadow: 0 3px 0 var(--brass-dark), 0 6px 12px rgb(0 0 0 / 0.25);
 }
 
 .inner {
@@ -20,7 +11,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
-  max-width: 1100px;
+  box-sizing: border-box;
+  max-width: 1290px;
   min-height: 80px;
   margin: 0 auto;
   padding: 0 2rem;
@@ -54,7 +46,7 @@
 }
 
 .name {
-  font: 600 1.7rem/1 var(--heading);
+  font: 600 2.1rem/1 var(--heading);
 }
 
 .header-actions {
@@ -86,11 +78,6 @@
   opacity: 0.5;
   text-decoration: none;
   cursor: not-allowed;
-}
-
-.brand:focus-visible,
-.header-btn:focus-visible {
-  outline-color: var(--panel);
 }
 
 @media (max-width: 640px) {
