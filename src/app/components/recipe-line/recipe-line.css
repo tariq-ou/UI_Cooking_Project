@@ -93,12 +93,14 @@ app-ball-rating {
   height: 34px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .line {
     gap: 0.5rem;
   }
 
+  /* On the right, where a thumb can reach it */
   .photo {
+    order: 1;
     width: 52px;
     height: 52px;
   }

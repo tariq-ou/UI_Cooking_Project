@@ -119,3 +119,27 @@
     clip-path: inset(50%);
   }
 }
+
+/* On a phone the tabs hang from the bottom of the screen, where a thumb can reach them */
+@media (max-width: 640px) {
+  :host {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tabs {
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 0 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 6px solid var(--cover);
+    background: var(--green-dark);
+    box-shadow: 0 -2px 0 var(--brass), 0 -6px 16px rgb(0 0 0 / 0.3);
+  }
+
+  .tab,
+  .tab[aria-current] {
+    min-height: 48px;
+    border-radius: 0 0 10px 10px;
+  }
+}
