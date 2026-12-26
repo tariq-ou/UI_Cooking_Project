@@ -87,7 +87,10 @@ export class RecipeListComponent implements OnInit {
       };
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
-      this.filter.set(fromQueryParams(params));
+      const filter = fromQueryParams(params);
+      // The address leaves out a space at the end, which someone still typing needs for the next word.
+      const typed = this.filter().name;
+      this.filter.set({ ...filter, name: typed.trim() === filter.name ? typed : filter.name });
       this.board.set(Math.max(Math.floor(Number(params.get('board'))) - 1, 0) || 0);
       this.sort.set(fromSortParams(params));
       this.address.queryParams = this.toAddress();
