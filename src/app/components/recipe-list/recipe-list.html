@@ -89,7 +89,16 @@
     } @else {
       @if (first(); as recipe) {
         <div class="left-page opener">
-          <a #big class="first" [routerLink]="['/recipes', recipe.id]">
+          <a
+            #big
+            appSwipe
+            class="first"
+            draggable="false"
+            [routerLink]="['/recipes', recipe.id]"
+            [hasNext]="!!beside(1)"
+            [hasPrevious]="!!beside(-1)"
+            (pointerdown)="preload()"
+            (swiped)="flick($event)">
             <span class="photo">
               <img [src]="recipePhotoUrl(recipe)" alt="" />
               <app-effort-badge [value]="recipe.effort" />

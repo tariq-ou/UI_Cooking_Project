@@ -7,6 +7,7 @@ import { Recipe } from '../../models/recipe.models';
 import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { SavedRecipes } from '../../services/saved-recipes';
+import { Swipe } from '../../directives/swipe';
 import { buildImageUrl, recipePhotoUrl } from '../../utils/tools';
 import { chapterHeading, chapterTypes, LEFT_PAGE, toLines, toSpreads } from '../../utils/chapters';
 import { MADE_WITH, ON_THE_MENU, toggleChoice } from '../../utils/recipe-categories';
@@ -27,7 +28,7 @@ import { SyncStatus } from '../sync-status/sync-status';
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [BallRating, Book, CategoryIcon, ChoiceChips, EffortBadge, NgTemplateOutlet, RecipeLine, RouterLink, SyncStatus],
+  imports: [BallRating, Book, CategoryIcon, ChoiceChips, EffortBadge, NgTemplateOutlet, RecipeLine, RouterLink, Swipe, SyncStatus],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -197,6 +198,29 @@ export class RecipeListComponent implements OnInit {
     this.pickedId.set(recipe.id);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.big()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  /** The recipe after the one in the large photo, or before it, in the order of the list. */
+  beside(step: 1 | -1): Recipe | undefined {
+    const recipes = this.shown();
+    return recipes[recipes.indexOf(this.first()!) + step];
+  }
+
+  /** Shows the next or previous recipe in the large photo. */
+  flick(step: 1 | -1) {
+    const recipe = this.beside(step);
+    if (!recipe) return;
+    const page = this.spreads().findIndex(({ right }) => right.some(line => line.recipe === recipe));
+    // One page at a time is only shown on a wide screen.
+    if (page !== this.openPage() && matchMedia('(min-width: 1100px)').matches) this.apply({}, page);
+    this.pickedId.set(recipe.id);
+  }
+
+  /** So that a swipe doesn't have to wait for the photo it brings in. */
+  preload() {
+    for (const recipe of [this.beside(1), this.beside(-1)]) {
+      if (recipe) new Image().src = recipePhotoUrl(recipe);
+    }
   }
 
   /** Changes the filter and puts it in the page address, so it survives going back or refreshing. */

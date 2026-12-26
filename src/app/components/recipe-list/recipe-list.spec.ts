@@ -199,6 +199,32 @@ describe('RecipeListComponent', () => {
       expect(large()).toBe('Pie 10');
     });
 
+    it('should flick through the chapter by swiping the large photo, across the pages on a wide screen', async () => {
+      let wide = false;
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion') || wide }));
+      const swipe = async (distance: number) => {
+        for (const [type, clientX] of [['pointerdown', 200], ['pointermove', 200 + distance], ['pointerup', 200 + distance]]) {
+          const event = Object.assign(new Event(type as string), { pointerId: 1, isPrimary: true, pointerType: 'touch', clientX });
+          page().querySelector('.first')!.dispatchEvent(event);
+        }
+        await harness.fixture.whenStable();
+      };
+      await openMany('/recipes?type=Main');
+      await swipe(100);
+      expect(large(), 'nothing comes before the first').toBe('Pie 01');
+
+      for (let count = 0; count < 9; count++) await swipe(-100);
+      expect([large(), ...texts('.current .name')]).toEqual(['Pie 10', 'Pie 10']);
+      expect(address(), 'a phone shows every page').toBe('/recipes?type=Main');
+
+      wide = true;
+      await swipe(-100);
+      expect([large(), address()]).toEqual(['Pie 11', '/recipes?type=Main&page=2']);
+      await swipe(100);
+      await swipe(100);
+      expect([large(), address()]).toEqual(['Pie 09', '/recipes?type=Main']);
+    });
+
     it('should have nothing to turn when it all fits', async () => {
       await open('/recipes?type=Main');
       expect(turning()).toEqual([]);

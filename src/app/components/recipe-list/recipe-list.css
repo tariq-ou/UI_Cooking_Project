@@ -145,6 +145,11 @@ app-sync-status:not(:empty) {
   font-size: clamp(2.4rem, 4.5vw, 3.1rem);
 }
 
+/* A photo that is swiped away leaves at the edge of the page */
+.opener {
+  overflow-x: clip;
+}
+
 .first {
   display: block;
   scroll-margin: 1.2rem;
