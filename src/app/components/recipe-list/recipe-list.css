@@ -274,7 +274,8 @@ app-sync-status:not(:empty) {
 @media (max-width: 1099.98px) and (min-height: 600px) {
   .opener {
     position: sticky;
-    top: 0;
+    /* Below the clock, where an iPhone lets the page run under it */
+    top: env(safe-area-inset-top, 0px);
     z-index: 2;
     border-bottom: 1px solid var(--line);
     background: var(--panel);
