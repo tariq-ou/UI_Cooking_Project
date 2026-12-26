@@ -288,15 +288,13 @@ describe('RecipeListComponent', () => {
     expect(afterRefresh.queryParams).toEqual({ type: ['Salad'] });
   });
 
-  describe('boards', () => {
+  describe('scrolling', () => {
     const MANY = Array.from({ length: 20 }, (_, n) => ({
       id: n + 1, name: `Recipe ${String(n + 1).padStart(2, '0')}`, servings: 2, ingredients: [], steps: [],
       types: n < 10 ? ['On the menu', 'Main'] : ['Main', 'Soup'],
     }));
     const openMany = (url: string) => open(url, request => request.flush(MANY));
-    const openBoard = () => names(page().querySelector('.notes:not(.turned)')!);
-    const buttons = () => [...page().querySelectorAll<HTMLButtonElement>('.turning button')];
-    const position = () => page().querySelector('.turning [role="status"]')?.textContent;
+    const board = () => page().querySelector('.board')!;
 
     /** Opens a recipe and comes back with the link on its page. */
     async function visitRecipe() {
@@ -306,47 +304,43 @@ describe('RecipeListComponent', () => {
       await openMany(page().querySelector('.back-link')!.getAttribute('href')!);
     }
 
-    it('should have nothing to turn when all recipes fit', async () => {
-      await open('/recipes');
-      expect(buttons()).toEqual([]);
+    it('should have every recipe on one board, to scroll', async () => {
+      await openMany('/recipes?board=2'); // An address from when there were several boards.
+      expect(names()).toHaveLength(20);
+      expect(names()[0]).toBe('Recipe 01');
     });
 
-    it('should turn between boards of eight, and keep the open one in the address', async () => {
-      await openMany('/recipes');
-      expect(openBoard()).toHaveLength(8);
-      expect(position()).toBe('Board 1 of 3');
-      expect(buttons().map(button => button.disabled)).toEqual([true, false]);
-
-      await press(buttons()[1]);
-      await press(buttons()[1]);
-      expect(openBoard()).toEqual(['Recipe 17', 'Recipe 18', 'Recipe 19', 'Recipe 20']);
-      expect(buttons().map(button => button.disabled)).toEqual([false, true]);
-      expect(address()).toBe('/recipes?board=3');
-
-      await press(buttons()[0]);
-      expect(position()).toBe('Board 2 of 3');
-    });
-
-    it('should go back to the first board when the recipes on it change', async () => {
-      await openMany('/recipes?board=2');
-      expect(openBoard()[0]).toBe('Recipe 09');
-
-      await press(chip('Soups'));
-      expect(position()).toBe('Board 1 of 2');
-      expect(address()).toBe('/recipes?type=Soup');
-    });
-
-    it('should stay on the same board when the search box is left', async () => {
-      await openMany('/recipes?name=recipe&board=2');
+    it('should stay in the same place when the search box is left', async () => {
+      await openMany('/recipes?name=recipe');
+      board().scrollTop = 300;
       search().dispatchEvent(new Event('change'));
       await harness.fixture.whenStable();
-      expect(position()).toBe('Board 2 of 3');
-      expect(address()).toBe('/recipes?name=recipe&board=2');
+      expect(board().scrollTop).toBe(300);
+    });
+
+    it('should go back to the top when the recipes on it change', async () => {
+      await openMany('/recipes');
+      const sorting = page().querySelector<HTMLSelectElement>('select.sort')!;
+      const changes = [
+        () => chip('Soups').click(),
+        () => search().dispatchEvent(new Event('input')),
+        () => sorting.dispatchEvent(new Event('change')),
+        () => page().querySelector<HTMLButtonElement>('.clear')!.click(),
+        // Its buttons are at the top.
+        () => page().querySelector<HTMLButtonElement>('.filters-toggle')!.click(),
+      ];
+      for (const change of changes) {
+        board().scrollTop = 300;
+        change();
+        await harness.fixture.whenStable();
+        expect(board().scrollTop).toBe(0);
+      }
     });
 
     it('should be as far down after a refresh', async () => {
-      await openMany('/recipes?board=2');
+      await openMany('/recipes');
       document.documentElement.scrollTop = 500;
+      board().scrollTop = 300;
       window.dispatchEvent(new Event('pagehide'));
 
       // The refreshed page starts at the top, with nothing left in memory.
@@ -359,27 +353,18 @@ describe('RecipeListComponent', () => {
       await again.whenStable();
 
       expect(document.documentElement.scrollTop).toBe(500);
+      expect((again.nativeElement as HTMLElement).querySelector('.board')!.scrollTop).toBe(300);
     });
 
-    it.each(['99', '-1', 'x', '1.5'])('should open a real board for the address board=%s', async board => {
-      await openMany(`/recipes?board=${board}`);
-      expect(position()).toBe(board === '99' ? 'Board 3 of 3' : 'Board 1 of 3');
-    });
-
-    it('should say the kind of dish again where it carries on over a new board', async () => {
-      await openMany('/recipes?type=On%20the%20menu&board=2');
-      expect(openBoard()).toEqual(['Recipe 09', 'Recipe 10']);
-      expect([...page().querySelectorAll('.notes:not(.turned) .kind')].map(text)).toEqual(['Mains', '']);
-    });
-
-    it('should return from a recipe to the same board, as far down, with the filters open', async () => {
-      await openMany('/recipes?board=2');
+    it('should return from a recipe as far down, with the filters open', async () => {
+      await openMany('/recipes');
       await press(page().querySelector<HTMLButtonElement>('.filters-toggle')!);
       document.documentElement.scrollTop = 640;
+      board().scrollTop = 300;
 
       await visitRecipe();
 
-      expect(position()).toBe('Board 2 of 3');
+      expect(board().scrollTop).toBe(300);
       expect(document.documentElement.scrollTop).toBe(640);
       expect(page().querySelector('.filter-groups')?.hasAttribute('hidden')).toBe(false);
     });

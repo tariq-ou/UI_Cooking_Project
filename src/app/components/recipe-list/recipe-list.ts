@@ -1,4 +1,4 @@
-import { afterRenderEffect, Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -7,7 +7,7 @@ import { CookingApi } from '../../services/CookingApi/cookingapi';
 import { RecipeListAddress } from '../../services/recipe-list-address';
 import { SavedRecipes } from '../../services/saved-recipes';
 import { buildImageUrl } from '../../utils/tools';
-import { toBoards, toNotes } from '../../utils/boards';
+import { toNotes } from '../../utils/boards';
 import { MADE_WITH, ON_THE_MENU, RECIPE_TYPES, toggleChoice, typeName } from '../../utils/recipe-categories';
 import {
   countChosen, filterRecipes, fromQueryParams, NO_FILTER, RATINGS, RecipeFilter, toQueryParams
@@ -42,15 +42,11 @@ export class RecipeListComponent implements OnInit {
   filter = signal<RecipeFilter>(NO_FILTER);
   sort = signal<RecipeSort>(DEFAULT_SORT);
   readonly sorts = SORTS;
-  /** The board that is open, from 0. A phone shows them all below each other. */
-  board = signal(0);
   /** The filter buttons stay folded away until asked for. */
   showFilters = signal(false);
 
   shown = computed(() => filterRecipes(this.recipes() ?? [], this.filter()));
-  boards = computed(() => toBoards(toNotes(sortRecipes(this.shown(), this.sort()), this.filter().types)));
-  /** Filtering can leave fewer boards than the address asks for. */
-  openBoard = computed(() => Math.max(Math.min(this.board(), this.boards().length - 1), 0));
+  notes = computed(() => toNotes(sortRecipes(this.shown(), this.sort()), this.filter().types));
   chosenCount = computed(() => countChosen(this.filter()));
   /** Without the signs, which are always in view. */
   chosenInPanel = computed(() => this.chosenCount() - this.filter().types.length);
@@ -70,6 +66,8 @@ export class RecipeListComponent implements OnInit {
     image: buildImageUrl(`/rating/${rating}.webp`),
   }, { rating })));
 
+  /** On a computer the page stays still and this scrolls. On a phone the whole page does. */
+  private board = viewChild.required<ElementRef<HTMLElement>>('board');
   private typing?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -89,7 +87,6 @@ export class RecipeListComponent implements OnInit {
       // The address leaves out a space at the end, which someone still typing needs for the next word.
       const typed = this.filter().name;
       this.filter.set({ ...filter, name: typed.trim() === filter.name ? typed : filter.name });
-      this.board.set(Math.max(Math.floor(Number(params.get('board'))) - 1, 0) || 0);
       this.sort.set(fromSortParams(params));
       this.address.queryParams = this.toAddress();
     });
@@ -102,6 +99,7 @@ export class RecipeListComponent implements OnInit {
       if (placed || !this.recipes()) return;
       placed = true;
       document.documentElement.scrollTop = left?.top ?? 0;
+      this.board().nativeElement.scrollTop = left?.boardTop ?? 0;
     });
   }
 
@@ -123,6 +121,7 @@ export class RecipeListComponent implements OnInit {
     this.apply({ types: toggleChoice(RECIPE_TYPES, this.filter().types, type) });
     // On a phone the signs are in reach from anywhere, but the new notes start at the top.
     document.documentElement.scrollTop = 0;
+    this.toTopOfBoard();
   }
 
   toggleMadeWith(food: string) {
@@ -140,7 +139,7 @@ export class RecipeListComponent implements OnInit {
   /** Filters while typing. The address waits for a pause, as browsers limit how often it can change. */
   searchFor(name: string) {
     this.filter.update(filter => ({ ...filter, name }));
-    this.board.set(0);
+    this.toTopOfBoard();
     clearTimeout(this.typing);
     this.typing = setTimeout(() => this.apply({}), 300);
   }
@@ -148,21 +147,24 @@ export class RecipeListComponent implements OnInit {
   sortBy(sort: string) {
     this.sort.set(sort as RecipeSort);
     this.apply({});
+    this.toTopOfBoard();
   }
 
   /** Clears the filters but keeps the sorting, which doesn't hide anything. */
   clear() {
     this.apply(NO_FILTER);
+    this.toTopOfBoard();
   }
 
-  turn(boards: -1 | 1) {
-    this.apply({}, this.openBoard() + boards);
+  /** The search and sorting stay in view while the board scrolls, but the filter buttons are at its top. */
+  toggleFilters() {
+    this.showFilters.update(shown => !shown);
+    if (this.showFilters()) this.toTopOfBoard();
   }
 
   /** Changes the filter and puts it in the page address, so it survives going back or refreshing. */
-  apply(change: Partial<RecipeFilter>, board = 0) {
+  apply(change: Partial<RecipeFilter>) {
     clearTimeout(this.typing);
-    this.board.set(board);
     this.filter.update(filter => ({ ...filter, ...change }));
     this.address.queryParams = this.toAddress();
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });
@@ -170,12 +172,19 @@ export class RecipeListComponent implements OnInit {
 
   protected rememberPlace() {
     this.address.left = {
-      address: this.addressText(), top: document.documentElement.scrollTop, showFilters: this.showFilters()
+      address: this.addressText(),
+      top: document.documentElement.scrollTop,
+      boardTop: this.board().nativeElement.scrollTop,
+      showFilters: this.showFilters(),
     };
   }
 
+  private toTopOfBoard() {
+    this.board().nativeElement.scrollTop = 0;
+  }
+
   private toAddress() {
-    return { ...toQueryParams(this.filter()), ...toSortParams(this.sort()), ...(this.board() && { board: this.board() + 1 }) };
+    return { ...toQueryParams(this.filter()), ...toSortParams(this.sort()) };
   }
 
   private addressText() {

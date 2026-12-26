@@ -69,6 +69,15 @@ app-saved-copy-notice:not(:empty) ~ app-recipe-list {
   --rail-gap: 1rem;
 }
 
+/* On the recipes page the board fills what is left of the window, and scrolls by itself */
+@media (min-width: 640.02px) and (min-height: 600px) {
+  app-root:has(app-recipe-list) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+}
+
 /* A paper on the board. It is drawn behind what's on it, so the torn edge never cuts off an outline. */
 .paper {
   position: relative;

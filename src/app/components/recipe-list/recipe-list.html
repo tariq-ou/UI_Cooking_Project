@@ -2,7 +2,7 @@
   <app-type-signs [choices]="typeChoices()" [chosen]="filter().types" (toggled)="toggleType($event)" />
 }
 
-<section class="board">
+<section #board class="board">
   <h1>What shall we cook?</h1>
   <app-sync-status quiet />
 
@@ -16,14 +16,14 @@
         aria-label="Search by name"
         [value]="filter().name"
         (input)="searchFor(search.value)"
-        (change)="apply({ name: search.value }, openBoard())" />
+        (change)="apply({ name: search.value })" />
 
       <button
         type="button"
         class="btn filters-toggle on-board"
         aria-controls="filter-groups"
         [attr.aria-expanded]="showFilters()"
-        (click)="showFilters.set(!showFilters())">
+        (click)="toggleFilters()">
         Filters{{ chosenInPanel() ? ' (' + chosenInPanel() + ')' : '' }}
       </button>
 
@@ -48,33 +48,21 @@
       <app-choice-chips label="Rating" [choices]="ratingChoices()" [chosen]="chosenRating()" (toggled)="toggleRating($event)" />
     </div>
 
-    <div class="boards">
-      @for (board of boards(); track $index) {
-        <div class="notes" [class.turned]="$index !== openBoard()">
-          @for (note of board; track (note.kind ?? '') + note.recipe.id) {
-            <div class="cell">
-              @if (note.startsKind) {
-                <h2 class="kind">{{ note.kind }}</h2>
-              } @else if (note.kind) {
-                <!-- Carries on the line, and says the kind again on a new board -->
-                <p class="kind more">{{ $first ? note.kind : '' }}</p>
-              }
-              <app-recipe-note [recipe]="note.recipe" />
-            </div>
+    <div class="notes">
+      @for (note of notes(); track (note.kind ?? '') + note.recipe.id) {
+        <div class="cell">
+          @if (note.startsKind) {
+            <h2 class="kind">{{ note.kind }}</h2>
+          } @else if (note.kind) {
+            <!-- Carries on the line -->
+            <p class="kind more"></p>
           }
+          <app-recipe-note [recipe]="note.recipe" />
         </div>
       } @empty {
         <p class="message">{{ isFiltered() ? 'No recipes match. Turn off a sign or filter, or clear them all.' : 'No recipes yet. Add your first one.' }}</p>
       }
     </div>
-
-    @if (boards().length > 1) {
-      <nav class="turning" aria-label="Boards">
-        <button type="button" class="btn on-board" [disabled]="openBoard() === 0" (click)="turn(-1)">← Back</button>
-        <span role="status">Board {{ openBoard() + 1 }} of {{ boards().length }}</span>
-        <button type="button" class="btn on-board" [disabled]="openBoard() === boards().length - 1" (click)="turn(1)">More recipes →</button>
-      </nav>
-    }
   } @else if (loadFailed()) {
     <p class="message" role="alert">Your recipes could not be loaded. Check that the recipe server is running, then refresh the page.</p>
   }

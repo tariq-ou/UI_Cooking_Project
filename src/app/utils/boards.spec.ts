@@ -1,5 +1,5 @@
 import { Recipe } from '../models/recipe.models';
-import { toBoards, toNotes } from './boards';
+import { toNotes } from './boards';
 
 const recipe = (name: string, types?: string[]): Recipe => ({ name, types, servings: 1, ingredients: [], steps: [] });
 const MENU = [recipe('Pie', ['On the menu']), recipe('Ramen', ['On the menu', 'Main', 'Soup']), recipe('Stew', ['On the menu', 'Main'])];
@@ -24,13 +24,5 @@ describe('toNotes', () => {
 
   it('should keep a recipe whose type this website does not know', () => {
     expect(summary([recipe('Shake', ['On the menu', 'Drink'])], ['On the menu'])).toEqual(['Anything else: Shake']);
-  });
-});
-
-describe('toBoards', () => {
-  const boards = (count: number) => toBoards(toNotes(Array.from({ length: count }, (_, n) => recipe(`${n}`)), [])).map(board => board.length);
-
-  it('should pin eight to a board', () => {
-    expect([boards(0), boards(8), boards(9), boards(38)]).toEqual([[], [8], [8, 1], [8, 8, 8, 8, 6]]);
   });
 });
