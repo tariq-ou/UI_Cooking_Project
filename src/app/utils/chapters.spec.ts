@@ -29,18 +29,18 @@ describe('toLines', () => {
 });
 
 describe('toSpreads', () => {
-  const pages = (lines: Line[], firstLeft?: number) => toSpreads(lines, firstLeft).map(({ left, right }) => [text(left), text(right)]);
+  const pages = (lines: Line[], leftRoom?: number) => toSpreads(lines, leftRoom).map(({ left, right }) => [text(left), text(right)]);
 
   it('should always have one spread, even without recipes', () => {
     expect(pages([])).toEqual([['', '']]);
   });
 
   it('should fill the pages in reading order, without losing a recipe', () => {
-    expect(pages(toLines(recipes(15), null))).toEqual([['1 2 3 4 5 6', '7 8 9 10 11 12 13 14'], ['15', '']]);
+    expect(pages(toLines(recipes(16), null))).toEqual([['1 2 3 4 5 6', '7 8 9 10 11 12 13 14 15'], ['16', '']]);
   });
 
-  it('should leave the first left page free for something else', () => {
-    expect(pages(toLines(recipes(9), 'Main'), 0)).toEqual([['', '1 2 3 4 5 6 7 8'], ['9', '']]);
+  it('should leave the left pages free for something else', () => {
+    expect(pages(toLines(recipes(10), 'Main'), 0)).toEqual([['', '1 2 3 4 5 6 7 8 9'], ['', '10']]);
   });
 
   it('should not leave a heading alone at the bottom of a page', () => {

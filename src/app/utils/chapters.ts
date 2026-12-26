@@ -21,7 +21,7 @@ const HEADINGS: Record<string, string> = {
 
 /** How many recipes fit on each page. The left one also has the heading and the search box. */
 export const LEFT_PAGE = 6;
-const RIGHT_PAGE = 8;
+const RIGHT_PAGE = 9;
 /** A heading takes less room than a recipe. */
 const HEADING = 0.5;
 
@@ -51,12 +51,12 @@ export function toLines(recipes: Recipe[], type: string | null): Line[] {
   return groups.filter(group => group.recipes.length).flatMap(({ heading, recipes }) => [{ heading }, ...plain(recipes)]);
 }
 
-/** Divides the lines over pages. The first left page can hold less, when it has something else on it. */
-export function toSpreads(lines: Line[], firstLeft = LEFT_PAGE): Spread[] {
+/** Divides the lines over pages. The left ones have no room when they show something else. */
+export function toSpreads(lines: Line[], leftRoom = LEFT_PAGE): Spread[] {
   const left = [...lines];
   const spreads: Spread[] = [];
   do {
-    spreads.push({ left: takePage(left, spreads.length ? LEFT_PAGE : firstLeft), right: takePage(left, RIGHT_PAGE) });
+    spreads.push({ left: takePage(left, leftRoom), right: takePage(left, RIGHT_PAGE) });
   } while (left.length);
   return spreads;
 }

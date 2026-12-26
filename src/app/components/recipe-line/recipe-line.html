@@ -1,14 +1,17 @@
-<a class="line" [routerLink]="['/recipes', recipe().id]">
+<div class="line" [class.current]="current()">
+  @if (pickable()) {
+    <button type="button" class="pick" [attr.aria-label]="'Show the photo of ' + recipe().name" [attr.aria-pressed]="current()" (click)="picked.emit()"></button>
+  }
   <img class="photo" [src]="recipePhotoUrl(recipe())" alt="" loading="lazy" />
-  <span class="about">
+  <a class="about" [routerLink]="['/recipes', recipe().id]">
     <strong class="name">{{ recipe().name }}</strong>
     @if (details()) {
       <span class="details">{{ details() }}</span>
     }
-  </span>
+  </a>
   <i class="dots"></i>
   <app-ball-rating [rating]="recipe().rating" />
   @if (effort(); as effort) {
     <img class="slime" [src]="effort.image" [alt]="effort.name" />
   }
-</a>
+</div>

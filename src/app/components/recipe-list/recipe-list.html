@@ -87,42 +87,34 @@
         </div>
       </section>
     } @else {
-      @for (spread of spreads(); track $index) {
-        <div class="left-page lines" [class.turned]="$index !== openPage()">
-          @if ($first && first(); as recipe) {
-            <a class="first" [routerLink]="['/recipes', recipe.id]">
-              <span class="photo">
-                <img [src]="recipePhotoUrl(recipe)" alt="" />
-                <app-effort-badge [value]="recipe.effort" />
-              </span>
-              <h2>{{ recipe.name }}</h2>
-              <app-ball-rating [rating]="recipe.rating" />
-              @if (sort() === 'highest' && recipe.rating) {
-                <span class="note">Your highest rated {{ isFiltered() ? 'match' : 'in this chapter' }}</span>
-              }
-            </a>
-          }
-          @for (line of spread.left; track $index) {
-            @if (line.recipe) {
-              <app-recipe-line [recipe]="line.recipe" [chapter]="chapter()" />
-            } @else {
-              <h2 class="kind">{{ line.heading }}</h2>
+      @if (first(); as recipe) {
+        <div class="left-page opener">
+          <a #big class="first" [routerLink]="['/recipes', recipe.id]">
+            <span class="photo">
+              <img [src]="recipePhotoUrl(recipe)" alt="" />
+              <app-effort-badge [value]="recipe.effort" />
+            </span>
+            <h2>{{ recipe.name }}</h2>
+            <app-ball-rating [rating]="recipe.rating" />
+            @if (sort() === 'highest' && recipe.rating && recipe === shown()[0]) {
+              <span class="note">Your highest rated {{ isFiltered() ? 'match' : 'in this chapter' }}</span>
             }
-          }
-          @if (!shown().length) {
-            <p class="message">
-              {{ isFiltered() ? 'No recipes match. Turn off a filter, or clear them all.' : 'No recipes in this chapter yet.' }}
-            </p>
-          }
+          </a>
         </div>
-        <div class="right-page lines" [class.turned]="$index !== openPage()">
-          @for (line of spread.right; track $index) {
-            @if (line.recipe) {
-              <app-recipe-line [recipe]="line.recipe" [chapter]="chapter()" />
-            } @else {
-              <h2 class="kind">{{ line.heading }}</h2>
+      }
+      @for (spread of spreads(); track $index) {
+        @if (!first()) {
+          <div class="left-page lines" [class.turned]="$index !== openPage()">
+            <ng-container [ngTemplateOutlet]="lines" [ngTemplateOutletContext]="{ $implicit: spread.left }" />
+            @if (!shown().length) {
+              <p class="message">
+                {{ isFiltered() ? 'No recipes match. Turn off a filter, or clear them all.' : 'No recipes in this chapter yet.' }}
+              </p>
             }
-          }
+          </div>
+        }
+        <div class="right-page lines" [class.turned]="$index !== openPage()">
+          <ng-container [ngTemplateOutlet]="lines" [ngTemplateOutletContext]="{ $implicit: spread.right }" />
         </div>
       }
       @if (spreads().length > 1) {
@@ -135,3 +127,18 @@
     }
   }
 </app-book>
+
+<ng-template #lines let-lines>
+  @for (line of $any(lines); track $index) {
+    @if (line.recipe) {
+      <app-recipe-line
+        [recipe]="line.recipe"
+        [chapter]="chapter()"
+        [pickable]="!!first()"
+        [current]="line.recipe === first()"
+        (picked)="pick(line.recipe)" />
+    } @else {
+      <h2 class="kind">{{ line.heading }}</h2>
+    }
+  }
+</ng-template>

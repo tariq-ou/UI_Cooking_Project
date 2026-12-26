@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
@@ -26,7 +27,7 @@ import { SyncStatus } from '../sync-status/sync-status';
 @Component({
   standalone: true,
   selector: 'app-recipe-list',
-  imports: [BallRating, Book, CategoryIcon, ChoiceChips, EffortBadge, RecipeLine, RouterLink, SyncStatus],
+  imports: [BallRating, Book, CategoryIcon, ChoiceChips, EffortBadge, NgTemplateOutlet, RecipeLine, RouterLink, SyncStatus],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -67,13 +68,16 @@ export class RecipeListComponent implements OnInit {
   });
   contents = computed(() => this.types().map(type => ({ type, count: this.inChapter(type).length })));
   menu = computed(() => sortRecipes(this.inChapter(ON_THE_MENU), this.sort()));
-  /** The recipe a chapter opens with. What is on the menu usually has no photo yet, so it starts with the list. */
-  first = computed(() => this.chapter() && this.chapter() !== ON_THE_MENU ? this.shown()[0] : undefined);
-  spreads = computed(() => this.first()
-    ? toSpreads(toLines(this.shown().slice(1), this.chapter()), 0)
-    : toSpreads(toLines(this.shown(), this.chapter()), LEFT_PAGE));
+  /** Whether the left page has a large photo. What is on the menu usually has no photo yet, so it only has the list. */
+  private hasPhoto = computed(() => !!this.chapter() && this.chapter() !== ON_THE_MENU && this.shown().length > 0);
+  spreads = computed(() => toSpreads(toLines(this.shown(), this.chapter()), this.hasPhoto() ? 0 : LEFT_PAGE));
   /** Filtering can leave fewer pages than the address asks for. */
   openPage = computed(() => Math.min(this.page(), this.spreads().length - 1));
+  /** The recipe someone wants to see large, by its id. */
+  private pickedId = signal<number | undefined>(undefined);
+  /** The recipe in the large photo: the one that was picked, or else the first on the page. */
+  first = computed(() => !this.hasPhoto() ? undefined
+    : this.shown().find(recipe => recipe.id === this.pickedId()) ?? this.spreads()[this.openPage()].right[0].recipe);
 
   chosenRating = computed(() => this.filter().rating === null ? [] : [String(this.filter().rating)]);
 
@@ -89,6 +93,7 @@ export class RecipeListComponent implements OnInit {
 
   /** What is on the menu, in the contents. On a computer it scrolls inside its page. */
   private menuList = viewChild<ElementRef<HTMLElement>>('menuList');
+  private big = viewChild<ElementRef<HTMLElement>>('big');
   private typing?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -105,13 +110,16 @@ export class RecipeListComponent implements OnInit {
     this.router.events.pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
       this.address.left = {
         address: this.addressText(), top: document.documentElement.scrollTop, menuTop: this.menuList()?.nativeElement.scrollTop ?? 0,
-        showFilters: this.showFilters()
+        showFilters: this.showFilters(), picked: this.pickedId()
       };
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const filter = fromQueryParams(params);
       // Another chapter starts at its top, which matters on a phone.
-      if (filter.types[0] !== this.filter().types[0]) document.documentElement.scrollTop = 0;
+      if (filter.types[0] !== this.filter().types[0]) {
+        document.documentElement.scrollTop = 0;
+        this.pickedId.set(undefined);
+      }
       // The address leaves out a space at the end, which someone still typing needs for the next word.
       const typed = this.filter().name;
       const name = typed.trim() === filter.name ? typed : filter.name;
@@ -125,6 +133,7 @@ export class RecipeListComponent implements OnInit {
     const left = this.address.left?.address === this.addressText() ? this.address.left : undefined;
     this.address.left = undefined;
     this.showFilters.set(left?.showFilters ?? false);
+    this.pickedId.set(left?.picked);
     let placed = false;
     afterRenderEffect(() => {
       if (placed || !this.recipes()) return;
@@ -183,10 +192,18 @@ export class RecipeListComponent implements OnInit {
     this.apply({}, this.openPage() + pages);
   }
 
+  /** Shows the recipe in the large photo, and brings that into view if it isn't, as on a phone. */
+  pick(recipe: Recipe) {
+    this.pickedId.set(recipe.id);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.big()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
   /** Changes the filter and puts it in the page address, so it survives going back or refreshing. */
   apply(change: Partial<RecipeFilter>, page = 0) {
     clearTimeout(this.typing);
     this.page.set(page);
+    this.pickedId.set(undefined);
     this.filter.update(filter => ({ ...filter, ...change }));
     this.address.queryParams = this.toAddress();
     this.router.navigate([], { relativeTo: this.route, queryParams: this.address.queryParams, replaceUrl: true });

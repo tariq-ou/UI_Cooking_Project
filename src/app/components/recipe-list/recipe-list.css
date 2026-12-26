@@ -147,6 +147,7 @@ app-sync-status:not(:empty) {
 
 .first {
   display: block;
+  scroll-margin: 1.2rem;
   color: inherit;
   text-decoration: none;
 }
@@ -240,6 +241,10 @@ app-sync-status:not(:empty) {
 
   .lines + .lines {
     padding-top: 0;
+  }
+
+  .opener {
+    padding-bottom: 0.6rem;
   }
 
   .lines:last-of-type {

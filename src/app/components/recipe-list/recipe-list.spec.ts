@@ -19,7 +19,8 @@ describe('RecipeListComponent', () => {
   const page = () => harness.routeNativeElement!;
   const texts = (selector: string) => [...page().querySelectorAll(selector)].map(element => element.textContent?.replace(/\s+/g, ' ').trim());
   /** The recipes in reading order. */
-  const names = () => texts('.first h2, .right-page .name, .left-page .name');
+  const names = () => texts('.lines .name');
+  const large = () => page().querySelector('.first h2')?.textContent;
   const title = () => page().querySelector('h1')?.textContent;
   const link = (start: string) =>
     [...page().querySelectorAll<HTMLAnchorElement>('.contents a, .tab')].find(a => a.textContent?.trim().startsWith(start))!;
@@ -65,6 +66,7 @@ describe('RecipeListComponent', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     sessionStorage.clear();
   });
 
@@ -122,7 +124,7 @@ describe('RecipeListComponent', () => {
 
   describe('turning pages', () => {
     const many = Array.from({ length: 20 }, (_, index) => ({ ...RECIPES[1], id: index + 1, name: `Pie ${String(index + 1).padStart(2, '0')}` }));
-    const shown = () => texts('.lines:not(.turned) .first h2, .lines:not(.turned) .name');
+    const shown = () => texts('.lines:not(.turned) .name');
     const turning = () => [...page().querySelectorAll<HTMLButtonElement>('.turning button')];
     const openMany = (url: string) => open(url, request => request.flush(many));
 
@@ -132,16 +134,17 @@ describe('RecipeListComponent', () => {
       expect(turning().map(button => button.disabled)).toEqual([true, false]);
 
       await press(turning()[1]);
-      expect([shown()[0], shown().at(-1)]).toEqual(['Pie 10', 'Pie 20']);
-      expect(turning().map(button => button.disabled)).toEqual([false, true]);
-      expect(texts('.turning span')).toEqual(['Page 2 of 2']);
+      expect([shown()[0], shown().at(-1), large()]).toEqual(['Pie 10', 'Pie 18', 'Pie 10']);
+      expect(turning().map(button => button.disabled)).toEqual([false, false]);
+      expect(texts('.turning span')).toEqual(['Page 2 of 3']);
       expect(address()).toBe('/recipes?type=Main&page=2');
       expect(TestBed.inject(RecipeListAddress).queryParams).toEqual({ type: ['Main'], page: 2 });
     });
 
     it('should open at the page in the address, or the last one there is', async () => {
       await openMany('/recipes?type=Main&page=9');
-      expect(shown()[0]).toBe('Pie 10');
+      expect(shown()[0]).toBe('Pie 19');
+      expect(turning().map(button => button.disabled)).toEqual([false, true]);
     });
 
     it.each(['0', '-2', 'x', '1.5'])('should open at the first page for page=%s', async page => {
@@ -170,6 +173,30 @@ describe('RecipeListComponent', () => {
       expect(backLink()?.getAttribute('href')).toBe('/recipes?type=Main&page=2');
       await openMany('/recipes?type=Main&page=2');
       expect(shown()[0]).toBe('Pie 10');
+    });
+
+    it('should show the recipe that is clicked in the large photo, until the page is turned', async () => {
+      const scrolled = Element.prototype.scrollIntoView = vi.fn();
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const picks = () => [...page().querySelectorAll<HTMLButtonElement>('.lines:not(.turned) .pick')];
+      const current = () => texts('.current .name');
+      await openMany('/recipes?type=Main');
+      expect([large(), ...current()]).toEqual(['Pie 01', 'Pie 01']);
+
+      await press(picks()[4]);
+      expect([large(), ...current()]).toEqual(['Pie 05', 'Pie 05']);
+      expect(page().querySelector('.first')?.getAttribute('href')).toBe('/recipes/5');
+      expect(page().querySelector('.first .note'), 'only the first is the highest rated').toBeNull();
+      expect(shown()[0], 'the list stays as it was').toBe('Pie 01');
+      expect(scrolled).toHaveBeenCalledOnce();
+      expect(address()).toBe('/recipes?type=Main');
+
+      await openRecipe(many[7]);
+      await openMany('/recipes?type=Main');
+      expect(large(), 'after coming back from a recipe').toBe('Pie 05');
+
+      await press(turning()[1]);
+      expect(large()).toBe('Pie 10');
     });
 
     it('should have nothing to turn when it all fits', async () => {
@@ -268,6 +295,7 @@ describe('RecipeListComponent', () => {
       { id: 3, name: 'Eggs', ...plain, types: ['Main'] },
     ]));
 
+    expect(page().querySelector('.first, .pick'), 'these have no photo yet').toBeNull();
     expect(texts('.kind, .name')).toEqual(['Mains', 'Ramen', 'Stew', 'Soups', 'Ramen']);
     expect(summary()).toBe('2 recipes');
   });

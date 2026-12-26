@@ -9,8 +9,11 @@ const KEY = 'recipe-list-filters';
  */
 @Injectable({ providedIn: 'root' })
 export class RecipeListAddress {
-  /** How the recipes page was left: how far down, and with the filter buttons open or not, as they push the list down. */
-  left?: { address: string; top: number; menuTop: number; showFilters: boolean };
+  /**
+   * How the recipes page was left: how far down, and with the filter buttons open or not, as they push the list down.
+   * Also which recipe was picked for the large photo.
+   */
+  left?: { address: string; top: number; menuTop: number; showFilters: boolean; picked?: number };
 
   get queryParams(): Params {
     return this.saved();
