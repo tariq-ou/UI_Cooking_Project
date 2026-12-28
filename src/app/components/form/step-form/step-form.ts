@@ -1,7 +1,8 @@
-import {Component, EventEmitter, Input, OnChanges, Output} from '@angular/core';
+import {afterNextRender, Component, EventEmitter, inject, Injector, Input, OnChanges, Output} from '@angular/core';
+import {CdkDrag, CdkDragHandle, CdkDropList} from '@angular/cdk/drag-drop';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {readSteps, StepLine, StepLineType, withoutLooseBullets, writeSteps} from '../../../utils/step-list';
+import {moveLine, moveLineBy, readSteps, StepLine, StepLineType, withoutLooseBullets, writeSteps} from '../../../utils/step-list';
 import {parseSteps} from '../../../utils/step-parser';
 import {hasFraction} from '../../../utils/amounts';
 import {ReadLine} from '../../../models/recipe.models';
@@ -11,12 +12,17 @@ import {ReadLine} from '../../../models/recipe.models';
   selector: 'app-steps-form',
   imports: [
     FormsModule,
-    CommonModule
+    CommonModule,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle,
   ],
   templateUrl: './step-form.html',
   styleUrl: './step-form.css',
 })
 export class StepsForm implements OnChanges {
+  private injector = inject(Injector);
+
   /** Steps in their saved format. */
   @Input() steps: string[] = [];
   @Output() stepsChange = new EventEmitter<string[]>();
@@ -71,6 +77,27 @@ export class StepsForm implements OnChanges {
 
   removeLine(index: number) {
     this.lines.splice(index, 1);
+    this.tidyBullets();
+    this.sendChanges();
+  }
+
+  move(from: number, to: number) {
+    this.reorder(moveLine(this.lines, from, to));
+  }
+
+  moveWithKey(event: Event, line: StepLine, by: 1 | -1) {
+    // Or the page would scroll as well.
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    // Looked up now, as the page may not have caught up with the last press yet.
+    this.reorder(moveLineBy(this.lines, this.lines.indexOf(line), by));
+    // Moving a row in the page takes the focus off it, which would stop a second press.
+    afterNextRender(() => handle.focus(), { injector: this.injector });
+  }
+
+  private reorder(lines: StepLine[]) {
+    if (lines.every((line, i) => line === this.lines[i])) return;
+    this.lines = lines;
     this.tidyBullets();
     this.sendChanges();
   }

@@ -60,6 +60,39 @@ export function withoutLooseBullets(lines: StepLine[]): StepLine[] {
   });
 }
 
+/**
+ * Moves a line to another place in the list. A step takes its bullets along, and neither a step nor a heading
+ * lands between another step and its bullets, but below them.
+ */
+export function moveLine(lines: StepLine[], from: number, to: number): StepLine[] {
+  const { type } = lines[from];
+  let end = from + 1;
+  while (type === 'step' && lines[end]?.type === 'bullet') end++;
+
+  // The line to land in front of
+  let before = to > from ? to + 1 : to;
+  if (before >= from && before <= end) return lines;
+  while (type !== 'bullet' && lines[before]?.type === 'bullet') before++;
+
+  const moved = lines.slice(from, end);
+  const isMoved = (line: StepLine) => moved.includes(line);
+  return [
+    ...lines.slice(0, before).filter(line => !isMoved(line)),
+    ...moved,
+    ...lines.slice(before).filter(line => !isMoved(line)),
+  ];
+}
+
+/** Moves a line to the next place up (-1) or down (1) that changes the order and lets a bullet stay a bullet. */
+export function moveLineBy(lines: StepLine[], from: number, by: 1 | -1): StepLine[] {
+  for (let to = from + by; to >= 0 && to < lines.length; to += by) {
+    const moved = moveLine(lines, from, to);
+    const changed = moved.some((line, i) => line !== lines[i]);
+    if (changed && withoutLooseBullets(moved).every((line, i) => line.type === moved[i].type)) return moved;
+  }
+  return lines;
+}
+
 /** Arranges saved steps for reading. */
 export function toStepSections(saved: string[]): StepSection[] {
   const sections: StepSection[] = [];

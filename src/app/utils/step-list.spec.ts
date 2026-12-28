@@ -1,4 +1,4 @@
-import { readSteps, StepLine, toStepSections, writeSteps } from './step-list';
+import { readSteps, StepLine, toStepSections, writeSteps, moveLine, moveLineBy } from './step-list';
 
 /** Each section as its title, then its steps, with any details in a list after their step. */
 const shown = (...steps: string[]) =>
@@ -92,5 +92,54 @@ describe('writeSteps', () => {
 
   it('should leave out empty steps and bullets', () => {
     expect(writeSteps([{ type: 'step', text: ' ' }, { type: 'bullet', text: '' }])).toEqual([]);
+  });
+});
+
+describe('moving lines', () => {
+  // A: with bullets a and b, B, a heading, C: with a bullet c
+  const saved = ['A', '• a', '• b', 'B', 'H---', 'C', '• c'];
+  const order = (lines: StepLine[]) => lines.map(line => line.text).join(' ');
+  const move = (from: number, to: number) => order(moveLine(readSteps(saved), from, to));
+  const press = (from: number, by: 1 | -1) => order(moveLineBy(readSteps(saved), from, by));
+
+  it('should take the bullets of a step along', () => {
+    expect(move(0, 3)).toBe('B A a b H C c');
+    expect(move(5, 0)).toBe('C c A a b B H');
+    expect(move(0, 6)).toBe('B H C c A a b');
+  });
+
+  it('should leave a step where it is when dropped on its own bullets', () => {
+    expect(move(0, 1)).toBe('A a b B H C c');
+    expect(move(0, 2)).toBe('A a b B H C c');
+  });
+
+  it('should put steps and headings below the bullets they are dropped on', () => {
+    expect(move(5, 1)).toBe('A a b C c B H');
+    expect(move(4, 2)).toBe('A a b H B C c');
+    expect(move(3, 1)).toBe('A a b B H C c');
+  });
+
+  it('should move a bullet or a heading on its own', () => {
+    expect(move(1, 3)).toBe('A b B a H C c');
+    expect(move(6, 1)).toBe('A c a b B H C');
+    expect(move(4, 0)).toBe('H A a b B C c');
+  });
+
+  it('should pass over whole steps with the arrow keys', () => {
+    expect(press(3, -1)).toBe('B A a b H C c');
+    expect(press(0, 1)).toBe('B A a b H C c');
+    expect(press(4, 1)).toBe('A a b B C c H');
+    expect(press(5, -1)).toBe('A a b B C c H');
+  });
+
+  it('should pass over places where a bullet has no step above it', () => {
+    expect(press(6, -1)).toBe('A a b B c H C');
+    expect(order(moveLineBy(readSteps(['A', '• a', 'H---', 'C']), 1, 1))).toBe('A H C a');
+    expect(press(1, -1)).toBe('A a b B H C c');
+  });
+
+  it('should stay at either end of the list', () => {
+    expect(press(0, -1)).toBe('A a b B H C c');
+    expect(press(5, 1)).toBe('A a b B H C c');
   });
 });

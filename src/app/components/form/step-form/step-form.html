@@ -8,7 +8,20 @@
     [(ngModel)]="pasted"></textarea>
   <button type="button" class="btn add-pasted" (click)="addPasted()">Add to list</button>
 
-  <div *ngFor="let line of lines; let i = index" class="step-row" [class]="line.type" [class.unclear]="isUnclear(line)">
+  <div cdkDropList cdkDropListLockAxis="y" [cdkDropListAutoScrollStep]="8" (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)">
+  <div *ngFor="let line of lines; let i = index" cdkDrag class="step-row" [class]="line.type" [class.unclear]="isUnclear(line)">
+    <button
+      type="button"
+      class="handle"
+      cdkDragHandle
+      #handle
+      (click)="handle.focus()"
+      title="Drag to move, or use the up and down arrow keys"
+      [attr.aria-label]="'Move ' + (line.text || 'this line') + ', ' + (i + 1) + ' of ' + lines.length + '. Use the up and down arrow keys.'"
+      (keydown.arrowUp)="moveWithKey($event, line, -1)"
+      (keydown.arrowDown)="moveWithKey($event, line, 1)">
+      <span aria-hidden="true">⠿</span>
+    </button>
     <select
       [attr.aria-label]="'Type of line ' + (i + 1)"
       [ngModel]="line.type"
@@ -30,6 +43,7 @@
       Check this one, or leave it as it is.
       <button type="button" class="btn looks-right" (click)="markChecked(line)">✓ Looks right</button>
     </p>
+  </div>
   </div>
 
   <button type="button" class="btn" (click)="addStep()">Add Step</button>
