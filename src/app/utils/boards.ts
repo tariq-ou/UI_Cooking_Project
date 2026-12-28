@@ -1,7 +1,7 @@
 import { Recipe } from '../models/recipe.models';
 import { ON_THE_MENU, RECIPE_TYPES, typeName } from './recipe-categories';
 
-/** Recipes that hang together on the board. What is on the menu is grouped by kind of dish, under a plaque. */
+/** Recipes that hang together on the board, under a plaque when they are grouped by kind of dish. */
 export interface NoteGroup {
   recipes: Recipe[];
   /** The name on the plaque. */
@@ -11,11 +11,11 @@ export interface NoteGroup {
 }
 
 /**
- * The recipes in the order they are pinned. With On the menu chosen there is a group for each kind of dish,
- * so a recipe that is two kinds is there twice. When kinds are chosen too, only those get a group.
+ * The recipes in the order they are pinned. There is a group for each chosen kind of dish, or for every kind
+ * when only On the menu is chosen. A recipe that is two of those kinds is there twice.
  */
 export function toGroups(recipes: Recipe[], chosenTypes: string[]): NoteGroup[] {
-  if (!chosenTypes.includes(ON_THE_MENU)) return recipes.length ? [{ recipes }] : [];
+  if (!chosenTypes.length) return recipes.length ? [{ recipes }] : [];
 
   const kinds = RECIPE_TYPES.filter(type => type !== ON_THE_MENU);
   const chosen = kinds.filter(kind => chosenTypes.includes(kind));

@@ -99,7 +99,7 @@ app-sync-status:empty {
   margin-top: 1.4rem;
 }
 
-/* As wide as its recipes, so that small groups hang side by side */
+/* As wide as its recipes, so that small groups hang side by side. One alone takes the whole board. */
 .notes {
   grid-column: span var(--across, 4);
   grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));

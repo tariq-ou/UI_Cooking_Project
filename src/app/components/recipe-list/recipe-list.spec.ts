@@ -117,7 +117,7 @@ describe('RecipeListComponent', () => {
     expect(names()).toEqual(['Pasta salad']);
 
     await press(chip('Mains'));
-    expect(names()).toEqual(['Pasta salad', 'Curry']);
+    expect(kinds()).toEqual(['Mains: Pasta salad, Curry', 'Salads: Pasta salad']);
     expect(address()).toBe('/recipes?type=Main&type=Salad');
 
     await press(chip('Mains'));
@@ -189,7 +189,7 @@ describe('RecipeListComponent', () => {
     expect(kinds()).toEqual(['Mains: Ramen, Stew', 'Soups: Ramen']);
 
     await press(chip('On the menu'));
-    expect(kinds()).toEqual(['Eggs, Ramen, Stew']);
+    expect(kinds()).toEqual(['Mains: Eggs, Ramen, Stew', 'Soups: Ramen']);
   });
 
   it('should allow one rating at a time, and turn it off when pressed again', async () => {

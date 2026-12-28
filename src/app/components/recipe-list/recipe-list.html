@@ -53,7 +53,7 @@
 
     <div class="groups">
       @for (group of groups(); track group.kind) {
-        <section class="notes" [style.--across]="group.kind && group.recipes.length < 4 ? group.recipes.length : null">
+        <section class="notes" [style.--across]="groups().length > 1 && group.recipes.length < 4 ? group.recipes.length : null">
           @if (group.kind) {
             <h2 class="kind">
               <span class="plaque">

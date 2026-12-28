@@ -11,7 +11,11 @@ describe('toGroups', () => {
   it('should pin each recipe once, in the order given', () => {
     const recipes = [recipe('Toast'), recipe('Broth', ['Main', 'Soup']), recipe('Loaf', ['Bread'])];
     expect(summary(recipes, [])).toEqual(['Toast, Broth, Loaf']);
-    expect(summary(recipes.slice(1, 2), ['Main', 'Soup'])).toEqual(['Broth']);
+  });
+
+  it('should group by the chosen kinds', () => {
+    expect(summary(MENU.slice(1), ['Main'])).toEqual(['Mains: Ramen, Stew']);
+    expect(summary(MENU.slice(1), ['Main', 'Soup'])).toEqual(['Mains: Ramen, Stew', 'Soups: Ramen']);
   });
 
   it('should group what is on the menu by kind of dish', () => {
