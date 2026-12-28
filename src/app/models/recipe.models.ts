@@ -6,6 +6,8 @@ export interface Ingredient {
 
 export interface Recipe extends CreateRecipe {
   id?: number;
+  /** The cook's own. They are saved apart from the rest of the recipe. */
+  notes?: string | null;
 }
 export interface CreateRecipe {
   name: string;

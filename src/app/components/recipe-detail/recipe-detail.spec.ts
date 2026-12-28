@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
+import { By } from '@angular/platform-browser';
+
+import { RecipeNotes } from '../recipe-notes/recipe-notes';
 import { RecipeDetail } from './recipe-detail';
 
 describe('RecipeDetail', () => {
@@ -68,11 +71,18 @@ describe('RecipeDetail', () => {
 
   it('should start at the top, with the steps on a paper of their own', () => {
     const papers = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.paper')];
-    expect(papers.map(paper => [...paper.querySelectorAll('h1, h2')].map(heading => heading.textContent))).toEqual([['Soup', 'Ingredients'], ['Steps']]);
+    expect(papers.map(paper => [...paper.querySelectorAll('h1, h2')].map(heading => heading.textContent))).toEqual([['Soup', 'My notes', 'Ingredients'], ['Steps']]);
 
     document.documentElement.scrollTop = 900;
     TestBed.createComponent(RecipeDetail).detectChanges();
     expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it('should keep showing changed notes', async () => {
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.debugElement.query(By.directive(RecipeNotes)).triggerEventHandler('notesChange', 'More salt');
+    await fixture.whenStable();
+    expect(page.querySelector('app-recipe-notes .text')?.textContent).toBe('More salt');
   });
 
   it('should show its categories', () => {

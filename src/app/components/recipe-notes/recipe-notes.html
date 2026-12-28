@@ -1,0 +1,32 @@
+@if (notes() || hasUnsaved()) {
+  <section class="note" [class.editable]="editable()" (click)="openFromPaper()">
+    <div class="heading">
+      <h2>My notes</h2>
+      <button type="button" class="edit" aria-label="Edit my notes" [disabled]="!editable()" (click)="$event.stopPropagation(); open()">Edit</button>
+    </div>
+    @if (notes()) {
+      <p class="text">{{ notes() }}</p>
+    }
+    @if (hasUnsaved()) {
+      <p class="unsaved">You have changes that aren't saved yet.</p>
+    }
+  </section>
+} @else {
+  <button type="button" class="add" [disabled]="!editable()" (click)="open()">＋ Add a note</button>
+}
+
+<dialog #dialog aria-labelledby="notes-title" (cancel)="cancel($event)">
+  <div class="bar">
+    <button type="button" class="btn" [disabled]="saving()" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+  </div>
+  <h2 id="notes-title">My notes</h2>
+  <p class="recipe">{{ recipeName() }}</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (changedTo() !== null) {
+    <p class="now"><strong>They now say:</strong> {{ changedTo() || 'nothing' }}</p>
+  }
+  <textarea #box aria-labelledby="notes-title" [readOnly]="saving()" (input)="keepDraft()"></textarea>
+</dialog>

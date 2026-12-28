@@ -126,6 +126,11 @@ export class CookingApi implements IRecipeService {
     return this.http.put<void>(`${this.apiUrl}/${id}/rating`, { rating });
   }
 
+  /** Saves only the notes, if they are still what they were before the change. Answers with them as saved. */
+  changeNotes(id: number, notes: string, previous: string): Observable<{ notes: string | null }> {
+    return this.http.put<{ notes: string | null }>(`${this.apiUrl}/${id}/notes`, { notes, previous });
+  }
+
   deleteRecipe(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}/deleteid`);
   }

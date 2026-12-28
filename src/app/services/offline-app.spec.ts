@@ -127,6 +127,21 @@ describe('OfflineApp version', () => {
     expect(load).toHaveBeenCalledOnce();
   });
 
+  it('should not load the page again while a pop-up is open', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { pathname: '/recipes/7', reload });
+    await open();
+    const popUp = document.createElement('dialog');
+    popUp.setAttribute('open', '');
+    document.body.append(popUp);
+    navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));
+    expect(reload).not.toHaveBeenCalled();
+
+    popUp.remove();
+    navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it('should not load the page again when the first version is saved', async () => {
     Object.assign(navigator.serviceWorker, { controller: null });
     const load = vi.spyOn(OfflineApp.prototype as unknown as { loadNewVersion(): void }, 'loadNewVersion').mockImplementation(() => {});

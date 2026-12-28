@@ -10,6 +10,7 @@ import {recipePhotoUrl} from '../../utils/tools';
 import { websiteName } from '../../utils/website';
 import {saveErrorMessage} from '../../utils/save-error';
 import {BallRating} from '../ball-rating/ball-rating';
+import {RecipeNotes} from '../recipe-notes/recipe-notes';
 import {EffortBadge} from '../effort-badge/effort-badge';
 import {SavedRecipes} from '../../services/saved-recipes';
 import {RecipeListAddress} from '../../services/recipe-list-address';
@@ -22,7 +23,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './recipe-detail.html',
   styleUrls: ['./recipe-detail.css'],
   standalone: true,
-  imports: [CommonModule, RouterLink, BallRating, EffortBadge]
+  imports: [CommonModule, RouterLink, BallRating, EffortBadge, RecipeNotes]
 })
 
 export class RecipeDetail implements OnInit {

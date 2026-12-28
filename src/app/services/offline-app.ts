@@ -93,9 +93,9 @@ export class OfflineApp {
     await navigator.storage?.persist?.();
   }
 
-  /** This can happen at any moment, so a form stays open until the user leaves it. */
+  /** This can happen at any moment, so a form or pop-up stays open until the user leaves it. */
   private loadNewVersion() {
-    if (!/^\/(add|edit)-recipe/.test(location.pathname)) {
+    if (!/^\/(add|edit)-recipe/.test(location.pathname) && !document.querySelector('dialog[open]')) {
       location.reload();
       return;
     }

@@ -82,10 +82,6 @@ app-effort-badge {
 }
 
 /* Sections */
-.recipe-top + .recipe-section {
-  margin-top: 1.4rem;
-}
-
 .recipe-section h2 {
   margin: 0 0 0.6rem;
   font: 600 1.9rem/1 var(--heading);

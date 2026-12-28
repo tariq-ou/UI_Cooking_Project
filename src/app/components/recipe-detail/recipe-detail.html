@@ -38,6 +38,14 @@
         </div>
       </div>
 
+      <!-- Changes the recipe itself, which may also be the phone's saved copy -->
+      <app-recipe-notes
+        [recipeId]="idNotNull"
+        [recipeName]="recipe.name"
+        [notes]="recipe.notes"
+        [editable]="!saved.readOnly()"
+        (notesChange)="recipe.notes = $event" />
+
       <div class="recipe-section">
         <div class="ingredients-heading">
           <h2>Ingredients</h2>
